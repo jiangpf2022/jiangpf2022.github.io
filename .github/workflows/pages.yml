@@ -45,6 +45,7 @@ jobs:
           npm run test:llm-review
           npm run test:mistake-practice
           npm run test:database-schema
+          npm run test:review-checkpoints
           npm run clean
           npm run build
 

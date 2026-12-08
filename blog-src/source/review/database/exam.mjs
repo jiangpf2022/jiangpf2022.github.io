@@ -1,9 +1,10 @@
 import {examSchemaMarkup} from './schema.mjs?v=schema-20261207';
+import {writtenMarkup,writtenComplete,packWritten,unpackWritten} from '../written-parts.mjs?v=checkpoint-20261207';
 import {fixtures} from './sql-fixtures.mjs';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let exams=[],interval,controller,active=0,worker,busy=false,sequence=0;
 const pending=new Map();
-export async function initialise(){exams=(await(await fetch('./exams.json')).json()).exams;return exams;}
+export async function initialise(){exams=(await(await fetch('./exams.json?v=checkpoint-20261207')).json()).exams;return exams;}
 export function list(){return exams;}
 export function validateRecords(input) {
  const result={};
@@ -13,7 +14,7 @@ export function validateRecords(input) {
   for(const q of exam.questions){
    const answer=s.answers?.[q.id];
    if(q.kind==='tf'){out.answers[q.id]={};for(const l of ['a','b','c','d','e'])if(typeof answer?.[l]==='boolean')out.answers[q.id][l]=answer[l];}
-   else if(typeof answer==='string'&&answer.length<=60000)out.answers[q.id]=answer;
+   else if(typeof answer==='string'&&answer.length<=(q.kind==='written'?240000:60000))out.answers[q.id]=answer;
    if(q.kind==='written'&&typeof s.manual?.[q.id]==='number'&&s.manual[q.id]>=0&&s.manual[q.id]<=4)out.manual[q.id]=s.manual[q.id];
    const grade=s.sqlResults?.[q.id];
    const mistake=s.mistakes?.[q.id];if(mistake?.wasWrong===true)out.mistakes[q.id]={wasWrong:true,corrected:mistake.corrected===true,wrongCount:Number.isInteger(mistake.wrongCount)&&mistake.wrongCount>0?mistake.wrongCount:1,score:Number(mistake.score)||0,at:typeof mistake.at==='string'?mistake.at:''};
@@ -31,7 +32,7 @@ function run(examId,questionId,sql) {
  return new Promise((resolve,reject)=>{const id=++sequence,timer=setTimeout(()=>{worker?.terminate();worker=null;for(const p of pending.values()){clearTimeout(p.timer);p.reject(new Error('查询运行超时，已停止。请检查递归终止条件或连接条件后重试。'));}pending.clear();},30000);pending.set(id,{resolve,reject,timer});worker.postMessage({id,examId,questionId,sql});});
 }
 export const gradePracticeSQL=(examId,questionId,sql)=>run(examId,questionId,sql);
-const answered=(q,s)=>q.kind==='tf'?['a','b','c','d','e'].every(l=>typeof s.answers[q.id]?.[l]==='boolean'):!!s.answers[q.id]?.trim();
+const answered=(q,s)=>q.kind==='tf'?['a','b','c','d','e'].every(l=>typeof s.answers[q.id]?.[l]==='boolean'):q.kind==='written'?writtenComplete(q,s.answers[q.id]):!!s.answers[q.id]?.trim();
 export function mount({root,examId,records,onChange}) {
  unmount();const token=active;
  const exam=exams.find(e=>e.id===examId)||exams[0];
@@ -54,7 +55,7 @@ export function mount({root,examId,records,onChange}) {
  }
  function question(q){
   const a=s.answers[q.id], submitted=!!s.submittedAt;
-  return `<article class="exam-question" id="exam-q-${q.id}"><header><span class="badge">Q${String(q.id).padStart(2,'0')} · ${q.points} 分</span><h3>${esc(q.title)}</h3><a href="./review.pdf#page=${q.page}" target="_blank" rel="noopener">题卷第 ${q.page} 页</a></header>${examSchemaMarkup(exam,q)}${q.kind==='tf'?q.statements.map(st=>`<fieldset class="tf-statement"><legend>(${st.id}) ${esc(st.text)}</legend><label><input type="radio" name="exam-${exam.id}-${q.id}-${st.id}" data-tf="${q.id}" data-letter="${st.id}" value="true" ${a?.[st.id]===true?'checked':''} ${submitted?'disabled':''}> True</label><label><input type="radio" name="exam-${exam.id}-${q.id}-${st.id}" data-tf="${q.id}" data-letter="${st.id}" value="false" ${a?.[st.id]===false?'checked':''} ${submitted?'disabled':''}> False</label>${submitted?`<span class="${a?.[st.id]===q.answers[st.id]?'status-fixed':'status-wrong'}">${a?.[st.id]===q.answers[st.id]?'✓ 正确':'× 正确答案：'+(q.answers[st.id]?'True':'False')}</span>`:''}</fieldset>`).join(''):`<pre class="exam-prompt" lang="en">${esc(q.text)}</pre><label class="editor-label" for="exam-answer-${q.id}">${q.kind==='sql'?'你的 SQL（PostgreSQL）':'作答、计算过程与推导'}</label><textarea class="exam-editor ${q.kind==='sql'?'sql-editor':''}" id="exam-answer-${q.id}" data-exam-answer="${q.id}" maxlength="${q.kind==='sql'?30000:60000}" spellcheck="false" ${submitted?'readonly':''} placeholder="${q.kind==='sql'?'SELECT …':'写下你的解题步骤…'}">${esc(a||'')}</textarea>${q.kind==='sql'?`<div class="question-actions"><button data-run-sql="${q.id}" ${busy?'disabled':''}>${busy?'评分引擎运行中…':'运行 SQL 自测'}</button><span class="help">4 组数据 · 支持等价 SQL · 在浏览器内执行</span></div><div id="sql-result-${q.id}">${sqlResult(q)}</div><details class="sample-data"><summary>查看表结构与样例数据</summary><pre>${esc(fixtures(exam.family)[0].sql.replaceAll(';',';\n'))}</pre></details>`:''}`}${submitted?`<details class="exam-solution"><summary>查看本题参考解答与解析</summary><pre>${esc(q.solution)}</pre></details>${q.kind==='written'?`<label class="manual-score">对照解答自行评分（非自动评分）：<select data-manual="${q.id}"><option value="">尚未自评</option>${Array.from({length:9},(_,i)=>`<option value="${i/2}" ${s.manual[q.id]===i/2?'selected':''}>${i/2} / 4 分</option>`).join('')}</select></label>`:''}`:''}</article>`;
+  return `<article class="exam-question" id="exam-q-${q.id}"><header><span class="badge">Q${String(q.id).padStart(2,'0')} · ${q.points} 分</span><h3>${esc(q.title)}</h3><a href="./review.pdf#page=${q.page}" target="_blank" rel="noopener">题卷第 ${q.page} 页</a></header>${examSchemaMarkup(exam,q)}${q.kind==='tf'?q.statements.map(st=>`<fieldset class="tf-statement"><legend>(${st.id}) ${esc(st.text)}</legend><label><input type="radio" name="exam-${exam.id}-${q.id}-${st.id}" data-tf="${q.id}" data-letter="${st.id}" value="true" ${a?.[st.id]===true?'checked':''} ${submitted?'disabled':''}> True</label><label><input type="radio" name="exam-${exam.id}-${q.id}-${st.id}" data-tf="${q.id}" data-letter="${st.id}" value="false" ${a?.[st.id]===false?'checked':''} ${submitted?'disabled':''}> False</label>${submitted?`<span class="${a?.[st.id]===q.answers[st.id]?'status-fixed':'status-wrong'}">${a?.[st.id]===q.answers[st.id]?'✓ 正确':'× 正确答案：'+(q.answers[st.id]?'True':'False')}</span>`:''}</fieldset>`).join(''):`<pre class="exam-prompt" lang="en">${esc(q.context??q.text)}</pre>${q.kind==='written'?writtenMarkup(q,a,{prefix:`exam-answer-${q.id}`,attrs:i=>`data-exam-answer="${q.id}" data-part="${i}"`,readonly:submitted}):`<label class="editor-label" for="exam-answer-${q.id}">${q.kind==='sql'?'你的 SQL（PostgreSQL）':'作答、计算过程与推导'}</label><textarea class="exam-editor ${q.kind==='sql'?'sql-editor':''}" id="exam-answer-${q.id}" data-exam-answer="${q.id}" maxlength="${q.kind==='sql'?30000:60000}" spellcheck="false" ${submitted?'readonly':''} placeholder="${q.kind==='sql'?'SELECT …':'写下你的解题步骤…'}">${esc(a||'')}</textarea>`}${q.kind==='sql'?`<div class="question-actions"><button data-run-sql="${q.id}" ${busy?'disabled':''}>${busy?'评分引擎运行中…':'运行 SQL 自测'}</button><span class="help">4 组数据 · 支持等价 SQL · 在浏览器内执行</span></div><div id="sql-result-${q.id}">${sqlResult(q)}</div><details class="sample-data"><summary>查看表结构与样例数据</summary><pre>${esc(fixtures(exam.family)[0].sql.replaceAll(';',';\n'))}</pre></details>`:''}`}${submitted?`<details class="exam-solution"><summary>查看本题参考解答与解析</summary><pre>${esc(q.solution)}</pre></details>${q.kind==='written'?`<label class="manual-score">对照解答自行评分（非自动评分）：<select data-manual="${q.id}"><option value="">尚未自评</option>${Array.from({length:9},(_,i)=>`<option value="${i/2}" ${s.manual[q.id]===i/2?'selected':''}>${i/2} / 4 分</option>`).join('')}</select></label>`:''}`:''}</article>`;
  }
  function render(){
   if(active!==token)return;
@@ -81,7 +82,7 @@ export function mount({root,examId,records,onChange}) {
    try{for(const q of exam.questions.filter(q=>q.kind==='sql'))await gradeOne(q);for(const q of exam.questions.filter(q=>q.kind==='tf'))remember(q,Object.entries(q.answers).filter(([l,a])=>s.answers[q.id]?.[l]===a).length);s.submittedAt=Date.now();save();}catch(e){alert('评分未完成：'+e.message+' 已保存作答，可以重试交卷。');}finally{busy=false;render();root.querySelector('.exam-score')?.scrollIntoView({block:'start'});}
   }
  },{signal});
- root.addEventListener('input',event=>{const el=event.target;if(el.dataset.examAnswer){const id=Number(el.dataset.examAnswer);s.answers[id]=el.value;delete s.sqlResults[id];root.querySelector(`#sql-result-${id}`)?.replaceChildren();save();progress();}},{signal});
+ root.addEventListener('input',event=>{const el=event.target;if(el.dataset.examAnswer){const id=Number(el.dataset.examAnswer);if(el.dataset.part!==undefined){const q=exam.questions.find(q=>q.id===id),{values,legacy}=unpackWritten(q,s.answers[id]);values[+el.dataset.part]=el.value;s.answers[id]=packWritten(values,legacy);}else s.answers[id]=el.value;delete s.sqlResults[id];root.querySelector(`#sql-result-${id}`)?.replaceChildren();save();progress();}},{signal});
  root.addEventListener('change',event=>{const el=event.target;if(el.dataset.tf){const id=Number(el.dataset.tf);s.answers[id]||={};s.answers[id][el.dataset.letter]=el.value==='true';save();progress();}if(el.dataset.manual){if(el.value==='')delete s.manual[el.dataset.manual];else{s.manual[el.dataset.manual]=Number(el.value);remember(exam.questions.find(q=>q.id===Number(el.dataset.manual)),Number(el.value));}save();render();}if(el.id==='exam-select')root.dispatchEvent(new CustomEvent('exam-select',{detail:el.value,bubbles:true}));},{signal});
  render();interval=setInterval(clock,1000);
 }

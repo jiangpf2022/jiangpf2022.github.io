@@ -7,7 +7,8 @@ Published route: `/blog/review/llm/`. Static assets are copied verbatim by the e
 `review.pdf` is the complete supplied 309-page PDF, byte-for-byte. `source-manifest.json` records SHA-256 for the review and all ten lecture files. The extractor creates canonical question, note and solution crops, preserving math and raster charts. Physical PDF page numbers are used throughout; the book's printed folios are offset.
 
 - 61 topics, 183 keyed core MCQs.
-- 122 Quiz 1–5 original questions: 110 choice questions and 12 composite/numeric questions. Every question has one primary topic from the PDF appendix and appears once in the course checkpoints. Quiz and checkpoint modes use the same IDs.
+- 122 Quiz 1–5 original questions: 110 choice questions and 12 composite/numeric questions. Every original question retains its ID, original key, topic mapping and history in the Quiz 1–5 mode.
+- 300 independently authored lecture checkpoints in `checkpoints.json`: exactly 30 for each Lecture 1–10, including 67 multi-select questions and 74 independently recomputed calculation cases. They have separate stable IDs, detailed explanations and links to actual lecture ranges. They are explicitly labeled as independent practice, not official or extracted Quiz questions. The supplement is retained in original Quiz mode; unavailable DistServe source material is not silently presented as a supplied-lecture checkpoint.
 - 49 individual written drills in 11 sets.
 - 10 mock papers, each 10 MCQs (20 points) and 4 written questions with four subparts each (80 points).
 - All 309 pages, including cheat sheets, source keys, verification appendices and the 12-page illustrated supplement, remain readable.
@@ -18,6 +19,10 @@ The supplied Lecture 7 has 161 physical pages, whereas the review references a 1
 
 Study/quiz/drill answers appear only after submission. Retrying hides the previous solution and appends to history on the next submission. Wrong-answer history and written work flagged for review remain available after correction. Written exercises use explicit self-assessment, not purported automatic semantic grading.
 
+All 89 written LLM questions have native, complete question text. Each of the 40 mock Part B questions has four independently saved answer boxes, labeled with the actual (a)–(d) subquestion and points. The shared `written-parts.mjs` also renders three subquestions for all 96 database exam written questions, and separates explicit or curated compound checkpoint tasks. Database written drills use the same renderer for explicit subparts. Original figures and reference-solution images remain available.
+
+Old single-box answers remain visible in a separate read-only “更新前的整题答案” panel. Migration never assigns the whole old answer arbitrarily to part (a), discards it, or resets completion and submitted grades. A partially entered new multi-part answer is not counted complete until every part is filled. Existing storage keys, wrong histories and source IDs are retained. The 300 new questions use a distinct checkpoint navigation-position key and are included in progress, search, wrong-only queues, topic totals and backup validation.
+
 Mock exams reveal all solutions only after submission. Timed sessions store an absolute deadline, including time away from the page, and submit when the app next detects expiration. Choice questions are scored all-or-nothing; written subparts accept 0–5, with incomplete self-scores clearly shown in the total. Restarting resets that paper's current draft and preserves prior attempts in the wrong-answer history.
 
 Numeric source keys use absolute rounding tolerances of half the source's last decimal: two decimal places for Quiz 1 and three for Quiz 4. String answers normalize case, whitespace, underscores and common Unicode dashes. Source-specific memory assumptions and calculations remain available in pages 292–297; no answer is silently replaced by a different convention.
@@ -26,9 +31,11 @@ State is local to `coms-e6998-final-review-v1`. Exports identify `COMS-E6998`, a
 
 ## Rebuild and checks
 
-Run `tools/build-llm-review.py` with Python/PyMuPDF, (which also runs `tools/build-llm-readable-text.py`), then `tools/build-llm-sources.py` if the user-supplied originals are available at the paths declared in those scripts. Production builds need neither Python nor the source paths; generated data and assets are committed.
+Run `tools/build-llm-review.py` with Python/PyMuPDF, (which also runs `tools/build-llm-readable-text.py`), then `tools/build-llm-sources.py` if the user-supplied originals are available at the paths declared in those scripts. After rebuilding either course's source data, run `tools/build-written-parts.py` to add written question structure. Run `tools/build-llm-checkpoints.py` to compile `tools/llm-checkpoint-authoring.txt` into the separate 300-question bank. Option permutations are deterministic and single-answer positions are balanced and shuffled within each lecture. Production builds need neither Python nor the source paths; generated data and assets are committed.
 
 `npm run test:llm-review` validates coverage, source hashes, assets, selected independently checked keys, scoring, negative grading cases, history, backup restoration and malformed imports. The existing GitHub Pages workflow runs this check before publishing.
+
+`npm run test:review-checkpoints` verifies 10×30 coverage, references, original/blog-bank stem uniqueness, every one of the 16 possible answer sets per new question, answer-position balance, 74 independent numerical calculations, complete subquestion extraction, literal-text escaping, legacy-answer migration, and actual database/LLM backup validators. Browser acceptance checks cover hidden/revealed solutions, wrong-question capture, independent answer persistence after reload, preserved old whole answers and scores, and 390px layouts without horizontal overflow in both courses.
 
 ## Wrong-answer practice and topic summaries
 

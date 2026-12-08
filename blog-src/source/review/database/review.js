@@ -3,9 +3,10 @@
   const KEY = 'coms-w4111-final-review-v1';
   const $ = (selector) => document.querySelector(selector);
   const escape = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  let data, state, route, searchTimer, toastTimer, examModule, checkpointModule, mistakeModule, schemaModule;
+  let data, state, route, searchTimer, toastTimer, examModule, checkpointModule, mistakeModule, schemaModule, writtenModule;
   let wrongFilter = 'all';
   const drafts = {};
+  const drillQuestions = new Map();
   const revealedSolutions = new Set();
   const emptyState = () => ({version:1, answers:{}, read:{}, bookmarks:{}, notes:{}, pages:{}, written:{}, exams:{}, checkpoints:{}, mistakePractice:null, last:{mode:'study',topic:'001'}, lastPage:1});
   const sectionList = [
@@ -48,7 +49,7 @@
       if (/^(topic-\d{3}|page-\d{1,3}|exam-(mock-\d{1,2}|original-[12])-\d{1,2})$/.test(key) && typeof value === 'string' && value.length <= 60000) result.notes[key] = value;
     }
     for (const [key,value] of Object.entries(input.written || {})) {
-      if (/^drill-\d{1,2}-\d{1,2}$/.test(key) && object(value) && typeof value.text === 'string' && value.text.length <= 60000) result.written[key] = {text:value.text,submitted:value.submitted===true};
+      if (/^drill-\d{1,2}-\d{1,2}$/.test(key) && object(value) && typeof value.text === 'string' && value.text.length <= 240000) result.written[key] = {text:value.text,submitted:value.submitted===true};
     }
     result.exams=examModule.validateRecords(input.exams);
     result.checkpoints=checkpointModule.validateRecords(input.checkpoints);
@@ -169,8 +170,8 @@
     const parts=p.text.split(/(?=^\s*\d+\. [^\n]+)/m);
     return `<div class="notes" lang="en">${parts.map((part,i)=>{
       if(!part.includes('Worked solution')) return noteMarkup(part);
-      const [question,...solution]=part.split('Worked solution'), key=`${s.id}-${i}`, written=state.written[key]||{text:'',submitted:false};
-      return `${noteMarkup(question)}${schemaModule.drillSchemaMarkup(p.number,Number(question.match(/(?:^|\n)\s*(\d+)\./)?.[1]))}<div class="notebook"><label for="written-${key}">你的作答 <span class="help">· 自由作答，参考解答不自动评分</span></label><textarea id="written-${key}" data-written="${key}" maxlength="60000" placeholder="先完成这道题，再提交查看参考解答…">${escape(written.text)}</textarea></div><button data-reveal-written="${key}" class="primary" ${written.text.trim()?'':'disabled'}>保存作答并查看解析</button>${written.submitted?`<div class="answer-feedback"><strong>参考解答</strong>${noteMarkup(solution.join('Worked solution'))}<small>请对照自己的推导；自由作答不自动判分。</small></div>`:''}`;
+      const [question,...solution]=part.split('Worked solution'), key=`${s.id}-${i}`, written=state.written[key]||{text:'',submitted:false},q=writtenModule.parseWritten(question);drillQuestions.set(key,q);
+      return `${noteMarkup(question)}${schemaModule.drillSchemaMarkup(p.number,Number(question.match(/(?:^|\n)\s*(\d+)\./)?.[1]))}${writtenModule.writtenMarkup(q,written.text,{prefix:`written-${key}`,attrs:i=>`data-written="${key}" data-part="${i}"`,readonly:written.submitted})}${written.submitted?`<button data-retry-written="${key}">重新作答</button>`:`<button data-reveal-written="${key}" class="primary" ${writtenModule.writtenComplete(q,written.text)?'':'disabled'}>保存作答并查看解析</button>`}${written.submitted?`<div class="answer-feedback"><strong>参考解答</strong>${noteMarkup(solution.join('Worked solution'))}<small>请对照自己的推导；自由作答不自动判分。</small></div>`:''}`;
     }).join('')}</div><details><summary>打开 PDF 原页（包含参考解答）</summary>${pageImage(p.number)}</details>`;
   }
   function pageImage(n) { return `<a class="page-image" href="./pages/${String(n).padStart(3,'0')}.jpg" target="_blank" rel="noopener" aria-label="放大 PDF 第 ${n} 页"><img src="./pages/${String(n).padStart(3,'0')}.jpg" width="1429" height="2021" alt="PDF 第 ${n} 页；可在下方展开可复制文字" loading="lazy"></a>`; }
@@ -218,6 +219,7 @@
     if(el.dataset.readPage) { state.pages[el.dataset.readPage]=!state.pages[el.dataset.readPage]; save();render(); }
     if(el.dataset.readerNext) { const s=sectionList.find(s=>s.id===route.section),i=s.pages.indexOf(route.page); state.pages[route.page]=true;save();if(i<s.pages.length-1)go({page:s.pages[i+1],q:''}); }
     if(el.dataset.showSolutions) { const s=sectionList.find(s=>s.id===el.dataset.showSolutions); if(solutionPage(s,route.page))go({page:s.pages[0],q:''});else{revealedSolutions.add(s.id);go({page:s.pages.find(n=>solutionPage(s,n)),q:''});} }
+    if(el.dataset.retryWritten){state.written[el.dataset.retryWritten].submitted=false;save();renderReader();}
     if(el.dataset.revealWritten) { const key=el.dataset.revealWritten; if(state.written[key]?.text.trim()){state.written[key].submitted=true;save();renderReader();toast('作答已保存，参考解答已展开');} }
     if(el.id==='resume') go(state.last);
     if(el.id==='export') {
@@ -241,7 +243,7 @@
   document.addEventListener('input',(event)=>{
     const el=event.target;
     if(el.dataset.note){state.notes[el.dataset.note]=el.value;save();}
-    if(el.dataset.written){ const key=el.dataset.written;state.written[key]={text:el.value,submitted:false};save();document.querySelector(`[data-reveal-written="${key}"]`).disabled=!el.value.trim(); }
+    if(el.dataset.written){ const key=el.dataset.written;const q=drillQuestions.get(key),{values,legacy}=writtenModule.unpackWritten(q,state.written[key]?.text);values[+el.dataset.part]=el.value;state.written[key]={text:writtenModule.packWritten(values,legacy),submitted:false};save();document.querySelector(`[data-reveal-written="${key}"]`).disabled=!writtenModule.writtenComplete(q,state.written[key].text); }
   });
   $('#search').addEventListener('input',()=>{clearTimeout(searchTimer);searchTimer=setTimeout(renderDirectory,150);});
   $('#view').addEventListener('exam-select',event=>go({mode:'exam',exam:event.detail,q:''}));
@@ -259,10 +261,11 @@
   async function init() {
     try {
       const response=await fetch('./content.json');if(!response.ok)throw new Error('复习内容暂时无法载入');data=await response.json();
-      examModule=await import('./exam.mjs?v=schema-20261207');await examModule.initialise();
-      checkpointModule=await import('./checkpoint.mjs?v=schema-20261207');await checkpointModule.initialise(data);
-      mistakeModule=await import('./mistake-practice.mjs?v=schema-20261207');
-      schemaModule=await import('./schema.mjs?v=schema-20261207');
+      examModule=await import('./exam.mjs?v=checkpoint-20261207');await examModule.initialise();
+      checkpointModule=await import('./checkpoint.mjs?v=checkpoint-20261207');await checkpointModule.initialise(data);
+      mistakeModule=await import('./mistake-practice.mjs?v=checkpoint-20261207');
+      schemaModule=await import('./schema.mjs?v=checkpoint-20261207');
+      writtenModule=await import('../written-parts.mjs?v=checkpoint-20261207');
       state=emptyState();
       try { const stored=localStorage.getItem(KEY);if(stored)state=validState(JSON.parse(stored)); } catch {toast('无法读取已保存进度，可尝试导入之前的备份。');}
       route=sanitizeRoute(location.hash.length>1?Object.fromEntries(new URLSearchParams(location.hash.slice(1))):state.last);

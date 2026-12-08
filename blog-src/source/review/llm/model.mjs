@@ -1,3 +1,4 @@
+import {writtenComplete,writtenArray} from '../written-parts.mjs?v=checkpoint-20261207';
 export const STORAGE_KEY = 'coms-e6998-final-review-v1';
 export function freshState() {
   return {version:1,view:'study',topic:1,page:1,selected:{},positions:{},read:{},bookmarks:{},notes:{},attempts:{},exams:{},mistakeSession:null};
@@ -20,7 +21,7 @@ export function grade(q, values) {
   });
 }
 export function isAnswered(q, values) {
-  return Array.isArray(values) && (q.kind==='choice' ? values.length>0 : q.kind==='fields' ? values.length===q.answer.length&&values.every(v=>String(v).trim()) : Boolean(String(values[0]??'').trim()));
+  return Array.isArray(values) && (q.kind==='choice' ? values.length>0 : q.kind==='fields' ? values.length===q.answer.length&&values.every(v=>String(v).trim()) : Boolean(writtenComplete(q,values)));
 }
 export function recordAttempt(state,q,values,at=new Date().toISOString()) {
   const prior=state.attempts[q.id]??{};
@@ -56,15 +57,15 @@ export function restoreState(raw, data) {
   if(raw.attempts&&typeof raw.attempts==='object')for(const [id,a]of Object.entries(raw.attempts)){
     if(!ids.has(id)||!a||typeof a!=='object')continue;
     const q=data.questions.find(q=>q.id===id),clean=v=>Array.isArray(v)?v.slice(0,30).map(x=>String(x).slice(0,30000)):[];
-    const history=Array.isArray(a.history)?a.history.slice(-100).filter(h=>h&&typeof h.at==='string').map(h=>({answer:clean(h.answer),correct:grade(q,clean(h.answer)),at:h.at.slice(0,40),...(h.wasWrong?{wasWrong:true}:{})})):[];
-    const draft=clean(a.draft);
+    const history=Array.isArray(a.history)?a.history.slice(-100).filter(h=>h&&typeof h.at==='string').map(h=>({answer:q.kind==='written'?writtenArray(q,clean(h.answer)):clean(h.answer),correct:grade(q,clean(h.answer)),at:h.at.slice(0,40),...(h.wasWrong?{wasWrong:true}:{})})):[];
+    const draft=q.kind==='written'?writtenArray(q,clean(a.draft)):clean(a.draft);
     const latest=history.at(-1);
     s.attempts[id]={draft,submitted:Boolean(a.submitted&&latest),correct:latest?.correct??null,history,self:typeof a.self==='boolean'?a.self:null,wrongCount:Math.max(Number.isSafeInteger(a.wrongCount)&&a.wrongCount>=0?a.wrongCount:0,history.filter(h=>h.correct===false||h.wasWrong).length,q.kind==='written'&&a.everNeedsReview?1:0),everNeedsReview:Boolean(a.everNeedsReview||history.some(h=>h.correct===false)||a.self===false)};
     if(q.kind==='written'&&Array.isArray(a.selfScores)&&a.selfScores.length===4)s.attempts[id].selfScores=a.selfScores.map(v=>v!==null&&Number.isFinite(v)&&v>=0&&v<=5?v:null);
   }
   if(raw.exams&&typeof raw.exams==='object')for(const e of data.exams){
     const a=raw.exams[e.id];if(!a||typeof a!=='object')continue;
-    const drafts={};for(const id of e.questions)if(Array.isArray(a.drafts?.[id]))drafts[id]=a.drafts[id].slice(0,30).map(x=>String(x).slice(0,30000));
+    const drafts={};for(const id of e.questions)if(Array.isArray(a.drafts?.[id]))drafts[id]=data.questions.find(q=>q.id===id)?.kind==='written'?writtenArray(data.questions.find(q=>q.id===id),a.drafts[id].slice(0,30).map(x=>String(x).slice(0,30000))):a.drafts[id].slice(0,30).map(x=>String(x).slice(0,30000));
     const results=a.results?restoreState({version:1,attempts:a.results},data).attempts:undefined;
     if(results)for(const id of Object.keys(results))if(!e.questions.includes(id))delete results[id];
     s.exams[e.id]={drafts,results,submitted:Boolean(a.submitted),startedAt:Number.isFinite(a.startedAt)?a.startedAt:null,deadline:Number.isFinite(a.deadline)?a.deadline:null,finishedAt:Number.isFinite(a.finishedAt)?a.finishedAt:null};
