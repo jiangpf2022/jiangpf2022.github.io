@@ -8,3 +8,4 @@
 
 .part-solutions section{margin:16px 0;padding:12px 16px;border-left:3px solid #b6a5e7;background:#faf8ff}.part-solutions h4{margin:0 0 8px}.part-solutions p{margin:0;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}
 .llm-review .stats{grid-template-columns:repeat(3,minmax(0,1fr))}@media(max-width:740px){.llm-review .stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#directory .checkpoint-link{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;margin:8px 0 12px;padding:10px;border:1px solid #ded7f3;background:#faf8ff;color:var(--blue);text-align:left;font-size:.82rem}#directory .checkpoint-link:hover,#directory .checkpoint-link.active{background:#eee8ff;border-color:#b8a8e5}#directory .checkpoint-link.active{box-shadow:inset 3px 0 var(--blue)}.checkpoint-progress{font-size:.75rem;white-space:nowrap;font-variant-numeric:tabular-nums}
