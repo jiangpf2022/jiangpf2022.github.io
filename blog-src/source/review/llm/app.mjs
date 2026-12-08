@@ -1,0 +1,213 @@
+import {mistakeRanking,mistakeQueue,summaryMarkup} from '../mistake-tools.mjs';
+import {STORAGE_KEY,freshState,grade,isAnswered,recordAttempt,examScore,restoreState} from './model.mjs';
+
+const $=s=>document.querySelector(s),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let data,state,questions,sequence=null,toastTimer,searchTimer,saveFailed=false;
+const view=$('#view');
+const figures=(paths,alt)=>paths.map((p,i)=>`<a class="source-figure" href="./${esc(p)}" target="_blank" rel="noopener" aria-label="放大原图：${esc(alt)}${i?'（续）':''}"><img src="./${esc(p)}" alt="${esc(alt)}${i?'（续）':''}" loading="lazy"></a>`).join('');
+const progress=(n,total)=>`<div class="progress-track" role="progressbar" aria-label="完成进度" aria-valuemin="0" aria-valuemax="${total||1}" aria-valuenow="${n}"><span style="width:${total?100*n/total:0}%"></span></div>`;
+function toast(message){$('#toast').textContent=message;$('#toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').hidden=true,3500);}
+function save(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));$('#save-status').textContent='已自动保存 · 当前浏览器';saveFailed=false;}catch{saveFailed=true;$('#save-status').textContent='保存失败 · 请立即导出备份';$('#save-status').classList.add('storage-error');}}
+const completed=id=>Boolean(state.attempts[id]?.history?.length);
+const mastered=id=>{const a=state.attempts[id];return Boolean(a&&(a.correct===true||a.self===true));};
+const countDone=ids=>ids.filter(completed).length;
+function stats(){
+  const core=data.questions.filter(q=>q.group==='core'),quiz=data.questions.filter(q=>q.group==='quiz');
+  const read=Object.values(state.read).filter(Boolean).length,doneCore=core.filter(q=>completed(q.id)).length,doneQuiz=quiz.filter(q=>completed(q.id)).length,exams=data.exams.filter(e=>state.exams[e.id]?.submitted).length;
+  $('#stats').innerHTML=[[`${read} / 61`,'知识点已读',read,61],[`${doneCore} / 183`,'配套选择题',doneCore,183],[`${doneQuiz} / 122`,'Quiz 原题',doneQuiz,122],[`${exams} / 10`,'试卷已交卷',exams,10]].map(([n,t,a,b])=>`<div class="stat"><strong>${n}</strong><small>${t}</small>${progress(a,b)}</div>`).join('');
+  $('#mistake-count').textContent=data.questions.filter(q=>isMistake(q.id)).length;
+}
+function mistakeEntries(){return data.questions.filter(q=>isMistake(q.id)).map(q=>{const a=state.attempts[q.id];return {id:q.id,topicIds:q.topicIds??(q.topic?[q.topic]:[]),wrongCount:Math.max(a.wrongCount??0,a.history.filter(h=>h.correct===false||h.wasWrong).length,1),pending:!mastered(q.id)};});}
+function markWrittenWrong(a){const h=a.history.at(-1);if(h&&!h.wasWrong){h.wasWrong=true;a.wrongCount=(a.wrongCount??0)+1;}a.everNeedsReview=true;}
+function isMistake(id){const a=state.attempts[id];return Boolean(a?.everNeedsReview||a?.history?.some(h=>h.correct===false)||a?.self===false||a?.selfScores?.some(v=>v!==null&&v<5));}
+function directory(query=''){
+  const needle=query.trim().toLowerCase();
+  if(needle){
+    const hits=[];
+    for(const t of data.topics)if(`${t.title} ${t.notes} ${t.reference}`.toLowerCase().includes(needle))hits.push(`<button class="search-hit" data-topic="${t.id}">知识点 ${String(t.id).padStart(2,'0')} · ${esc(t.title)}</button>`);
+    for(const p of data.pages)if(p.text.toLowerCase().includes(needle))hits.push(`<button class="search-hit" data-page="${p.number}">讲义第 ${p.number} 页 · ${esc(p.text.replace(/\s+/g,' ').slice(90,165))}</button>`);
+    $('#directory').innerHTML=`<p class="help">${hits.length} 个匹配结果</p>${hits.slice(0,100).join('')||'<p>没有找到，试试英文术语。</p>'}`;return;
+  }
+  $('#directory').innerHTML=data.lessons.map(l=>{
+    const ts=data.topics.filter(t=>t.lesson===l.id),n=ts.filter(t=>state.read[t.id]).length;
+    return `<details class="lesson-group" ${ts.some(t=>t.id===state.topic)?'open':''}><summary>${l.id===11?'补充':`Lecture ${String(l.id).padStart(2,'0')}`} · ${esc(l.title)}<span class="lesson-progress">已读 ${n}/${ts.length}</span></summary>${ts.map(t=>`<button class="topic-link ${t.id===state.topic?'active':''}" data-topic="${t.id}"><span>${String(t.id).padStart(2,'0')}</span><span class="topic-name">${esc(t.title)}</span><span class="tick">${state.read[t.id]?'✓':''}</span>${topicWrong(t.id)?`<span class="wrong-badge">错 ${topicWrong(t.id)} 次</span>`:''}</button>`).join('')}</details>`;
+  }).join('');
+}
+function navigate(mode,scroll=true){state.view=mode;save();render();if(scroll)view.scrollIntoView({behavior:'instant',block:'start'});}
+function render(){
+  sequence=null;stats();directory($('#search').value);
+  document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===state.view)));
+  if(state.view==='study')study();
+  else if(['checkpoint','quiz','drill'].includes(state.view))collection(state.view);
+  else if(state.view==='exam')examView();
+  else if(state.view==='mistakes')mistakes();
+  else if(state.view==='bookmarks')bookmarks();
+  else reader();
+  view.setAttribute('aria-busy','false');
+}
+function note(key){return `<div class="notebook"><label for="note-${key}">我的笔记 · 自动保存</label><textarea id="note-${key}" data-note="${key}" placeholder="记下易错点、推导或复习问题…">${esc(state.notes[key]??'')}</textarea></div>`;}
+function study(){
+  const t=data.topics[state.topic-1],l=data.lessons[t.lesson-1],src=data.sources?.find(s=>s.lesson===t.lesson);
+  view.innerHTML=`<article class="topic-card"><header class="topic-header"><div class="eyebrow">${t.lesson===11?'QUIZ 补充':`LECTURE ${t.lesson}`} · 知识点 ${String(t.id).padStart(2,'0')}</div><h2>${esc(t.title)}</h2><p class="help">讲义标注：${esc(t.reference)} · 复习讲义物理页 ${t.page}${t.sourceRange?`<br>本次原课件：${src?.format==='pptx'?'幻灯片':'物理页'} ${t.sourceRange[0]}–${t.sourceRange[1]}`:''}</p><div class="topic-actions"><button data-action="bookmark">${state.bookmarks[t.id]?'★ 已标记':'☆ 标记知识点'}</button><button data-page="${t.page}">打开原文</button>${src?`<a class="file-button" target="_blank" rel="noopener" href="./${esc(src.path)}${src.format==='pdf'?`#page=${t.sourcePage??1}`:''}">原课件 ${src.format.toUpperCase()}${src.lesson===3?' · Spring 2026':''}</a>`:''}</div></header><div class="topic-body">${t.sourceNotice?`<p class="review-note">${esc(t.sourceNotice)}</p>`:''}<div class="section-heading"><h3>核心原理与图解</h3><span class="help">文字便于阅读，公式以展开的原图为准</span></div><div class="native-notes">${(t.notesText??[]).map(p=>`<p>${esc(p)}</p>`).join('')}</div><details class="source-notes"><summary>查看原图、完整公式与课件插图</summary>${figures(t.images,t.title+' · 核心笔记')}</details>${data.illustrations?.[t.lesson]?`<details class="lesson-illustrations"><summary>展开本课图解增强补充（${data.illustrations[t.lesson].length} 页）</summary>${figures(data.illustrations[t.lesson].map(p=>`pages/${String(p).padStart(3,'0')}.jpeg`),'本课图解增强补充')}</details>`:''}<div class="review-note">先理解原理和图解，再独立完成下面三道题。提交前不显示答案。</div><h3>Check your understanding</h3>${t.questions.map(id=>questionHTML(questions.get(id))).join('')}${note('topic-'+t.id)}</div><footer class="topic-footer"><button data-action="read" class="${state.read[t.id]?'':'primary'}">${state.read[t.id]?'✓ 已读，可取消':'标记本知识点已读'}</button><div class="right"><button data-topic="${Math.max(1,t.id-1)}" ${t.id===1?'disabled':''}>上一点</button><button data-action="read-next" class="primary">${t.id===61?'完成 · 每课测验':'已读，下一点 →'}</button></div></footer></article>`;
+}
+function questionHTML(q, exam=null){
+  const ex=exam?state.exams[exam.id]:null,a=(exam?ex?.results?.[q.id]:null)??state.attempts[q.id]??{},submitted=exam?Boolean(ex?.submitted):Boolean(a.submitted),draft=exam?(ex?.drafts[q.id]??[]):(a.draft??[]);
+  const type=q.kind==='choice'?(q.multiple||q.answer.length>1?'多选 · 全选正确才得分':'单选'):q.kind==='fields'?'填空 · 按原题编号填写':'书面作答 · 提交后自评';
+  let input;
+  if(q.kind==='choice'){
+    const multi=q.multiple||q.answer.length>1;
+    input=`<fieldset class="choice-fieldset"><legend class="visually-hidden">${esc(q.label)} · ${type}</legend><div class="choice-grid readable-options">${Object.keys(q.choices).map(k=>`<label class="option ${draft.includes(k)?'chosen':''} ${submitted&&q.answer.includes(k)?'correct':''} ${submitted&&draft.includes(k)&&!q.answer.includes(k)?'incorrect':''}"><input type="${multi?'checkbox':'radio'}" name="${q.id}" value="${k}" data-q="${q.id}" ${draft.includes(k)?'checked':''} ${submitted?'disabled':''}><b>${k}</b><span class="option-text">${esc(q.choices[k])}</span></label>`).join('')}</div></fieldset>`;
+  }else if(q.kind==='fields')input=`<p class="help">按原题中的 (1)、(2)… 顺序填写。百分数填数值；小数按题目要求取舍；模型版本可写 W99。</p><div class="fields-grid">${q.answer.map((_,i)=>`<label>(${i+1})<input type="text" data-q="${q.id}" data-field="${i}" value="${esc(draft[i]??'')}" autocomplete="off" ${submitted?'disabled':''}></label>`).join('')}</div>`;
+  else input=`<label class="visually-hidden" for="write-${q.id}">${esc(q.label)} 作答</label><textarea id="write-${q.id}" class="written-answer" data-q="${q.id}" data-field="0" placeholder="写下公式、推导、结果及单位，或设计思路与边界条件…" ${submitted?'disabled':''}>${esc(draft[0]??'')}</textarea>`;
+  return `<section class="question" data-question="${q.id}"><div class="question-title"><h3>${esc(q.label)}</h3><a href="./review.pdf#page=${q.page}" target="_blank" rel="noopener">原文 p.${q.page}</a></div><p class="help">${type}${q.points?` · ${q.points} 分`:''}</p>${q.kind==='choice'?`<p class="question-prompt" lang="en">${esc(q.prompt)}</p>${q.hasFigure?figures(q.images,q.prompt):`<details class="source-question"><summary>查看原题图片与数学排版</summary>${figures(q.images,q.prompt)}</details>`}`:figures(q.images,q.prompt)}${input}${!exam?`<div class="question-actions"><button class="${submitted?'':'primary'}" data-submit="${q.id}">${submitted?'重新作答':'提交答案'}</button><span class="help">${submitted?'记录已保存':'提交后才显示解析'}</span></div>`:''}${submitted?feedback(q,a,Boolean(exam)):''}</section>`;
+}
+function feedback(q,a,inExam){
+  const correct=q.kind==='written'?a.self:a.correct;
+  const title=q.kind==='written'?'已提交 · 对照参考解自评':correct?'回答正确':'本次回答有误';
+  return `<div class="answer-feedback ${correct===false?'wrong':''}" role="status"><strong>${title}</strong>${q.kind!=='written'?`<p>参考答案：${q.kind==='choice'?q.answer.join('、'):q.answer.map((x,i)=>`(${i+1}) ${esc(x)}`).join('；')}</p>`:''}${q.solutionImages?figures(q.solutionImages,q.label+' · 参考解'):''}<p class="source-answer">${esc(q.rationale)}</p>${q.quiz===1&&[1,3,9,10,11,12].some(n=>q.id===`quiz-1-${n}`)?'<p class="help">计算口径可结合讲义第 292–293 页复核。</p>':''}${q.quiz===4?'<p class="help">相关计算口径和显存假设见讲义第 294、297 页。</p>':''}${q.kind==='written'?(inExam?`<p>按 (a)–(d) 每小问 0–5 分自评。留空表示尚未评分。</p><div class="score-fields">${['a','b','c','d'].map((k,i)=>`<label>(${k}) / 5<input type="number" min="0" max="5" step="0.5" data-score="${q.id}" data-field="${i}" value="${a.selfScores?.[i]??''}"></label>`).join('')}</div>`:`<div class="question-actions"><button data-self="${q.id}" data-value="true" ${a.self===true?'class="bookmark-active"':''}>${a.self===true?'✓ ':''}已掌握</button><button data-self="${q.id}" data-value="false" ${a.self===false?'class="bookmark-active"':''}>${a.self===false?'✓ ':''}需要再练</button></div>`):''}<small>答案来自你提供的复习 PDF。${a.history?.length?`已作答 ${a.history.length} 次。`:''}</small></div>`;
+}
+function groups(mode){
+  if(mode==='quiz')return data.quizzes;
+  if(mode==='drill')return data.drills;
+  return data.lessons.map(l=>({...l,questions:data.questions.filter(q=>q.group==='quiz'&&q.lesson===l.id).map(q=>q.id)}));
+}
+function collection(mode){
+  const all=groups(mode),selected=state.selected[mode],g=all.find(g=>g.id===selected);
+  if(!g){
+    const title={checkpoint:'每课 Checkpoint Quiz',quiz:'Quiz 1–5 · 原题逐题练习',drill:'专项题型突破'}[mode];
+    view.innerHTML=`<article class="list-card"><h2>${title}</h2><p class="tab-description">${mode==='checkpoint'?'按讲义回查索引把全部 122 道 Quiz 原题归入对应课程。读完一课后统一做测验，与原始 Quiz 共享答题进度。':mode==='quiz'?'保留 5 份 Quiz 全部 122 道原题和原始评分答案。选择、多选和填空可自动校验。':'讲义中的全部专项练习，逐题作答后查看参考解析并自评。'}${mode==='checkpoint'?'<br>有些课程没有单独归入的原始 Quiz 题，仍可完成该课全部配套选择题。':''}</p><div class="lesson-grid">${all.map(g=>{
+      const ts=mode==='checkpoint'?data.topics.filter(t=>t.lesson===g.id):[],read=ts.filter(t=>state.read[t.id]).length,n=countDone(g.questions);
+      return `<section class="lesson-card"><h3>${mode==='checkpoint'?`${g.id===11?'补充':`Lecture ${g.id}`} · `:''}${esc(g.title)}</h3>${mode==='checkpoint'?`<p>知识点已读 ${read}/${ts.length} · ${read===ts.length?'可以开始课后测验':'建议读完整课后统一做题'}</p>`:''}<p>${g.questions.length} 道题 · 已提交 ${n} · 已掌握 ${g.questions.filter(mastered).length}</p>${progress(n,g.questions.length)}${g.questions.length?`<button data-group="${g.id}" class="primary">${n?'继续练习':'开始测验'}</button>`:'<p>此课没有单独归入的原始 Quiz 题。</p>'}${mode==='checkpoint'&&ts.length?`<button data-topic="${ts[0].id}">复习本课</button><button data-core-lesson="${g.id}">本课配套题 (${ts.length*3})</button>`:''}</section>`;
+    }).join('')}</div></article>`;return;
+  }
+  sequenceView(mode,g);
+}
+function sequenceView(mode,g,coreLesson=false){
+  const key=coreLesson?`core-lesson-${g.id}`:`${mode}-${g.id}`,pos=Math.min(state.positions[key]??0,g.questions.length-1),q=questions.get(g.questions[pos]);
+  sequence={mode,g,key,pos,coreLesson};
+  view.innerHTML=`<article class="topic-card"><header class="sequence-head"><button data-action="group-back" class="small-button">← 测验列表</button><h2>${esc(g.title)}</h2><p class="help">已提交 ${countDone(g.questions)} / ${g.questions.length} · 每题提交后显示解析${coreLesson?' · 本课配套选择题':''}</p>${progress(countDone(g.questions),g.questions.length)}<div class="question-dots">${g.questions.map((id,i)=>`<button data-pos="${i}" class="${i===pos?'current':''} ${completed(id)?'done':''}" aria-label="第 ${i+1} 题${completed(id)?'，已提交':''}">${i+1}</button>`).join('')}</div></header><div class="sequence-body">${questionHTML(q)}<footer class="sequence-footer"><button data-pos="${pos-1}" ${pos===0?'disabled':''}>上一题</button>${q.topic?`<button data-topic="${q.topic}">回读知识点 ${String(q.topic).padStart(2,'0')}</button>`:''}<button data-pos="${pos+1}" ${pos===g.questions.length-1?'disabled':''}>下一题 →</button></footer></div></article>`;
+}
+function examView(){
+  const e=data.exams.find(e=>e.id===state.selected.exam);
+  if(!e){
+    view.innerHTML=`<article class="list-card"><h2>十套 120 分钟模拟卷</h2><p>每套 100 分：Part A 10 道选择题共 20 分，Part B 4 道综合题共 80 分。交卷后统一显示解析；综合题按四小问分别自评。</p><p class="help">计时模式离开页面后仍继续计时，返回时检查截止时间；练习模式不限时。原卷及分步参考解均保留。</p><div class="lesson-grid">${data.exams.map(e=>{const ex=state.exams[e.id],score=examScore(e,state,questions),answered=e.questions.filter(id=>isAnswered(questions.get(id),ex?.drafts?.[id]??[])).length;return `<section class="lesson-card"><h3>${e.title}</h3><p>120 分钟 · 14 道题 · 100 分<br>${ex?.submitted?`已交卷 · 自动 ${score.auto}/20 · 自评 ${score.self}/80 (${score.graded}/4)`:`当前作答 ${answered}/14`}</p>${progress(ex?.submitted?14:answered,14)}<button data-exam="${e.id}" class="primary">${ex?.startedAt?(ex.submitted?'查看结果':'继续试卷'):'打开试卷'}</button></section>`;}).join('')}</div></article>`;return;
+  }
+  const ex=state.exams[e.id];
+  if(!ex?.startedAt){
+    view.innerHTML=`<article class="list-card"><button data-action="exam-back">← 试卷列表</button><h2>${e.title} · 综合模拟卷</h2><p>10 道选择题自动判分；4 道大题，四小问各 5 分，交卷后按原解自评。所有答案在交卷后显示。</p><p>建议 Part A 20–25 分钟，Part B 95–100 分钟。答题与计时自动保存，可随时返回继续。</p><div class="exam-actions"><button class="primary" data-start="timed">开始 120 分钟计时</button><button data-start="practice">开始不限时练习</button></div></article>`;return;
+  }
+  const key=`exam-${e.id}`,pos=Math.min(state.positions[key]??0,13),q=questions.get(e.questions[pos]);sequence={mode:'exam',g:e,key,pos};
+  const score=examScore(e,state,questions),answered=e.questions.filter(id=>isAnswered(questions.get(id),ex.drafts[id]??[])).length;
+  view.innerHTML=`<article class="topic-card"><header class="sequence-head"><button data-action="exam-back" class="small-button">← 试卷列表</button><h2>${e.title} · ${ex.submitted?'答卷与解析':'答题中'}</h2><div class="summary-metrics"><span id="exam-answered">作答 ${answered}/14</span><span id="exam-timer" class="timer">${ex.submitted?'已交卷':ex.deadline?'计时中':'不限时练习'}</span></div><div id="exam-progress">${progress(answered,14)}</div>${ex.submitted?`<div class="score-banner"><strong>${score.total} / 100</strong><span class="result-line">自动判分 ${score.auto}/20 · 自评 ${score.self}/80 · 大题评分 ${score.graded}/4${score.complete?'':'（总分尚未评完）'}</span></div><div class="exam-actions"><button data-action="exam-restart">重新做卷</button><button data-page="${e.page}">打开原卷</button></div>`:'<div class="exam-actions"><button data-action="finish-exam" class="primary">交卷并查看解析</button><span class="help">可带未完成题交卷；空白选择题计 0 分。</span></div>'}<div class="question-dots">${e.questions.map((id,i)=>`<button data-pos="${i}" class="${i===pos?'current':''} ${isAnswered(questions.get(id),ex.drafts[id]??[])?'done':ex.drafts[id]?.some(Boolean)?'drafted':''}" aria-label="${i<10?'Part A':'Part B'} 第 ${i<10?i+1:i-9} 题">${i<10?'A'+(i+1):'B'+(i-9)}</button>`).join('')}</div></header><div class="sequence-body">${questionHTML(q,e)}<footer class="sequence-footer"><button data-pos="${pos-1}" ${pos===0?'disabled':''}>上一题</button><span class="help">${pos+1} / 14 · ${ex.submitted?'参考解已显示':'答案自动保存'}</span><button data-pos="${pos+1}" ${pos===13?'disabled':''}>下一题 →</button></footer></div></article>`;
+  tick();
+}
+function tick(){
+  for(const e of data?.exams??[]){const ex=state.exams[e.id];if(ex?.startedAt&&!ex.submitted&&ex.deadline&&Date.now()>=ex.deadline){finishExam(e,true);return;}}
+  const e=data?.exams.find(e=>e.id===state.selected.exam),ex=e&&state.exams[e.id],timer=$('#exam-timer');
+  if(timer&&ex&&!ex.submitted&&ex.deadline){const s=Math.max(0,Math.ceil((ex.deadline-Date.now())/1000));timer.textContent=`剩余 ${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;}
+}
+function finishExam(e,expired=false){
+  const ex=state.exams[e.id];if(!ex||ex.submitted)return;
+  for(const id of e.questions){recordAttempt(state,questions.get(id),ex.drafts[id]??[]);delete state.attempts[id].selfScores;}
+  ex.results=Object.fromEntries(e.questions.map(id=>[id,structuredClone(state.attempts[id])]));ex.submitted=true;ex.finishedAt=Date.now();save();render();toast(expired?`${e.title} 时间已到，已自动交卷`:'已交卷，解析已开放；大题请逐小问自评');
+}
+function mistakes(){
+  if(state.mistakeSession){mistakePractice();return;}
+  const list=data.questions.filter(q=>isMistake(q.id)),open=state.selected.mistakes;
+  if(open&&list[open-1]){const q=list[open-1];view.innerHTML=`<article class="list-card"><button data-action="mistakes-back">← 错题列表</button><h2>错题再练</h2>${questionHTML(q)}${q.topic?`<button data-topic="${q.topic}">回读相关知识点</button>`:''}</article>`;return;}
+  view.innerHTML=`${summaryMarkup(mistakeEntries(),data.topics)}<article class="list-card"><h2>错题记录</h2><p class="help">保留做错过的题，订正后仍可回看。书面题标记“需要再练”或大题未满分也会收录。</p>${list.length?list.map((q,i)=>{const a=state.attempts[q.id],fixed=mastered(q.id)||(a.selfScores?.length===4&&a.selfScores.every(v=>v===5));return `<div class="list-row"><div><b>${esc(q.label)}</b><p>${esc(q.prompt.slice(0,170))}</p><span class="${fixed?'status-fixed':'status-wrong'}">${fixed?'✓ 已订正 / 已掌握':'需要再练'}</span><small> · 累计错 ${Math.max(a.wrongCount??0,1)} 次 · ${esc((q.topicIds??[]).map(id=>`§${id} ${data.topics[id-1].title}`).join('；'))}</small><details class="history"><summary>作答记录 (${a.history.length})</summary><ul>${a.history.map(h=>`<li>${esc(new Date(h.at).toLocaleString('zh-CN'))} · ${h.correct===null?'书面作答':h.correct?'正确':'有误'} · ${esc(h.answer.join(' / ').slice(0,150))}</li>`).join('')}</ul></details></div><button data-mistake="${i+1}">重新练习</button></div>`;}).join(''):'<div class="empty">目前没有错题。先做一组题，提交后会自动整理到这里。</div>'}</article>`;
+}
+function topicWrong(id){return mistakeEntries().filter(e=>e.topicIds.includes(id)).reduce((n,e)=>n+e.wrongCount,0);}
+function startMistakes(){
+  const scope=$('#mistake-scope')?.value??'pending',topic=$('#mistake-topic')?.value??'all',queue=mistakeQueue(mistakeEntries(),{scope,topic});
+  if(!queue.length){toast('当前筛选范围没有待刷错题，可选择所有历史错题');return;}
+  state.mistakeSession={ids:queue.map(e=>e.id),index:0,done:{},prepared:{}};delete state.selected.mistakes;prepareMistake();save();render();
+}
+function prepareMistake(){const session=state.mistakeSession,id=session?.ids[session.index];if(id&&!session.done[id]&&!session.prepared?.[id]){const a=state.attempts[id];a.submitted=false;a.draft=[];session.prepared??={};session.prepared[id]=true;}}
+function mistakePractice(){
+  const session=state.mistakeSession,finished=session.index>=session.ids.length,done=Object.keys(session.done).length;
+  if(finished){const fixed=session.ids.filter(mastered).length;view.innerHTML=`<section class="mistake-session"><h2>本轮错题重刷完成</h2><p>本轮提交 ${done}/${session.ids.length} 道 · 当前掌握 ${fixed} 道 · 仍需巩固 ${session.ids.length-fixed} 道。</p><button data-mistake-exit class="primary">返回总结与错题列表</button></section>${summaryMarkup(mistakeEntries(),data.topics)}`;return;}
+  const q=questions.get(session.ids[session.index]);
+  view.innerHTML=`<article class="mistake-session"><h2>只刷错题 · ${session.index+1}/${session.ids.length}</h2><p class="help">本轮已提交 ${done} 道。先独立作答，再查看解析；重刷顺序优先考虑累计错误次数。</p><progress value="${done}" max="${session.ids.length}" aria-label="本轮错题重刷进度"></progress><div class="session-nav"><button data-mistake-exit>退出重刷，保留记录</button><button data-mistake-step="-1" ${session.index===0?'disabled':''}>上一道错题</button><button data-mistake-step="1" class="primary">${session.index===session.ids.length-1?'结束本轮并总结':'下一道错题 →'}</button></div><p class="review-note">累计错 ${Math.max(state.attempts[q.id].wrongCount??0,1)} 次 · ${(q.topicIds??[]).map(id=>`§${id} ${esc(data.topics[id-1].title)}`).join('；')}<br><small>${esc(q.topicTagSource??'')}</small></p>${questionHTML(q)}<div class="session-nav">${(q.topicIds??[]).map(id=>`<button data-topic="${id}">回读知识点 ${id}</button>`).join('')}<button data-mistake-step="1" class="primary">${session.index===session.ids.length-1?'结束本轮并总结':'下一道错题 →'}</button></div></article>`;
+}
+function bookmarks(){
+  const list=data.topics.filter(t=>state.bookmarks[t.id]||state.notes['topic-'+t.id]);
+  view.innerHTML=`<article class="list-card"><h2>我的标记与笔记</h2>${list.length?list.map(t=>`<div class="list-row"><div><b>${state.bookmarks[t.id]?'★ ':''}${String(t.id).padStart(2,'0')} · ${esc(t.title)}</b><p>${esc((state.notes['topic-'+t.id]??'').slice(0,220))}</p></div><button data-topic="${t.id}">继续复习</button></div>`).join(''):'<div class="empty">在知识点页面标记重点或写下笔记，就能在这里找到。</div>'}${Object.entries(state.notes).filter(([k,v])=>k.startsWith('page-')&&v).map(([k,v])=>`<div class="list-row"><div><b>讲义第 ${k.slice(5)} 页笔记</b><p>${esc(v.slice(0,220))}</p></div><button data-page="${k.slice(5)}">查看</button></div>`).join('')}</article>`;
+}
+function reader(){
+  const p=state.page,section=data.sections.find(s=>p>=s.start&&p<=s.end);
+  view.innerHTML=`<article class="reader-card"><header class="reader-header"><h2>完整讲义 · 第 ${p} / 309 页</h2><p class="help">${esc(section.title)} · 包含原书全部笔记、图解、题目及答案。本模式按原书原样阅读。</p><div class="reader-jumps">${data.sections.map(s=>`<button data-page="${s.start}">${esc(s.title)}</button>`).join('')}</div><div class="reader-controls"><button data-page="${p-1}" ${p===1?'disabled':''}>上一页</button><label>跳至 <input id="page-number" type="number" min="1" max="309" value="${p}"> 页</label><button data-action="jump-page">前往</button><button data-page="${p+1}" ${p===309?'disabled':''}>下一页</button><a href="./review.pdf#page=${p}" target="_blank" rel="noopener">打开完整 PDF</a></div></header><div class="reader-body">${figures([`pages/${String(p).padStart(3,'0')}.jpeg`],`讲义第 ${p} 页`)}<details><summary>原文文本（用于搜索；公式以图像为准）</summary><pre class="source-answer">${esc(data.pages[p-1].text)}</pre></details>${note('page-'+p)}<div class="sequence-footer"><button data-page="${p-1}" ${p===1?'disabled':''}>上一页</button><button data-page="${p+1}" ${p===309?'disabled':''}>下一页 →</button></div></div></article>`;
+}
+function persistDraft(target){
+  const id=target.dataset.q,q=questions.get(id);if(!q)return;
+  const card=target.closest('[data-question]');let values;
+  if(q.kind==='choice')values=[...card.querySelectorAll('input[data-q]:checked')].map(x=>x.value);
+  else values=[...card.querySelectorAll('[data-q]')].map(x=>x.value);
+  if(state.view==='exam'&&sequence?.mode==='exam'){
+    const ex=state.exams[sequence.g.id];if(ex.submitted)return;ex.drafts[id]=values;
+    const i=sequence.g.questions.indexOf(id),dot=view.querySelector(`[data-pos="${i}"]`);if(dot){dot.classList.toggle('done',Boolean(isAnswered(q,values)));dot.classList.toggle('drafted',!isAnswered(q,values)&&values.some(Boolean));}
+  }else{state.attempts[id]??={history:[]};if(state.attempts[id].submitted)return;state.attempts[id].draft=values;}
+  if(state.view==='exam'&&sequence){const e=sequence.g,ex=state.exams[e.id],n=e.questions.filter(id=>isAnswered(questions.get(id),ex.drafts[id]??[])).length;if($('#exam-answered'))$('#exam-answered').textContent=`作答 ${n}/14`;if($('#exam-progress'))$('#exam-progress').innerHTML=progress(n,14);}
+  if(q.kind==='choice')card.querySelectorAll('.option').forEach(l=>l.classList.toggle('chosen',l.querySelector('input').checked));
+  save();
+}
+view.addEventListener('input',e=>{
+  if(e.target.dataset.note){state.notes[e.target.dataset.note]=e.target.value;save();}
+  else if(e.target.dataset.q)persistDraft(e.target);
+  else if(e.target.dataset.score){
+    const id=e.target.dataset.score,a=state.exams[sequence.g.id]?.results?.[id]??state.attempts[id],value=e.target.value===''?null:Number(e.target.value);
+    if(!a||!a.submitted||value!==null&&(!Number.isFinite(value)||value<0||value>5))return;
+    a.selfScores??=[null,null,null,null];a.selfScores[+e.target.dataset.field]=value;if(value!==null&&value<5)markWrittenWrong(a);a.self=a.selfScores.every(v=>v===5);if(state.attempts[id]){state.attempts[id].selfScores=[...a.selfScores];state.attempts[id].self=a.self;state.attempts[id].everNeedsReview ||= a.everNeedsReview;state.attempts[id].wrongCount=a.wrongCount;if(a.history.at(-1)?.wasWrong&&state.attempts[id].history.at(-1))state.attempts[id].history.at(-1).wasWrong=true;}save();stats();
+    const score=examScore(sequence.g,state,questions),banner=$('.score-banner');if(banner)banner.innerHTML=`<strong>${score.total} / 100</strong><span class="result-line">自动判分 ${score.auto}/20 · 自评 ${score.self}/80 · 大题评分 ${score.graded}/4${score.complete?'':'（总分尚未评完）'}</span>`;
+  }
+});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||b.disabled||!data)return;
+  if(b.hasAttribute('data-mistake-start')){startMistakes();return;}
+  if(b.dataset.weakTopic){state.topic=+b.dataset.weakTopic;navigate('study');return;}
+  if(b.dataset.mistakeStep){const session=state.mistakeSession;if(session){session.index=Math.max(0,Math.min(session.ids.length,session.index+Number(b.dataset.mistakeStep)));prepareMistake();save();render();}return;}
+  if(b.hasAttribute('data-mistake-exit')){state.mistakeSession=null;delete state.selected.mistakes;save();render();return;}
+  if(b.dataset.view){navigate(b.dataset.view);return;}
+  if(b.dataset.topic){state.topic=Math.max(1,Math.min(61,+b.dataset.topic));navigate('study');return;}
+  if(b.dataset.page){state.page=Math.max(1,Math.min(309,+b.dataset.page));navigate('pdf');return;}
+  if(b.dataset.group){state.selected[state.view]=+b.dataset.group;save();render();return;}
+  if(b.dataset.coreLesson){const lid=+b.dataset.coreLesson,g={id:lid,title:`Lecture ${lid} · 配套题`,questions:data.topics.filter(t=>t.lesson===lid).flatMap(t=>t.questions)};sequenceView('checkpoint',g,true);return;}
+  if(b.dataset.pos!==undefined&&sequence){state.positions[sequence.key]=Math.max(0,Math.min(sequence.g.questions.length-1,+b.dataset.pos));save();if(sequence.coreLesson)sequenceView(sequence.mode,sequence.g,true);else render();view.scrollIntoView({behavior:'instant',block:'start'});return;}
+  if(b.dataset.submit){
+    const q=questions.get(b.dataset.submit),a=state.attempts[q.id]??{};
+    if(a.submitted){a.submitted=false;a.draft=[];state.attempts[q.id]=a;save();renderPreservingSequence();return;}
+    if(!isAnswered(q,a.draft??[])){toast('请完成作答后再提交');return;}
+    recordAttempt(state,q,a.draft);if(state.mistakeSession)state.mistakeSession.done[q.id]=true;save();renderPreservingSequence();return;
+  }
+  if(b.dataset.self){const a=state.attempts[b.dataset.self];a.self=b.dataset.value==='true';if(!a.self)markWrittenWrong(a);save();renderPreservingSequence();return;}
+  if(b.dataset.exam){state.selected.exam=+b.dataset.exam;save();render();return;}
+  if(b.dataset.start){const id=state.selected.exam,now=Date.now();state.exams[id]={drafts:{},submitted:false,startedAt:now,deadline:b.dataset.start==='timed'?now+120*60*1000:null};save();render();return;}
+  if(b.dataset.mistake){state.selected.mistakes=+b.dataset.mistake;save();render();return;}
+  const action=b.dataset.action;
+  if(action==='bookmark'){state.bookmarks[state.topic]=!state.bookmarks[state.topic];save();render();}
+  else if(action==='read'){state.read[state.topic]=!state.read[state.topic];save();render();}
+  else if(action==='read-next'){state.read[state.topic]=true;if(state.topic<61)state.topic++;else state.view='checkpoint';save();render();view.scrollIntoView({behavior:'instant'});}
+  else if(action==='group-back'){delete state.selected[state.view];save();render();}
+  else if(action==='exam-back'){delete state.selected.exam;save();render();}
+  else if(action==='finish-exam')finishExam(sequence.g);
+  else if(action==='exam-restart'){
+    // Preserve past attempts in the mistake history; reset only this paper's draft.
+    const e=sequence.g;delete state.exams[e.id];state.positions[`exam-${e.id}`]=0;save();render();
+  }
+  else if(action==='mistakes-back'){delete state.selected.mistakes;save();render();}
+  else if(action==='jump-page'){const n=Number($('#page-number').value);if(Number.isInteger(n)&&n>=1&&n<=309){state.page=n;save();render();}else toast('请输入 1–309 页');}
+});
+function renderPreservingSequence(){const s=sequence;stats();directory($('#search').value);if(s?.coreLesson)sequenceView(s.mode,s.g,true);else render();}
+$('#search').addEventListener('input',()=>{clearTimeout(searchTimer);searchTimer=setTimeout(()=>directory($('#search').value),150);});
+$('#resume').addEventListener('click',()=>{render();view.scrollIntoView({behavior:'instant'});});
+$('#export').addEventListener('click',()=>{
+  const url=URL.createObjectURL(new Blob([JSON.stringify({course:'COMS-E6998',exportedAt:new Date().toISOString(),state},null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download=`llm-review-progress-${new Date().toISOString().slice(0,10)}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('进度备份已导出');
+});
+$('#import').addEventListener('change',async e=>{
+  try{const file=e.target.files[0];if(!file)return;if(file.size>12*1024*1024)throw new Error('文件过大');const payload=JSON.parse(await file.text());if(payload.course!=='COMS-E6998')throw new Error('这不是 LLM 复习备份');const next=restoreState(payload.state,data);state=next;save();render();toast('已导入复习进度');}catch(error){toast(`导入失败：${error.message}`);}finally{e.target.value='';}
+});
+try{
+  const response=await fetch('./content.json');if(!response.ok)throw new Error(`HTTP ${response.status}`);data=await response.json();questions=new Map(data.questions.map(q=>[q.id,q]));
+  state=freshState();try{const raw=localStorage.getItem(STORAGE_KEY);if(raw)state=restoreState(JSON.parse(raw),data);}catch{toast('本地记录无法读取；可从备份恢复');}
+  render();setInterval(tick,1000);
+}catch(error){view.innerHTML=`<div class="empty">复习内容暂时无法载入，请刷新重试。<br><a href="./review.pdf">打开完整 PDF</a><p class="help">${esc(error.message)}</p></div>`;view.setAttribute('aria-busy','false');}

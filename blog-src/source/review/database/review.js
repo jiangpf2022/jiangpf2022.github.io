@@ -3,11 +3,11 @@
   const KEY = 'coms-w4111-final-review-v1';
   const $ = (selector) => document.querySelector(selector);
   const escape = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  let data, state, route, searchTimer, toastTimer, examModule, checkpointModule;
+  let data, state, route, searchTimer, toastTimer, examModule, checkpointModule, mistakeModule;
   let wrongFilter = 'all';
   const drafts = {};
   const revealedSolutions = new Set();
-  const emptyState = () => ({version:1, answers:{}, read:{}, bookmarks:{}, notes:{}, pages:{}, written:{}, exams:{}, checkpoints:{}, last:{mode:'study',topic:'001'}, lastPage:1});
+  const emptyState = () => ({version:1, answers:{}, read:{}, bookmarks:{}, notes:{}, pages:{}, written:{}, exams:{}, checkpoints:{}, mistakePractice:null, last:{mode:'study',topic:'001'}, lastPage:1});
   const sectionList = [
     ...Array.from({length:11}, (_,i) => ({id:`drill-${i+1}`, title:`专项训练 ${String(i+1).padStart(2,'0')}`, pages:[58+i], kind:'drill'})),
     ...Array.from({length:10}, (_,i) => ({id:`mock-${i+1}`, title:`模拟试卷 ${String(i+1).padStart(2,'0')}`, pages:Array.from({length:5},(_,j)=>69+i*5+j), kind:'mock'})),
@@ -52,6 +52,7 @@
     }
     result.exams=examModule.validateRecords(input.exams);
     result.checkpoints=checkpointModule.validateRecords(input.checkpoints);
+    result.mistakePractice=mistakeModule.validate(input.mistakePractice,mistakeModule.entries(data,result,checkpointModule.list(),examModule.list()));
     if (object(input.last)) result.last = sanitizeRoute(input.last);
     if (Number.isInteger(input.lastPage) && input.lastPage>=1 && input.lastPage<=150) result.lastPage = input.lastPage;
     return result;
@@ -103,7 +104,8 @@
   }
   function topicLink(t) {
     const practiced = t.questions.every(q=>latest(q.id));
-    return `<button class="topic-link ${route.mode==='study'&&route.topic===t.id?'active':''}" data-topic="${t.id}" ${route.mode==='study'&&route.topic===t.id?'aria-current="true"':''}><span class="topic-id">${t.id}</span><span>${escape(t.title)}</span>${state.read[t.id]?'<span class="read-indicator" title="已读">✓</span>':practiced?'<span class="read-indicator" title="三题已作答">●</span>':''}</button>`;
+    const errors=mistakeRecords().filter(e=>e.topicIds.includes(t.id)).reduce((n,e)=>n+e.wrongCount,0);
+    return `<button class="topic-link ${route.mode==='study'&&route.topic===t.id?'active':''}" data-topic="${t.id}" ${route.mode==='study'&&route.topic===t.id?'aria-current="true"':''}><span class="topic-id">${t.id}</span><span>${escape(t.title)}</span>${state.read[t.id]?'<span class="read-indicator" title="已读">✓</span>':practiced?'<span class="read-indicator" title="三题已作答">●</span>':''}${errors?`<span class="wrong-badge">错 ${errors} 次</span>`:''}</button>`;
   }
   function renderDirectory() {
     const term = $('#search').value.trim().toLowerCase();
@@ -148,9 +150,11 @@
       else $('#view .topic-footer .right').insertAdjacentHTML('afterbegin',`<button class="primary" data-next="${t.id}">标记已读并开始本课测验</button>`);
     }
   }
+  function mistakeRecords(){return mistakeModule.entries(data,state,checkpointModule.list(),examModule.list());}
   function renderMistakes() {
+    if(state.mistakePractice){mistakeModule.mount({root:$('#view'),core:data,state,courses:checkpointModule.list(),exams:examModule.list(),onSave:()=>{save();renderStats();renderDirectory();},onExit:()=>{state.mistakePractice=null;save();render();},onTopic:topic=>go({mode:'study',topic,q:''})});return;}
     const all=mistakes(), pending=all.filter(({q})=>!latest(q.id)?.correct), items=wrongFilter==='pending'?pending:all,cpWrong=checkpointModule.wrongEntries(state.checkpoints),examWrong=examModule.wrongEntries(state.exams),allCount=all.length+cpWrong.length+examWrong.length,pendingCount=pending.length+cpWrong.filter(x=>!x.entry.history.at(-1)?.correct).length+examWrong.filter(x=>!x.entry.corrected).length;
-    $('#view').innerHTML=`<section class="list-card"><h2>错题记录</h2><p class="help">保留每道题的作答历史。重做答对后仍留在这里，标记为「已纠正」。</p><div class="tabs"><button data-wrong-filter="all" aria-pressed="${wrongFilter==='all'}">全部错题 ${allCount}</button><button data-wrong-filter="pending" aria-pressed="${wrongFilter==='pending'}">待复习 ${pendingCount}</button></div>${items.length?items.map(({q,t})=>{
+    $('#view').innerHTML=`${mistakeModule.summaryMarkup(mistakeRecords(),data.topics)}<section class="list-card"><h2>错题记录</h2><p class="help">保留每道题的作答历史。重做答对后仍留在这里，标记为「已纠正」。</p><div class="tabs"><button data-wrong-filter="all" aria-pressed="${wrongFilter==='all'}">全部错题 ${allCount}</button><button data-wrong-filter="pending" aria-pressed="${wrongFilter==='pending'}">待复习 ${pendingCount}</button></div>${items.length?items.map(({q,t})=>{
       const h=state.answers[q.id].history, last=h.at(-1);
       return `<div class="list-row"><div><span class="badge">知识点 ${t.id} · Q${q.id.split('-')[1]}</span> <span class="${last.correct?'status-fixed':'status-wrong'}">${last.correct?'✓ 已纠正':'待复习'}</span><p lang="en">${escape(q.prompt)}</p><small>累计答错 ${state.answers[q.id].wrongCount} 次 · 最近作答 ${escape(new Date(last.at).toLocaleString('zh-CN'))}</small><details class="history"><summary>查看 ${h.length} 次作答记录</summary><ul>${[...h].reverse().map(a=>`<li>${escape(new Date(a.at).toLocaleString('zh-CN'))} · 选择 ${a.choice} · ${a.correct?'正确':'错误'}</li>`).join('')}</ul></details></div><button data-practice="${q.id}">重新练习</button></div>`;
     }).join(''):'<div class="empty">'+(all.length?'当前没有待复习错题。':'知识点随堂题暂无错题；课后测验和试卷的错题记录在下方。')+'</div>'}</section>`;
@@ -180,6 +184,7 @@
   function render(persist=true) {
     examModule?.unmount();
     checkpointModule?.unmount();
+    mistakeModule?.unmount();
     if(persist&&['study','reader','pdf','exam','checkpoint'].includes(route.mode)) { state.last={...route}; if(['reader','pdf'].includes(route.mode)) state.lastPage=route.page; save(); }
     renderStats(); renderDirectory();
     document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===route.mode||b.dataset.view==='pdf'&&route.mode==='reader')));
@@ -194,6 +199,8 @@
   document.addEventListener('click',(event)=>{
     if(!data) return;
     const el=event.target.closest('button,a[data-page]'); if(!el||el.disabled) return;
+    if(el.hasAttribute('data-mistake-start')){const queue=mistakeModule.start(mistakeRecords(),$('#mistake-scope')?.value||'pending',$('#mistake-topic')?.value||'all');if(!queue){toast('筛选范围没有待刷错题，可选择所有历史错题');return;}state.mistakePractice=queue;save();render();return;}
+    if(el.dataset.weakTopic){go({mode:'study',topic:el.dataset.weakTopic,q:''});return;}
     if(el.dataset.topic) { event.preventDefault(); go({mode:'study',topic:el.dataset.topic,q:''}); }
     if(el.dataset.view) go(el.dataset.view==='pdf'?{mode:'pdf',section:'all',page:state.lastPage,q:''}:el.dataset.view==='checkpoint'?{mode:'checkpoint',lesson:0,cpIndex:'',q:''}:{mode:el.dataset.view,q:''});
     if(el.dataset.examPractice){const [exam,id]=el.dataset.examPractice.split(':');state.exams[exam].submittedAt=null;save();go({mode:'exam',exam,q:''});requestAnimationFrame(()=>document.getElementById('exam-q-'+id)?.scrollIntoView({block:'start'}));}
@@ -243,7 +250,6 @@
     try {
       if(file.size>8*1024*1024)throw new Error('备份文件过大');
       const imported=validState(JSON.parse(await file.text()));
-      if(!window.confirm('导入将替换当前浏览器的复习进度。建议先导出当前进度备份。继续导入？'))return;
       state=imported;save();go(state.last);toast('已导入作答、错题、笔记和学习进度');
     } catch(error) { toast(`导入失败：${error.message}`); }
     finally {event.target.value='';}
@@ -255,6 +261,7 @@
       const response=await fetch('./content.json');if(!response.ok)throw new Error('复习内容暂时无法载入');data=await response.json();
       examModule=await import('./exam.mjs');await examModule.initialise();
       checkpointModule=await import('./checkpoint.mjs');await checkpointModule.initialise(data);
+      mistakeModule=await import('./mistake-practice.mjs');
       state=emptyState();
       try { const stored=localStorage.getItem(KEY);if(stored)state=validState(JSON.parse(stored)); } catch {toast('无法读取已保存进度，可尝试导入之前的备份。');}
       route=sanitizeRoute(location.hash.length>1?Object.fromEntries(new URLSearchParams(location.hash.slice(1))):state.last);

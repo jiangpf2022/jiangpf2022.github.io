@@ -1,0 +1,100 @@
+{
+  "review": {
+    "name": "COMSE6998_期末复习讲义_图解增强正文版.pdf",
+    "path": "review.pdf",
+    "sha256": "eb788f95a95213047096db99aa690c5f832bf25944b41b975a8af6209b397c46",
+    "pages": 309
+  },
+  "lectures": [
+    {
+      "lesson": 1,
+      "name": "Lecture-1 (1).pdf",
+      "format": "pdf",
+      "path": "lectures/l01.pdf",
+      "pageCount": 122,
+      "sha256": "160e7347fac04e705a391b4b69e5e11464cc83f5a0b3b3b7080ea0aa5693365d",
+      "version": "提供的原始版本"
+    },
+    {
+      "lesson": 2,
+      "name": "Lecture-2-columbia-Fall2026.pdf",
+      "format": "pdf",
+      "path": "lectures/l02.pdf",
+      "pageCount": 93,
+      "sha256": "a629a967d2d9543c4c81fb796c9529b780eeaf190fd2a9715d940268ab32e5b5",
+      "version": "提供的原始版本"
+    },
+    {
+      "lesson": 3,
+      "name": "Lecture-3-columbia-Spring2026.pptx",
+      "format": "pptx",
+      "path": "lectures/l03.pptx",
+      "pageCount": 113,
+      "sha256": "3d9f88d71f1918db52a38678522cbe7605030f2e4c57e989bc871be7a517948d",
+      "version": "Spring 2026"
+    },
+    {
+      "lesson": 4,
+      "name": "lecture-4-prompt-engineering-and-RAG-final.pdf",
+      "format": "pdf",
+      "path": "lectures/l04.pdf",
+      "pageCount": 135,
+      "sha256": "8c60cfdd015ba1ae19d7dc8727ebb0d00422b9b08d8cf065a59bf53deebc0c53",
+      "version": "提供的原始版本"
+    },
+    {
+      "lesson": 5,
+      "name": "lecture-5-llm-pretraining.pdf",
+      "format": "pdf",
+      "path": "lectures/l05.pdf",
+      "pageCount": 110,
+      "sha256": "2bbf3a238b01f07c4ddf5ce92dba915d60086aab48cfd88d53d24190635fc4d4",
+      "version": "提供的原始版本"
+    },
+    {
+      "lesson": 6,
+      "name": "lecture-6-fine-tuning.pdf",
+      "format": "pdf",
+      "path": "lectures/l06.pdf",
+      "pageCount": 106,
+      "sha256": "9bce2dbd18dad3772bde1c366b69634f0c03ea2fd30f5f09d7cfd0abeae5c409",
+      "version": "提供的原始版本"
+    },
+    {
+      "lesson": 7,
+      "name": "lecture-7-llm-serving.pdf",
+      "format": "pdf",
+      "path": "lectures/l07.pdf",
+      "pageCount": 161,
+      "sha256": "78f6fe8a5a8640e300b7a289eb8fb8ef1eab44a9abfd672596ebcd3adb6376bc",
+      "version": "提供的原始版本"
+    },
+    {
+      "lesson": 8,
+      "name": "Lecture-8-columbia - Fall 2026.pdf",
+      "format": "pdf",
+      "path": "lectures/l08.pdf",
+      "pageCount": 56,
+      "sha256": "8b599940101fcb49b24b09693d4de08862e43cc985b517cdaed17fcb1ed05d87",
+      "version": "提供的原始版本"
+    },
+    {
+      "lesson": 9,
+      "name": "lecture-9-rlhf-grpo.pdf",
+      "format": "pdf",
+      "path": "lectures/l09.pdf",
+      "pageCount": 130,
+      "sha256": "4bf99a9dbd89e54ea4a0bbeb8a550d331dbbe47bec0ca7aace98b754f624aff5",
+      "version": "提供的原始版本"
+    },
+    {
+      "lesson": 10,
+      "name": "Lecture-10-columbia-Fall2026.pdf",
+      "format": "pdf",
+      "path": "lectures/l10.pdf",
+      "pageCount": 71,
+      "sha256": "0feac036ccd63ee8a9b10f742bd0cf763fb3583563b250228a764ceafec50c50",
+      "version": "提供的原始版本"
+    }
+  ]
+}

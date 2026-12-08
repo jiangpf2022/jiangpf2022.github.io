@@ -7,12 +7,13 @@
   <title>数据库期末复习 · Gavin0576's Blog</title>
   <link rel="stylesheet" href="./review.css">
   <link rel="stylesheet" href="./exam.css">
+  <link rel="stylesheet" href="../mistakes.css">
 </head>
 <body>
   <a class="skip" href="#content">跳到复习内容</a>
   <header class="topbar">
     <a class="brand" href="/blog/">Gavin0576<span>'s Blog</span></a>
-    <nav aria-label="站点导航"><a href="/blog/">博客首页</a><a href="/blog/learning/">My Learning</a><a href="./review.pdf" target="_blank" rel="noopener">原始 PDF</a></nav>
+    <nav aria-label="站点导航"><a href="/blog/">博客首页</a><a href="/blog/learning/">My Learning</a><a href="../llm/">LLM 复习</a><a href="./review.pdf" target="_blank" rel="noopener">原始 PDF</a></nav>
   </header>
   <div class="workspace">
     <aside class="sidebar" aria-label="复习目录">
@@ -40,7 +41,7 @@
           <button data-view="exam" aria-pressed="false">试卷模式</button>
           <button data-view="pdf" aria-pressed="false">整本 PDF</button>
         </div>
-        <details class="backup"><summary>进度备份</summary><div><p>自动保存在此浏览器。换设备时可导出、导入备份。</p><button id="export">导出进度</button><label class="file-button">导入进度<input id="import" type="file" accept="application/json,.json"></label></div></details>
+        <details class="backup"><summary>进度备份</summary><div><p>自动保存在此浏览器。导入会替换本机进度，请先导出当前备份。</p><button id="export">导出进度</button><label class="file-button">导入进度<input id="import" type="file" accept="application/json,.json"></label></div></details>
       </div>
       <div id="view" aria-busy="true"><div class="empty">正在准备知识点、题目和原文…</div></div>
       <footer class="page-footer">核心笔记与试卷解答保留自复习 PDF；Checkpoint 答案为独立整理的参考解答，均非教师官方答案。<br>练习与笔记自动保存在当前浏览器；清除浏览器数据会清除本地进度，请定期导出备份。</footer>

@@ -204,6 +204,9 @@ navbar:
     Database Review:
       path: /review/database/
       icon: fa-solid fa-database
+    LLM Review:
+      path: /review/llm/
+      icon: fa-solid fa-brain
     # Links: 
     #   icon: fa-regular fa-link
     #   submenus:

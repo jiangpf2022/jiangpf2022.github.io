@@ -29,6 +29,7 @@ function run(examId,questionId,sql) {
  if(!worker){worker=new Worker(new URL('./sql-worker.mjs',import.meta.url),{type:'module'});worker.onmessage=e=>{const p=pending.get(e.data.id);if(!p)return;clearTimeout(p.timer);pending.delete(e.data.id);e.data.error?p.reject(new Error(e.data.error)):p.resolve(e.data.result);};worker.onerror=e=>{for(const p of pending.values()){clearTimeout(p.timer);p.reject(new Error('评分引擎加载失败，请重试。'));}pending.clear();worker.terminate();worker=null;};}
  return new Promise((resolve,reject)=>{const id=++sequence,timer=setTimeout(()=>{worker?.terminate();worker=null;for(const p of pending.values()){clearTimeout(p.timer);p.reject(new Error('查询运行超时，已停止。请检查递归终止条件或连接条件后重试。'));}pending.clear();},30000);pending.set(id,{resolve,reject,timer});worker.postMessage({id,examId,questionId,sql});});
 }
+export const gradePracticeSQL=(examId,questionId,sql)=>run(examId,questionId,sql);
 const answered=(q,s)=>q.kind==='tf'?['a','b','c','d','e'].every(l=>typeof s.answers[q.id]?.[l]==='boolean'):!!s.answers[q.id]?.trim();
 export function mount({root,examId,records,onChange}) {
  unmount();const token=active;

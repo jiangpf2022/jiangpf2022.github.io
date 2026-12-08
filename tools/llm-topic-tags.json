@@ -1,0 +1,3006 @@
+{
+  "core-1-1": {
+    "topicIds": [
+      1
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-1-2": {
+    "topicIds": [
+      1
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-1-3": {
+    "topicIds": [
+      1
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-2-1": {
+    "topicIds": [
+      2
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-2-2": {
+    "topicIds": [
+      2
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-2-3": {
+    "topicIds": [
+      2
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-3-1": {
+    "topicIds": [
+      3
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-3-2": {
+    "topicIds": [
+      3
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-3-3": {
+    "topicIds": [
+      3
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-4-1": {
+    "topicIds": [
+      4
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-4-2": {
+    "topicIds": [
+      4
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-4-3": {
+    "topicIds": [
+      4
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-5-1": {
+    "topicIds": [
+      5
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-5-2": {
+    "topicIds": [
+      5
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-5-3": {
+    "topicIds": [
+      5
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-6-1": {
+    "topicIds": [
+      6
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-6-2": {
+    "topicIds": [
+      6
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-6-3": {
+    "topicIds": [
+      6
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-7-1": {
+    "topicIds": [
+      7
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-7-2": {
+    "topicIds": [
+      7
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-7-3": {
+    "topicIds": [
+      7
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-8-1": {
+    "topicIds": [
+      8
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-8-2": {
+    "topicIds": [
+      8
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-8-3": {
+    "topicIds": [
+      8
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-9-1": {
+    "topicIds": [
+      9
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-9-2": {
+    "topicIds": [
+      9
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-9-3": {
+    "topicIds": [
+      9
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-10-1": {
+    "topicIds": [
+      10
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-10-2": {
+    "topicIds": [
+      10
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-10-3": {
+    "topicIds": [
+      10
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-11-1": {
+    "topicIds": [
+      11
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-11-2": {
+    "topicIds": [
+      11
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-11-3": {
+    "topicIds": [
+      11
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-12-1": {
+    "topicIds": [
+      12
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-12-2": {
+    "topicIds": [
+      12
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-12-3": {
+    "topicIds": [
+      12
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-13-1": {
+    "topicIds": [
+      13
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-13-2": {
+    "topicIds": [
+      13
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-13-3": {
+    "topicIds": [
+      13
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-14-1": {
+    "topicIds": [
+      14
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-14-2": {
+    "topicIds": [
+      14
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-14-3": {
+    "topicIds": [
+      14
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-15-1": {
+    "topicIds": [
+      15
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-15-2": {
+    "topicIds": [
+      15
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-15-3": {
+    "topicIds": [
+      15
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-16-1": {
+    "topicIds": [
+      16
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-16-2": {
+    "topicIds": [
+      16
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-16-3": {
+    "topicIds": [
+      16
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-17-1": {
+    "topicIds": [
+      17
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-17-2": {
+    "topicIds": [
+      17
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-17-3": {
+    "topicIds": [
+      17
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-18-1": {
+    "topicIds": [
+      18
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-18-2": {
+    "topicIds": [
+      18
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-18-3": {
+    "topicIds": [
+      18
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-19-1": {
+    "topicIds": [
+      19
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-19-2": {
+    "topicIds": [
+      19
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-19-3": {
+    "topicIds": [
+      19
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-20-1": {
+    "topicIds": [
+      20
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-20-2": {
+    "topicIds": [
+      20
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-20-3": {
+    "topicIds": [
+      20
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-21-1": {
+    "topicIds": [
+      21
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-21-2": {
+    "topicIds": [
+      21
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-21-3": {
+    "topicIds": [
+      21
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-22-1": {
+    "topicIds": [
+      22
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-22-2": {
+    "topicIds": [
+      22
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-22-3": {
+    "topicIds": [
+      22
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-23-1": {
+    "topicIds": [
+      23
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-23-2": {
+    "topicIds": [
+      23
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-23-3": {
+    "topicIds": [
+      23
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-24-1": {
+    "topicIds": [
+      24
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-24-2": {
+    "topicIds": [
+      24
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-24-3": {
+    "topicIds": [
+      24
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-25-1": {
+    "topicIds": [
+      25
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-25-2": {
+    "topicIds": [
+      25
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-25-3": {
+    "topicIds": [
+      25
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-26-1": {
+    "topicIds": [
+      26
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-26-2": {
+    "topicIds": [
+      26
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-26-3": {
+    "topicIds": [
+      26
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-27-1": {
+    "topicIds": [
+      27
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-27-2": {
+    "topicIds": [
+      27
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-27-3": {
+    "topicIds": [
+      27
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-28-1": {
+    "topicIds": [
+      28
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-28-2": {
+    "topicIds": [
+      28
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-28-3": {
+    "topicIds": [
+      28
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-29-1": {
+    "topicIds": [
+      29
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-29-2": {
+    "topicIds": [
+      29
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-29-3": {
+    "topicIds": [
+      29
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-30-1": {
+    "topicIds": [
+      30
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-30-2": {
+    "topicIds": [
+      30
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-30-3": {
+    "topicIds": [
+      30
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-31-1": {
+    "topicIds": [
+      31
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-31-2": {
+    "topicIds": [
+      31
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-31-3": {
+    "topicIds": [
+      31
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-32-1": {
+    "topicIds": [
+      32
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-32-2": {
+    "topicIds": [
+      32
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-32-3": {
+    "topicIds": [
+      32
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-33-1": {
+    "topicIds": [
+      33
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-33-2": {
+    "topicIds": [
+      33
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-33-3": {
+    "topicIds": [
+      33
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-34-1": {
+    "topicIds": [
+      34
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-34-2": {
+    "topicIds": [
+      34
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-34-3": {
+    "topicIds": [
+      34
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-35-1": {
+    "topicIds": [
+      35
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-35-2": {
+    "topicIds": [
+      35
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-35-3": {
+    "topicIds": [
+      35
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-36-1": {
+    "topicIds": [
+      36
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-36-2": {
+    "topicIds": [
+      36
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-36-3": {
+    "topicIds": [
+      36
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-37-1": {
+    "topicIds": [
+      37
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-37-2": {
+    "topicIds": [
+      37
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-37-3": {
+    "topicIds": [
+      37
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-38-1": {
+    "topicIds": [
+      38
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-38-2": {
+    "topicIds": [
+      38
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-38-3": {
+    "topicIds": [
+      38
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-39-1": {
+    "topicIds": [
+      39
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-39-2": {
+    "topicIds": [
+      39
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-39-3": {
+    "topicIds": [
+      39
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-40-1": {
+    "topicIds": [
+      40
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-40-2": {
+    "topicIds": [
+      40
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-40-3": {
+    "topicIds": [
+      40
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-41-1": {
+    "topicIds": [
+      41
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-41-2": {
+    "topicIds": [
+      41
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-41-3": {
+    "topicIds": [
+      41
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-42-1": {
+    "topicIds": [
+      42
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-42-2": {
+    "topicIds": [
+      42
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-42-3": {
+    "topicIds": [
+      42
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-43-1": {
+    "topicIds": [
+      43
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-43-2": {
+    "topicIds": [
+      43
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-43-3": {
+    "topicIds": [
+      43
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-44-1": {
+    "topicIds": [
+      44
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-44-2": {
+    "topicIds": [
+      44
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-44-3": {
+    "topicIds": [
+      44
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-45-1": {
+    "topicIds": [
+      45
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-45-2": {
+    "topicIds": [
+      45
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-45-3": {
+    "topicIds": [
+      45
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-46-1": {
+    "topicIds": [
+      46
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-46-2": {
+    "topicIds": [
+      46
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-46-3": {
+    "topicIds": [
+      46
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-47-1": {
+    "topicIds": [
+      47
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-47-2": {
+    "topicIds": [
+      47
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-47-3": {
+    "topicIds": [
+      47
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-48-1": {
+    "topicIds": [
+      48
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-48-2": {
+    "topicIds": [
+      48
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-48-3": {
+    "topicIds": [
+      48
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-49-1": {
+    "topicIds": [
+      49
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-49-2": {
+    "topicIds": [
+      49
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-49-3": {
+    "topicIds": [
+      49
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-50-1": {
+    "topicIds": [
+      50
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-50-2": {
+    "topicIds": [
+      50
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-50-3": {
+    "topicIds": [
+      50
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-51-1": {
+    "topicIds": [
+      51
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-51-2": {
+    "topicIds": [
+      51
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-51-3": {
+    "topicIds": [
+      51
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-52-1": {
+    "topicIds": [
+      52
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-52-2": {
+    "topicIds": [
+      52
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-52-3": {
+    "topicIds": [
+      52
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-53-1": {
+    "topicIds": [
+      53
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-53-2": {
+    "topicIds": [
+      53
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-53-3": {
+    "topicIds": [
+      53
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-54-1": {
+    "topicIds": [
+      54
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-54-2": {
+    "topicIds": [
+      54
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-54-3": {
+    "topicIds": [
+      54
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-55-1": {
+    "topicIds": [
+      55
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-55-2": {
+    "topicIds": [
+      55
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-55-3": {
+    "topicIds": [
+      55
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-56-1": {
+    "topicIds": [
+      56
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-56-2": {
+    "topicIds": [
+      56
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-56-3": {
+    "topicIds": [
+      56
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-57-1": {
+    "topicIds": [
+      57
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-57-2": {
+    "topicIds": [
+      57
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-57-3": {
+    "topicIds": [
+      57
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-58-1": {
+    "topicIds": [
+      58
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-58-2": {
+    "topicIds": [
+      58
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-58-3": {
+    "topicIds": [
+      58
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-59-1": {
+    "topicIds": [
+      59
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-59-2": {
+    "topicIds": [
+      59
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-59-3": {
+    "topicIds": [
+      59
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-60-1": {
+    "topicIds": [
+      60
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-60-2": {
+    "topicIds": [
+      60
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-60-3": {
+    "topicIds": [
+      60
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-61-1": {
+    "topicIds": [
+      61
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-61-2": {
+    "topicIds": [
+      61
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "core-61-3": {
+    "topicIds": [
+      61
+    ],
+    "topicTagSource": "知识点配套题"
+  },
+  "quiz-1-1": {
+    "topicIds": [
+      3
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-1-2": {
+    "topicIds": [
+      2
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-1-3": {
+    "topicIds": [
+      4
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-1-4": {
+    "topicIds": [
+      4
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-1-5": {
+    "topicIds": [
+      3
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-1-6": {
+    "topicIds": [
+      7
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-1-7": {
+    "topicIds": [
+      7
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-1-8": {
+    "topicIds": [
+      7
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-1-9": {
+    "topicIds": [
+      7
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-1-10": {
+    "topicIds": [
+      8
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-1-11": {
+    "topicIds": [
+      8
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-1-12": {
+    "topicIds": [
+      8
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-1-13": {
+    "topicIds": [
+      12
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-1-14": {
+    "topicIds": [
+      12
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-1-15": {
+    "topicIds": [
+      11
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-1-16": {
+    "topicIds": [
+      12
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-1-17": {
+    "topicIds": [
+      16
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-1-18": {
+    "topicIds": [
+      16
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-1-19": {
+    "topicIds": [
+      10
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-1-20": {
+    "topicIds": [
+      14
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-1-21": {
+    "topicIds": [
+      14
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-1-22": {
+    "topicIds": [
+      15
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-1-23": {
+    "topicIds": [
+      15
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-1-24": {
+    "topicIds": [
+      14
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-1-25": {
+    "topicIds": [
+      14
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-2-1": {
+    "topicIds": [
+      18
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-2-2": {
+    "topicIds": [
+      18
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-2-3": {
+    "topicIds": [
+      17
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-2-4": {
+    "topicIds": [
+      17
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-2-5": {
+    "topicIds": [
+      18
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-2-6": {
+    "topicIds": [
+      16
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-2-7": {
+    "topicIds": [
+      18
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-2-8": {
+    "topicIds": [
+      19
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-2-9": {
+    "topicIds": [
+      20
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-2-10": {
+    "topicIds": [
+      19
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-2-11": {
+    "topicIds": [
+      17
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-2-12": {
+    "topicIds": [
+      17
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-2-13": {
+    "topicIds": [
+      17
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-2-14": {
+    "topicIds": [
+      17
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-2-15": {
+    "topicIds": [
+      19
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-2-16": {
+    "topicIds": [
+      19
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-2-17": {
+    "topicIds": [
+      20
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-2-18": {
+    "topicIds": [
+      21
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-2-19": {
+    "topicIds": [
+      21
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-2-20": {
+    "topicIds": [
+      21
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-2-21": {
+    "topicIds": [
+      24
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-2-22": {
+    "topicIds": [
+      24
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-2-23": {
+    "topicIds": [
+      24
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-3-1": {
+    "topicIds": [
+      21
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-3-2": {
+    "topicIds": [
+      61
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-3-3": {
+    "topicIds": [
+      44
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-3-4": {
+    "topicIds": [
+      18
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-3-5": {
+    "topicIds": [
+      61
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-3-6": {
+    "topicIds": [
+      61
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-3-7": {
+    "topicIds": [
+      24
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-3-8": {
+    "topicIds": [
+      24
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-3-9": {
+    "topicIds": [
+      24
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-3-10": {
+    "topicIds": [
+      61
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-3-11": {
+    "topicIds": [
+      26
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-3-12": {
+    "topicIds": [
+      20
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-3-13": {
+    "topicIds": [
+      61
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-3-14": {
+    "topicIds": [
+      27
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-3-15": {
+    "topicIds": [
+      27
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-3-16": {
+    "topicIds": [
+      27
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-3-17": {
+    "topicIds": [
+      27
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-3-18": {
+    "topicIds": [
+      28
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-3-19": {
+    "topicIds": [
+      28
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-3-20": {
+    "topicIds": [
+      28
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-3-21": {
+    "topicIds": [
+      28
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-3-22": {
+    "topicIds": [
+      29
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-3-23": {
+    "topicIds": [
+      29
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-4-1": {
+    "topicIds": [
+      30
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-4-2": {
+    "topicIds": [
+      30
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-4-3": {
+    "topicIds": [
+      31
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-4-4": {
+    "topicIds": [
+      29
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-4-5": {
+    "topicIds": [
+      28
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-4-6": {
+    "topicIds": [
+      33
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-4-7": {
+    "topicIds": [
+      32
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-4-8": {
+    "topicIds": [
+      34
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-4-9": {
+    "topicIds": [
+      32
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-4-10": {
+    "topicIds": [
+      33
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-4-11": {
+    "topicIds": [
+      33
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-4-12": {
+    "topicIds": [
+      34
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-4-13": {
+    "topicIds": [
+      35
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-4-14": {
+    "topicIds": [
+      36
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-4-15": {
+    "topicIds": [
+      37
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-4-16": {
+    "topicIds": [
+      37
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-4-17": {
+    "topicIds": [
+      39
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-4-18": {
+    "topicIds": [
+      39
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-4-19": {
+    "topicIds": [
+      39
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-4-20": {
+    "topicIds": [
+      42
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-4-21": {
+    "topicIds": [
+      46
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-4-22": {
+    "topicIds": [
+      46
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-4-23": {
+    "topicIds": [
+      46
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-4-24": {
+    "topicIds": [
+      46
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-4-25": {
+    "topicIds": [
+      46
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-4-26": {
+    "topicIds": [
+      45
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-5-1": {
+    "topicIds": [
+      49
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-5-2": {
+    "topicIds": [
+      49
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-5-3": {
+    "topicIds": [
+      49
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-5-4": {
+    "topicIds": [
+      50
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-5-5": {
+    "topicIds": [
+      52
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-5-6": {
+    "topicIds": [
+      50
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-5-7": {
+    "topicIds": [
+      50
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-5-8": {
+    "topicIds": [
+      49
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-5-9": {
+    "topicIds": [
+      51
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-5-10": {
+    "topicIds": [
+      51
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-5-11": {
+    "topicIds": [
+      51
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-5-12": {
+    "topicIds": [
+      50
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-5-13": {
+    "topicIds": [
+      50
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-5-14": {
+    "topicIds": [
+      50
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-5-15": {
+    "topicIds": [
+      49
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-5-16": {
+    "topicIds": [
+      55
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-5-17": {
+    "topicIds": [
+      56
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-5-18": {
+    "topicIds": [
+      57
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-5-19": {
+    "topicIds": [
+      56
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-5-20": {
+    "topicIds": [
+      59
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-5-21": {
+    "topicIds": [
+      58
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-5-22": {
+    "topicIds": [
+      59
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-5-23": {
+    "topicIds": [
+      57
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-5-24": {
+    "topicIds": [
+      60
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "quiz-5-25": {
+    "topicIds": [
+      60
+    ],
+    "topicTagSource": "讲义原题回查索引"
+  },
+  "mock-1-a1": {
+    "topicIds": [
+      26
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-1-a2": {
+    "topicIds": [
+      7
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-1-a3": {
+    "topicIds": [
+      13
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-1-a4": {
+    "topicIds": [
+      8
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-1-a5": {
+    "topicIds": [
+      8
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-1-a6": {
+    "topicIds": [
+      35
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-1-a7": {
+    "topicIds": [
+      39
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-1-a8": {
+    "topicIds": [
+      51
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-1-a9": {
+    "topicIds": [
+      42
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-1-a10": {
+    "topicIds": [
+      3
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-1-b1": {
+    "topicIds": [
+      7,
+      8
+    ],
+    "topicTagSource": "讲义模拟卷大题回查索引"
+  },
+  "mock-1-b2": {
+    "topicIds": [
+      11,
+      17
+    ],
+    "topicTagSource": "讲义模拟卷大题回查索引"
+  },
+  "mock-1-b3": {
+    "topicIds": [
+      39,
+      42
+    ],
+    "topicTagSource": "讲义模拟卷大题回查索引"
+  },
+  "mock-1-b4": {
+    "topicIds": [
+      50,
+      54
+    ],
+    "topicTagSource": "讲义模拟卷大题回查索引"
+  },
+  "mock-2-a1": {
+    "topicIds": [
+      8
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-2-a2": {
+    "topicIds": [
+      17
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-2-a3": {
+    "topicIds": [
+      26
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-2-a4": {
+    "topicIds": [
+      8
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-2-a5": {
+    "topicIds": [
+      39
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-2-a6": {
+    "topicIds": [
+      35
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-2-a7": {
+    "topicIds": [
+      8
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-2-a8": {
+    "topicIds": [
+      4
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-2-a9": {
+    "topicIds": [
+      40
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-2-a10": {
+    "topicIds": [
+      51
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-2-b1": {
+    "topicIds": [
+      7,
+      8
+    ],
+    "topicTagSource": "讲义模拟卷大题回查索引"
+  },
+  "mock-2-b2": {
+    "topicIds": [
+      24,
+      26
+    ],
+    "topicTagSource": "讲义模拟卷大题回查索引"
+  },
+  "mock-2-b3": {
+    "topicIds": [
+      35,
+      36
+    ],
+    "topicTagSource": "讲义模拟卷大题回查索引"
+  },
+  "mock-2-b4": {
+    "topicIds": [
+      45,
+      46
+    ],
+    "topicTagSource": "讲义模拟卷大题回查索引"
+  },
+  "mock-3-a1": {
+    "topicIds": [
+      51
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-3-a2": {
+    "topicIds": [
+      39
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-3-a3": {
+    "topicIds": [
+      37
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-3-a4": {
+    "topicIds": [
+      17
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-3-a5": {
+    "topicIds": [
+      23
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-3-a6": {
+    "topicIds": [
+      14
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-3-a7": {
+    "topicIds": [
+      8
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-3-a8": {
+    "topicIds": [
+      41
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-3-a9": {
+    "topicIds": [
+      36
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-3-a10": {
+    "topicIds": [
+      35
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-3-b1": {
+    "topicIds": [
+      30,
+      28
+    ],
+    "topicTagSource": "讲义模拟卷大题回查索引"
+  },
+  "mock-3-b2": {
+    "topicIds": [
+      17,
+      18
+    ],
+    "topicTagSource": "讲义模拟卷大题回查索引"
+  },
+  "mock-3-b3": {
+    "topicIds": [
+      41,
+      48
+    ],
+    "topicTagSource": "讲义模拟卷大题回查索引"
+  },
+  "mock-3-b4": {
+    "topicIds": [
+      57,
+      50
+    ],
+    "topicTagSource": "讲义模拟卷大题回查索引"
+  },
+  "mock-4-a1": {
+    "topicIds": [
+      8
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-4-a2": {
+    "topicIds": [
+      6
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-4-a3": {
+    "topicIds": [
+      17
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-4-a4": {
+    "topicIds": [
+      12
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-4-a5": {
+    "topicIds": [
+      51
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-4-a6": {
+    "topicIds": [
+      39
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-4-a7": {
+    "topicIds": [
+      51
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-4-a8": {
+    "topicIds": [
+      15
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-4-a9": {
+    "topicIds": [
+      35
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-4-a10": {
+    "topicIds": [
+      15
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-4-b1": {
+    "topicIds": [
+      3,
+      4
+    ],
+    "topicTagSource": "讲义模拟卷大题回查索引"
+  },
+  "mock-4-b2": {
+    "topicIds": [
+      11,
+      15
+    ],
+    "topicTagSource": "讲义模拟卷大题回查索引"
+  },
+  "mock-4-b3": {
+    "topicIds": [
+      39,
+      37
+    ],
+    "topicTagSource": "讲义模拟卷大题回查索引"
+  },
+  "mock-4-b4": {
+    "topicIds": [
+      51,
+      52
+    ],
+    "topicTagSource": "讲义模拟卷大题回查索引"
+  },
+  "mock-5-a1": {
+    "topicIds": [
+      16
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-5-a2": {
+    "topicIds": [
+      39
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-5-a3": {
+    "topicIds": [
+      61
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-5-a4": {
+    "topicIds": [
+      24
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-5-a5": {
+    "topicIds": [
+      8
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-5-a6": {
+    "topicIds": [
+      35
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-5-a7": {
+    "topicIds": [
+      51
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-5-a8": {
+    "topicIds": [
+      54
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-5-a9": {
+    "topicIds": [
+      40
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-5-a10": {
+    "topicIds": [
+      29
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-5-b1": {
+    "topicIds": [
+      29,
+      5
+    ],
+    "topicTagSource": "讲义模拟卷大题回查索引"
+  },
+  "mock-5-b2": {
+    "topicIds": [
+      12,
+      14
+    ],
+    "topicTagSource": "讲义模拟卷大题回查索引"
+  },
+  "mock-5-b3": {
+    "topicIds": [
+      37,
+      39
+    ],
+    "topicTagSource": "讲义模拟卷大题回查索引"
+  },
+  "mock-5-b4": {
+    "topicIds": [
+      47,
+      48
+    ],
+    "topicTagSource": "讲义模拟卷大题回查索引"
+  },
+  "mock-6-a1": {
+    "topicIds": [
+      35
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-6-a2": {
+    "topicIds": [
+      25
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-6-a3": {
+    "topicIds": [
+      8
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-6-a4": {
+    "topicIds": [
+      40
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-6-a5": {
+    "topicIds": [
+      39
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-6-a6": {
+    "topicIds": [
+      47
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-6-a7": {
+    "topicIds": [
+      41
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-6-a8": {
+    "topicIds": [
+      50
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-6-a9": {
+    "topicIds": [
+      51
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-6-a10": {
+    "topicIds": [
+      38
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-6-b1": {
+    "topicIds": [
+      6,
+      8
+    ],
+    "topicTagSource": "讲义模拟卷大题回查索引"
+  },
+  "mock-6-b2": {
+    "topicIds": [
+      25,
+      26
+    ],
+    "topicTagSource": "讲义模拟卷大题回查索引"
+  },
+  "mock-6-b3": {
+    "topicIds": [
+      42,
+      39
+    ],
+    "topicTagSource": "讲义模拟卷大题回查索引"
+  },
+  "mock-6-b4": {
+    "topicIds": [
+      50,
+      52
+    ],
+    "topicTagSource": "讲义模拟卷大题回查索引"
+  },
+  "mock-7-a1": {
+    "topicIds": [
+      51
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-7-a2": {
+    "topicIds": [
+      8
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-7-a3": {
+    "topicIds": [
+      48
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-7-a4": {
+    "topicIds": [
+      59
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-7-a5": {
+    "topicIds": [
+      35
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-7-a6": {
+    "topicIds": [
+      38
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-7-a7": {
+    "topicIds": [
+      39
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-7-a8": {
+    "topicIds": [
+      35
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-7-a9": {
+    "topicIds": [
+      16
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-7-a10": {
+    "topicIds": [
+      8
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-7-b1": {
+    "topicIds": [
+      7,
+      8
+    ],
+    "topicTagSource": "讲义模拟卷大题回查索引"
+  },
+  "mock-7-b2": {
+    "topicIds": [
+      19,
+      21
+    ],
+    "topicTagSource": "讲义模拟卷大题回查索引"
+  },
+  "mock-7-b3": {
+    "topicIds": [
+      38,
+      13
+    ],
+    "topicTagSource": "讲义模拟卷大题回查索引"
+  },
+  "mock-7-b4": {
+    "topicIds": [
+      58,
+      59
+    ],
+    "topicTagSource": "讲义模拟卷大题回查索引"
+  },
+  "mock-8-a1": {
+    "topicIds": [
+      46
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-8-a2": {
+    "topicIds": [
+      52
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-8-a3": {
+    "topicIds": [
+      19
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-8-a4": {
+    "topicIds": [
+      54
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-8-a5": {
+    "topicIds": [
+      35
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-8-a6": {
+    "topicIds": [
+      40
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-8-a7": {
+    "topicIds": [
+      51
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-8-a8": {
+    "topicIds": [
+      8
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-8-a9": {
+    "topicIds": [
+      25
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-8-a10": {
+    "topicIds": [
+      39
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-8-b1": {
+    "topicIds": [
+      4,
+      30
+    ],
+    "topicTagSource": "讲义模拟卷大题回查索引"
+  },
+  "mock-8-b2": {
+    "topicIds": [
+      24,
+      26
+    ],
+    "topicTagSource": "讲义模拟卷大题回查索引"
+  },
+  "mock-8-b3": {
+    "topicIds": [
+      41,
+      39
+    ],
+    "topicTagSource": "讲义模拟卷大题回查索引"
+  },
+  "mock-8-b4": {
+    "topicIds": [
+      54,
+      51
+    ],
+    "topicTagSource": "讲义模拟卷大题回查索引"
+  },
+  "mock-9-a1": {
+    "topicIds": [
+      46
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-9-a2": {
+    "topicIds": [
+      19
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-9-a3": {
+    "topicIds": [
+      51
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-9-a4": {
+    "topicIds": [
+      28
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-9-a5": {
+    "topicIds": [
+      8
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-9-a6": {
+    "topicIds": [
+      40
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-9-a7": {
+    "topicIds": [
+      39
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-9-a8": {
+    "topicIds": [
+      39
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-9-a9": {
+    "topicIds": [
+      26
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-9-a10": {
+    "topicIds": [
+      35
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-9-b1": {
+    "topicIds": [
+      8,
+      5
+    ],
+    "topicTagSource": "讲义模拟卷大题回查索引"
+  },
+  "mock-9-b2": {
+    "topicIds": [
+      17,
+      18
+    ],
+    "topicTagSource": "讲义模拟卷大题回查索引"
+  },
+  "mock-9-b3": {
+    "topicIds": [
+      28,
+      39
+    ],
+    "topicTagSource": "讲义模拟卷大题回查索引"
+  },
+  "mock-9-b4": {
+    "topicIds": [
+      46,
+      45
+    ],
+    "topicTagSource": "讲义模拟卷大题回查索引"
+  },
+  "mock-10-a1": {
+    "topicIds": [
+      50
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-10-a2": {
+    "topicIds": [
+      51
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-10-a3": {
+    "topicIds": [
+      25
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-10-a4": {
+    "topicIds": [
+      39
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-10-a5": {
+    "topicIds": [
+      58
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-10-a6": {
+    "topicIds": [
+      8
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-10-a7": {
+    "topicIds": [
+      39
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-10-a8": {
+    "topicIds": [
+      35
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-10-a9": {
+    "topicIds": [
+      60
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-10-a10": {
+    "topicIds": [
+      61
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "mock-10-b1": {
+    "topicIds": [
+      61,
+      6
+    ],
+    "topicTagSource": "讲义模拟卷大题回查索引"
+  },
+  "mock-10-b2": {
+    "topicIds": [
+      40,
+      23
+    ],
+    "topicTagSource": "讲义模拟卷大题回查索引"
+  },
+  "mock-10-b3": {
+    "topicIds": [
+      39,
+      40
+    ],
+    "topicTagSource": "讲义模拟卷大题回查索引"
+  },
+  "mock-10-b4": {
+    "topicIds": [
+      49,
+      58
+    ],
+    "topicTagSource": "讲义模拟卷大题回查索引"
+  },
+  "drill-1-1": {
+    "topicIds": [
+      3
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "drill-1-2": {
+    "topicIds": [
+      3
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "drill-1-3": {
+    "topicIds": [
+      4
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "drill-1-4": {
+    "topicIds": [
+      4
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "drill-2-1": {
+    "topicIds": [
+      8
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "drill-2-2": {
+    "topicIds": [
+      8
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "drill-2-3": {
+    "topicIds": [
+      7
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "drill-2-4": {
+    "topicIds": [
+      7
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "drill-3-1": {
+    "topicIds": [
+      17
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "drill-3-2": {
+    "topicIds": [
+      17
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "drill-3-3": {
+    "topicIds": [
+      26
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "drill-3-4": {
+    "topicIds": [
+      26
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "drill-4-1": {
+    "topicIds": [
+      35
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "drill-4-2": {
+    "topicIds": [
+      35
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "drill-4-3": {
+    "topicIds": [
+      28
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "drill-4-4": {
+    "topicIds": [
+      28
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "drill-5-1": {
+    "topicIds": [
+      39
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "drill-5-2": {
+    "topicIds": [
+      39
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "drill-5-3": {
+    "topicIds": [
+      45
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "drill-5-4": {
+    "topicIds": [
+      45
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "drill-6-1": {
+    "topicIds": [
+      46
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "drill-6-2": {
+    "topicIds": [
+      46
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "drill-6-3": {
+    "topicIds": [
+      54
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "drill-6-4": {
+    "topicIds": [
+      54
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "drill-7-1": {
+    "topicIds": [
+      5
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "drill-7-2": {
+    "topicIds": [
+      58
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "drill-7-3": {
+    "topicIds": [
+      7
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "drill-7-4": {
+    "topicIds": [
+      29
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "drill-7-5": {
+    "topicIds": [
+      16
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "drill-7-6": {
+    "topicIds": [
+      39
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "drill-8-1": {
+    "topicIds": [
+      4
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "drill-8-2": {
+    "topicIds": [
+      8
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "drill-8-3": {
+    "topicIds": [
+      8
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "drill-8-4": {
+    "topicIds": [
+      41
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "drill-9-1": {
+    "topicIds": [
+      14
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "drill-9-2": {
+    "topicIds": [
+      11
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "drill-9-3": {
+    "topicIds": [
+      13
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "drill-9-4": {
+    "topicIds": [
+      24
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "drill-9-5": {
+    "topicIds": [
+      26
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "drill-10-1": {
+    "topicIds": [
+      50
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "drill-10-2": {
+    "topicIds": [
+      51
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "drill-10-3": {
+    "topicIds": [
+      54
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "drill-10-4": {
+    "topicIds": [
+      52
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "drill-10-5": {
+    "topicIds": [
+      30
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "drill-11-1": {
+    "topicIds": [
+      57
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "drill-11-2": {
+    "topicIds": [
+      59
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "drill-11-3": {
+    "topicIds": [
+      60
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "drill-11-4": {
+    "topicIds": [
+      42
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  },
+  "drill-11-5": {
+    "topicIds": [
+      58
+    ],
+    "topicTagSource": "按题目主题整理的复习标签，非官方分类"
+  }
+}

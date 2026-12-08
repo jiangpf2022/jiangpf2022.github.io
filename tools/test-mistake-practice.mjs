@@ -1,0 +1,27 @@
+import assert from 'node:assert/strict';
+import {mistakeRanking,mistakeQueue,summaryMarkup} from '../blog-src/source/review/mistake-tools.mjs';
+import {entries,start,validate} from '../blog-src/source/review/database/mistake-practice.mjs';
+import {freshState,recordAttempt,restoreState,examScore} from '../blog-src/source/review/llm/model.mjs';
+import {readFileSync} from 'node:fs';
+const records=[{id:'a',topicIds:[1,1,2],wrongCount:3,pending:true},{id:'b',topicIds:[1],wrongCount:2,pending:false},{id:'c',topicIds:[],wrongCount:1,pending:true}];
+const topics=[{id:1,title:'Attention'},{id:2,title:'Transformer'}];
+assert.deepEqual(mistakeRanking(records,topics),[{id:1,title:'Attention',errors:5,questions:2,pending:1},{id:2,title:'Transformer',errors:3,questions:1,pending:1}]);
+assert.deepEqual(mistakeQueue(records).map(e=>e.id),['a','c']);
+assert.deepEqual(mistakeQueue(records,{scope:'all',topic:'1'}).map(e=>e.id),['a','b']);
+assert.deepEqual(mistakeQueue(records,{scope:'pending',topic:'2'}).map(e=>e.id),['a']);
+assert.match(summaryMarkup(records,topics),/错误 6 次/);assert.match(summaryMarkup(records,topics),/未归入单一知识点/);
+const core={topics:[{id:'001',title:'SQL',questions:[{id:'001-1'}]}]},cp=[{lesson:1,questions:[{id:'l01-q1',relatedTopics:['001']}]}],exams=[{id:'mock-1',questions:[{id:3}]}];
+const state={answers:{'001-1':{wasWrong:true,wrongCount:3,history:[{correct:false}]}},checkpoints:{1:{entries:{'l01-q1':{wasWrong:true,wrongCount:2,history:[{correct:true}]}}}},exams:{'mock-1':{mistakes:{3:{wasWrong:true,wrongCount:1,corrected:false}}}}};
+const normalized=entries(core,state,cp,exams);assert.equal(normalized.length,3);assert.deepEqual(normalized.map(e=>e.topicIds),[['001'],['001'],[]]);
+const session=start(normalized,'pending','all');assert.deepEqual(session.ids,['core:001-1','exam:mock-1:3']);
+session.drafts[session.ids[0]]=['A'];session.results[session.ids[0]]={correct:true,at:'2026-12-07T12:00:00Z',score:null};session.done[session.ids[0]]=true;
+assert.deepEqual(validate(session,normalized).drafts[session.ids[0]],['A']);assert.equal(validate({ids:['unknown']},normalized),null);
+const d=JSON.parse(readFileSync(new URL('../blog-src/source/review/llm/content.json',import.meta.url),'utf8')),map=new Map(d.questions.map(q=>[q.id,q]));
+for(const q of d.questions){assert.ok(q.topicIds.length);for(const id of q.topicIds)assert.ok(d.topics.some(t=>t.id===id));}
+const s=freshState(),q=map.get('core-1-1');recordAttempt(s,q,['A']);recordAttempt(s,q,['D']);recordAttempt(s,q,['A']);assert.equal(s.attempts[q.id].wrongCount,2);assert.equal(s.attempts[q.id].history.length,3);
+s.mistakeSession={ids:[q.id],index:0,done:{},prepared:{[q.id]:true}};
+assert.equal(restoreState(JSON.parse(JSON.stringify(s)),d).attempts[q.id].wrongCount,2);
+assert.deepEqual(restoreState(JSON.parse(JSON.stringify(s)),d).mistakeSession,s.mistakeSession);
+const e=d.exams[0];recordAttempt(s,map.get(e.questions[0]),['C']);s.exams[1]={submitted:true,results:{[e.questions[0]]:structuredClone(s.attempts[e.questions[0]])}};
+recordAttempt(s,map.get(e.questions[0]),['A']);assert.equal(examScore(e,s,map).auto,2,'wrong-answer practice must not change a submitted exam score');
+console.log('Mistake practice passed: filtered queues, multi-topic counts, persistent totals, backup restoration and frozen exam grades.');
