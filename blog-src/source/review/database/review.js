@@ -3,7 +3,7 @@
   const KEY = 'coms-w4111-final-review-v1';
   const $ = (selector) => document.querySelector(selector);
   const escape = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  let data, state, route, searchTimer, toastTimer, examModule, checkpointModule, mistakeModule;
+  let data, state, route, searchTimer, toastTimer, examModule, checkpointModule, mistakeModule, schemaModule;
   let wrongFilter = 'all';
   const drafts = {};
   const revealedSolutions = new Set();
@@ -170,7 +170,7 @@
     return `<div class="notes" lang="en">${parts.map((part,i)=>{
       if(!part.includes('Worked solution')) return noteMarkup(part);
       const [question,...solution]=part.split('Worked solution'), key=`${s.id}-${i}`, written=state.written[key]||{text:'',submitted:false};
-      return `${noteMarkup(question)}<div class="notebook"><label for="written-${key}">你的作答 <span class="help">· 自由作答，参考解答不自动评分</span></label><textarea id="written-${key}" data-written="${key}" maxlength="60000" placeholder="先完成这道题，再提交查看参考解答…">${escape(written.text)}</textarea></div><button data-reveal-written="${key}" class="primary" ${written.text.trim()?'':'disabled'}>保存作答并查看解析</button>${written.submitted?`<div class="answer-feedback"><strong>参考解答</strong>${noteMarkup(solution.join('Worked solution'))}<small>请对照自己的推导；自由作答不自动判分。</small></div>`:''}`;
+      return `${noteMarkup(question)}${schemaModule.drillSchemaMarkup(p.number,Number(question.match(/(?:^|\n)\s*(\d+)\./)?.[1]))}<div class="notebook"><label for="written-${key}">你的作答 <span class="help">· 自由作答，参考解答不自动评分</span></label><textarea id="written-${key}" data-written="${key}" maxlength="60000" placeholder="先完成这道题，再提交查看参考解答…">${escape(written.text)}</textarea></div><button data-reveal-written="${key}" class="primary" ${written.text.trim()?'':'disabled'}>保存作答并查看解析</button>${written.submitted?`<div class="answer-feedback"><strong>参考解答</strong>${noteMarkup(solution.join('Worked solution'))}<small>请对照自己的推导；自由作答不自动判分。</small></div>`:''}`;
     }).join('')}</div><details><summary>打开 PDF 原页（包含参考解答）</summary>${pageImage(p.number)}</details>`;
   }
   function pageImage(n) { return `<a class="page-image" href="./pages/${String(n).padStart(3,'0')}.jpg" target="_blank" rel="noopener" aria-label="放大 PDF 第 ${n} 页"><img src="./pages/${String(n).padStart(3,'0')}.jpg" width="1429" height="2021" alt="PDF 第 ${n} 页；可在下方展开可复制文字" loading="lazy"></a>`; }
@@ -259,9 +259,10 @@
   async function init() {
     try {
       const response=await fetch('./content.json');if(!response.ok)throw new Error('复习内容暂时无法载入');data=await response.json();
-      examModule=await import('./exam.mjs?v=mistakes-20261207');await examModule.initialise();
-      checkpointModule=await import('./checkpoint.mjs');await checkpointModule.initialise(data);
-      mistakeModule=await import('./mistake-practice.mjs');
+      examModule=await import('./exam.mjs?v=schema-20261207');await examModule.initialise();
+      checkpointModule=await import('./checkpoint.mjs?v=schema-20261207');await checkpointModule.initialise(data);
+      mistakeModule=await import('./mistake-practice.mjs?v=schema-20261207');
+      schemaModule=await import('./schema.mjs?v=schema-20261207');
       state=emptyState();
       try { const stored=localStorage.getItem(KEY);if(stored)state=validState(JSON.parse(stored)); } catch {toast('无法读取已保存进度，可尝试导入之前的备份。');}
       route=sanitizeRoute(location.hash.length>1?Object.fromEntries(new URLSearchParams(location.hash.slice(1))):state.last);

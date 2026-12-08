@@ -10,6 +10,7 @@
     "test:database-review": "node ../tools/test-database-review.mjs",
     "test:llm-review": "node ../tools/test-llm-review.mjs",
     "test:mistake-practice": "node ../tools/test-mistake-practice.mjs",
+    "test:database-schema": "node ../tools/test-database-schema.mjs",
     "audit:modeling": "node tools/audit-protected-modeling.mjs",
     "audit:level1": "node tools/audit-level1-content.mjs",
     "audit:visual-evidence": "node tools/audit-visual-evidence.mjs"
