@@ -1,0 +1,25 @@
+# exam:id|a through e; each supports only that individual proposition.
+mock-1:1|007:复合键只要求§016:accepts NULL because§047:3NF additionally permits§025:反连接可用§032:UNION ALL 在循环
+mock-1:2|065:physical plans§061:copy its new right minimum§084:Basic 2PL§096:time§102:same e.value
+mock-2:1|022:DISTINCT treats NULLs§015:最大基数与最小参与独立§046:3NF:§006:ordinary comparison§030:默认 RANGE frame
+mock-2:2|061:move its median§069:final merge§085:wait-for graph§091:including uncommitted§103:不支持键存在运算
+mock-3:1|013:非空外键连接到唯一父键§014:三个二元关系§043:Reflexivity:§023:未聚合列必须§033:depth
+mock-3:2|062:假阳性§068:leaving M−2 outer blocks§084:Rigorous 2PL§053:Flash§100:->> produces SQL NULL
+mock-4:1|007:does not guarantee every parent§031:EXCEPT ALL 保留§049:independent of losslessness§035:普通 view§042:当前样本
+mock-4:2|059:range matches§075:p(OR)=§086:PostgreSQL Repeatable Read§089:Steal§096:distinct
+mock-5:1|022:GROUP BY puts NULLs§027:多值属性应转换§007:候选键是最小超键§028:空要求集合§038:identifiers
+mock-5:2|055:四个磁盘 I/O§065:EXPLAIN ANALYZE§083:recoverable 只要求§092:CLRs§103:jsonb_ops
+mock-6:1|004:没有固有行序§007:外键列名无需§043:Transitivity:§006:WHERE 只保留 TRUE§030:默认 RANGE frame
+mock-6:2|057:稳定 slot ID§070:equality§085:Wound-wait§097:grouping set§102:JSONB containment
+mock-7:1|007:primary key is§016:accepts NULL because§044:implied§024:COUNT(*) 计数§011:surrogate PK does not replace
+mock-7:2|067:非聚簇索引最坏§074:不是 OR§084:Rigorous 2PL§089:No-steal§093:structured
+mock-8:1|046:1NF requires§023:SUM/AVG/MIN/MAX = NULL§046:3NF:§049:交集是某个分量的超键§029:DENSE_RANK 给
+mock-8:2|059:Sparse index§067:大量散乱命中§084:Lock point§098:GROUPING§101:numeric
+mock-9:1|027:weak entities§027:多元或多对多关系§048:4NF 要求§023:AVG(x) 的分母§035:普通 view
+mock-9:2|063:Hashing 只按等值桶§075:uniform§086:READ UNCOMMITTED§092:fuzzy§104:独立生命周期
+mock-10:1|006:ordinary comparison§014:owner key 与自身 discriminator§047:Two-attribute§024:unmatched§038:绑定参数
+mock-10:2|068:rounding§060:visibility§083:recoverable§095:dimension§100:last duplicate key
+original-1:1|005:ORDER BY§014:owner key 与自身 discriminator§016:accepts NULL because§031:下划线恰好§048:4NF 要求
+original-1:2|061:move its median§070:equality§086:READ UNCOMMITTED§095:FK references§100:last duplicate key
+original-2:1|006:IS NULL§014:三个二元关系§023:SUM/AVG/MIN/MAX = NULL§027:多元或多对多关系§047:Two-attribute
+original-2:2|057:free-space map§065:EXPLAIN ANALYZE§084:deadlock§093:schema-on-read§100:->> produces SQL NULL

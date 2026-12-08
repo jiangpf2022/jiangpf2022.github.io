@@ -1,0 +1,25 @@
+# category|regex|topic|standalone procedure; match subpart wording before common scenario.
+keys|candidate key|043|先计算属性闭包，闭包等于全体属性才是 superkey，再逐个删除候选属性检验最小性，枚举全部最小结果才得到所有 candidate keys。
+cover|canonical cover|045|Canonical cover 先拆单属性 RHS，用闭包检验左侧冗余属性，再在移除某 FD 后计算闭包检验它是否仍被蕴含，最后合并相同左侧。
+3nf|3NF synthesis|050|3NF synthesis 按最小覆盖的 determinant 与 RHS 建关系，删除被包含的关系；若没有分量包含原模式候选键，则补一张键关系以保证无损，同时保留可局部验证的依赖。
+normal|prime attribute|046|求出全部 candidate keys 后将出现在任一键中的属性标为 prime，再按 2NF、3NF、BCNF 的定义逐级检验，不能只使用选定的 primary key。
+bcnf|BCNF|047|对每个非平凡 FD 计算 determinant closure，不是 superkey 就违反 BCNF；按 X→Y 分为 X∪Y 与 R−(Y−X)，对分量投影后的依赖继续检查。
+lossless|preserv|049|无损性用公共属性决定某一分量的条件验证，依赖保持用各分量投影 FD 的并集计算闭包检验；两者是独立要求。
+bnlj|BNLJ|068|BNLJ 的 outer=r 时成本 b_r+ceil(b_r/(M−2))b_s，必须交换 outer/inner 再比较，并明确筛选是否物化与原输入是否另读。
+hash|hash.*depth|070|递归 hash join 每轮把需继续分区的 bucket 按可用 fanout 分小，直到 build partition 能放入内存；每个实际写出的分区层约增两遍读写，最后 build/probe 再读一遍。
+sort|sort|069|External sort 初始有 ceil(B/M) 个 runs，每轮最多合并 M−1 个；按实际归并轮数计算 I/O，最后归并若直接送入消费者可省最终写出及随后重读。
+redo|redo.*record|091|课程 basic recovery 的 redo 从可保证此前脏页已刷出的 checkpoint 或日志起点开始，按顺序重做之后的普通 new values 与 compensation records，不能只重做赢家。
+undo-list|undo-list|091|从 checkpoint active list 开始，start 加入、commit 或 abort 移除，redo 结束仍在列表中的事务为 crash-time losers。
+undo|undo record|091|按逆序扫描 losers 的普通更新，恢复 old values 并追加 redo-only 补偿记录；遇到 start 追加 abort，已完成 abort、已提交事务与补偿记录不再撤销。
+locks|lock grants|084|按操作顺序逐步维护 S/X holder 与等待队列，只对不兼容锁阻塞，等待事务不能继续发出后续请求；释放后还要重新检查可授予者。
+waitgraph|wait-for graph|085|Wait-for graph 的边从请求锁的事务指向阻塞它的当前持有者，更新释放和授予后再检测环，不能用已执行操作的 precedence graph 替代。
+waitdie|wait-die|085|Wait-die 让旧 requester 等待年轻 holder、年轻 requester 中止；重启保留原 timestamp 以减少长期饥饿。
+wound|wound-wait|085|Wound-wait 让旧 requester 中止年轻 holder、年轻 requester 等待旧 holder，仍须在每次释放后更新锁与等待状态。
+precedence|precedence graph|081|仅在不同事务的同数据项操作且至少一个写时画冲突边，方向按实际先后；记录数据项可解释每条边。
+serial|serial order|081|Precedence graph 无环才 conflict-serializable，所有拓扑排序就是所有等价 serial orders，任何有向环都否定该性质。
+recover|read-from|083|先逐次确定每个 read 实际读到哪一个 write，再用 commit 次序检验 recoverable，用读取时是否已提交检验 cascadeless，用后续读写是否等到提交检验 strict。
+groups|grouping sets|097|列出 ROLLUP 的前缀集合或 CUBE 的全部子集，再对每个 grouping set 统计实际不同键组合数并相加，不能按维度个数直接当行数。
+null|source NULL|098|GROUPING(col)=1 表示该列由汇总层级省略，原始数据中的 NULL 在其参与分组的层级仍为 0，因此可区分 source NULL 与 subtotal NULL。
+distinct|distinct count|096|COUNT(DISTINCT entity) 通常不可跨组相加，因为同一实体可出现在多个组；总计必须对所有底层实体重新去重。
+cardinal|Estimate|075|先把每个选择转换为明确选择率，等值约 1/V、范围按区间比例，OR 用容斥、AND 的乘法需独立假设；再将输入基数带入连接估计。
+intermediate|intermediate|076|分别写出每个连接顺序的中间基数与最终基数，保留相同选择率假设；相关过滤会使独立估计失效，中间误差也可在后续连接放大。

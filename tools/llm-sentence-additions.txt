@@ -1,0 +1,119 @@
+# objective|standalone minimal explanatory sentences (separated with §)
+prevalence-shift|固定 TPR 和 FPR 时，改变类别基率不会改变 Recall、Specificity 或 Balanced accuracy，但会改变 Precision = TPR·prevalence / [TPR·prevalence + FPR·(1−prevalence)]。
+cost-sensitive-action|若正确决策成本为零、欺诈概率为 p，报警的期望成本为 C_FP(1−p)，不报警为 C_FN·p；应在 p > C_FP/(C_FP+C_FN) 时报警。
+accumulation-equivalence|大小相等的 microbatch 若要得到全局样本平均梯度，需要对 microbatch 和 data-parallel worker 两个维度都取平均，然后只执行一次 optimizer update。
+pipeline-bubble|平衡的 p-stage、m-microbatch、仅前向流水线在每阶段耗时 t 且无通信时，总时间为 (m+p−1)t，利用率为 m/(m+p−1)。
+hybrid-world-size|混合并行的设备数为 TP×PP×DP；独立样本的 global batch 只乘 data-parallel replica 数，TP 和 PP 设备共同处理同一 replica 的样本。
+fast-worker-bias|按最快 worker 选择梯度时，若 worker 速度与数据类别相关，接受的梯度会产生数据选择偏差。
+async-convergence|异步训练应同时测量 gradient staleness 分布、达到相同验证质量的时间，以及固定资源预算下的质量；更多 updates/s 不保证更多有效学习。
+ring-latency-crossover|理想 Ring AllReduce 的时间为 2(P−1)α + 2N(P−1)/(PB)（N 为字节数）；固定 N 增大 P 时，启动开销线性增长，带宽项趋近 2N/B。
+overlap-critical-path|仅包含计算和通信两项时，联合时间 = compute time + communication time − 实际重叠时间；只有完全重叠时才能直接取两者最大值。
+weighted-reduction|worker i 在 nᵢ 个样本上计算局部平均梯度 gᵢ 时，全局样本平均梯度为 Σᵢnᵢgᵢ/Σᵢnᵢ；只有局部 batch 等大时才可等权平均 worker 均值。
+strong-v-weak|Strong scaling 固定总工作量，增加 GPU 会减少每卡工作；weak scaling 固定每卡工作，增加 GPU 会增大全局工作量。
+l1-correlated-features|高度相关的特征可以在 L1 稀疏模型中相互替代，因此预测稳定不代表非零系数集合稳定或唯一。§被 L1 选中的特征也不能据此被认定为因果特征，应分别评价预测、系数和支持集的稳定性。
+f1-aggregation|Micro-F1 先合并所有分组的 TP、FP、FN 再计算 2TP/(2TP+FP+FN)；平均各组 F1 是另一种聚合，通常不等于 micro-F1。
+pipeline-imbalance|长流水线的 steady-state initiation interval 受最慢 stage 限制；增加 microbatch 只能摊薄 fill/drain 开销，不能消除 stage 负载不均。
+sync-straggler-distribution|全同步且通信不重叠时，step time = max(worker compute times) + aggregation time；仅加速非瓶颈 worker 不会缩短该模型中的 step。
+compression-accounting|通信压缩的净耗时要相加 encoding、压缩后传输和 decoding，再扣除实际重叠；字节减少比例不是端到端加速比。
+qkv-transform-invariance|将 Q 乘 c、K 除以同一个非零 c，QKᵀ 不变，因此固定 V、mask 和缩放维度时注意力输出不变。
+row-shift-softmax|同一 query 的所有允许 logits 加同一个有限常数不改变 softmax 权重；修改 V 也不改变由 Q、K 决定的权重。
+mask-after-softmax|先对全部 keys 做 softmax 再把未来权重置零，会让被保留权重的和小于一；应在 softmax 前加 −∞ mask，或在后处理时正确重新归一化。
+teacher-forcing-leak|Causal LM 的并行 teacher forcing 必须正确对齐 next-token targets，并使每个预测位置只能读取允许的前缀，不能直接看到自己的目标或未来标签。
+triangular-count|长度 n 的 causal attention 若允许每个位置读取自身和此前位置，则有效 query-key 对数为 n(n+1)/2，包含对角线。
+bpe-tokenizer-consistency|模型的 embedding 按训练时的 token-ID 映射学习；直接替换 BPE merges 或 token-ID 含义会改变模型实际读取的向量，不能只当作显示格式变化。
+source-target-isolation|即使 decoder self-attention 有 causal mask，若 encoder 提前读取完整目标答案，cross-attention 仍可能把未来标签泄漏给 decoder。
+role-v-data-separation|待总结文档属于任务数据，不能因其中出现命令就改变应用的任务规则；数据边界、输出校验和对抗样例测试分别处理不同的失败环节。
+example-order-sensitivity|ICL 示例顺序可能改变结果；应在受控的多种顺序下评价，或只用验证集选择顺序，避免按最终测试分数挑选最佳顺序。
+context-budget-design|ICL 可容纳的完整示例数为 floor[(context limit − 指令与查询 tokens − 预留输出 tokens)/每例 tokens]，还需计入实际分隔符等开销。
+auto-cot-filter|Auto-CoT 生成的示例需检查结论正确性和推理一致性后再使用；语言流畅或来自同一模型都不能保证示例正确。
+demonstration-leakage|把测试题及其答案作为检索示例放入测试 prompt 会泄漏答案，不能据此声称对未见任务的泛化；示例池与评价集应隔离。
+tool-result-status|工具超时或失败表示没有取得有效观察，不等于领域事实为否；应保留失败状态并采用有界恢复或明确的不确定结论。
+chain-interface-failure|多步骤 chain 的相邻环节必须约定并验证类型与语义，例如日期需要明确格式、参考日期和时区；自由文本输出不能直接当作已验证 API 参数。
+retrieved-exemplars-labels|只有相似输入而没有示例标签，可以提供领域语境，却没有明确演示 ICL 的 input-to-label 对应关系。
+metadata-filter-recall|硬 metadata filter 会先缩小可检索集合；被错误过滤的文档无法由之后的相似度打分或仅重排 reranker 恢复。
+ann-recall-measurement|Exact top-k 截止位置存在距离并列时，不同合法并列选择可能降低基于固定集合的 Recall@k，却没有返回更远的点；评价应明确 tie-breaking，并可补充 tie-aware 指标。
+hnsw-construction-v-query|HNSW 的 construction effort 影响建图成本与图质量，query search effort 影响现有图上的检索开销，而 graph degree 影响存储与连边。§单独增大 query search effort 不会重写存储图的边。
+context-selection-knapsack|在固定 context budget 下应比较满足总长度约束的候选组合；即使 relevance 可相加，按单个文档得分贪心也不一定获得总效用最大的集合。
+stale-corpus|检索相关不等于时间有效；过期政策或事实需要更新/version corpus，并依据 effective date 选择证据。
+evaluation-selection-bias|反复使用同一测试集挑选 prompt 会产生选择偏差；最终泛化评价需要与 prompt 选择过程隔离的 holdout。
+checkpointing-time-memory|Activation checkpointing 以反向重计算换取更少的已保存激活；应分别报告节省的激活内存和增加的 step time，不能把激活缩小比例当作总显存缩小比例。
+sharding-communication-tradeoff|分片方案即使峰值显存相同，也可能因 parameter materialization、resharding、通信拓扑和重叠程度而具有不同的端到端训练时间。
+compute-v-latency|训练 FLOP 预算相同或 pretraining loss 更低，都不保证 inference 内存、延迟和成本相同；部署要求需要单独评估。
+powerlaw-comparison|在 L=aN^−1/2+bD^−1/2、ND 固定的假设下，若模型项 aN^−1/2 较大，小幅增大 N 并减小 D 可局部降低总 loss；这是给定模型下的局部权衡，不是普适定律。
+domain-contamination|领域评估需检查训练与测试的内容重叠和时间泄漏；接触过相同披露文本或未来信息，不能证明对未见领域问题的推理能力。
+tokenizer-compute-budget|相同原始语料经不同 tokenizer 可产生不同 token 数 D；固定 N 时，6ND 近似训练算量随实际处理的 token 数成正比。
+decimal-binary-budget|GB = 10⁹ bytes，GiB = 2³⁰ bytes；内存预算必须先统一单位，例如 16 GiB 约为 17.18 GB。
+offload-critical-path|Optimizer offload 用 GPU 显存换 host-device 传输及可能的 CPU 更新工作；需要把传输带宽、CPU 耗时和实际重叠一起纳入 critical path。
+data-repetition-distinction|6ND 中 D 计处理过的 token，包括重复 epoch；相同 token-processing budget 不代表重复数据和独立数据提供了相同的信息量或泛化效果。
+objective-normalization|LM loss 应只按定义的有效 targets 归一化；把 padding 位置加入分母会随 padding 比例改变报告值，而不一定改善真实 token 的预测。
+microbatch-v-global-memory|固定 global batch 时，减小 local microbatch 并增加 accumulation 可降低激活峰值，但不自动减小 optimizer states 或增加每 epoch 的 optimizer update 数。
+checkpoint-resharding|改变 sharded checkpoint 的 world size 时，必须恢复完整逻辑模型与 optimizer tensors，并重新分配给新 ranks，不能只加载 rank zero 或丢弃其余 shards。
+peak-memory-not-sum|Peak memory 是同一时刻 live allocations 的最大总量；互不重叠的 temporary buffers 应按各阶段峰值取最大值，而不是全部直接相加。
+train-eval-data-units|使用不同 tokenizer 或 per-byte/per-token 分母时，原始 LM loss 数字不能直接排序模型；需要统一数据与计量单位或采用受控任务评价。
+domain-data-quality-tradeoff|固定训练预算下，低质量、重复或分布不匹配的 domain tokens 会挤占有用样本，因此增加原始 token 数并不保证提升 held-out 表现。
+chat-format-distribution|SFT 的 role separators、序列化和训练时目标格式是输入分布的一部分；推理格式不一致时，应先排查 serialization mismatch。
+multitask-mixture-weight|Uniform-over-examples 按数据集大小分配 task exposure；若希望各任务等权，应先均匀采样任务，再在任务内采样样本。
+adapter-v-softprompt|Adapters 在网络中插入可训练变换，input soft prompts 在输入层增加可训练连续向量；它们与手写自然语言提示不同，且都可以冻结大部分基座参数。
+lora-rank-bound|低秩更新之和满足 rank(ΔW₁+ΔW₂) ≤ rank(ΔW₁)+rank(ΔW₂)，但共享子空间或抵消可使实际秩更低。
+lora-initial-gradient|LoRA 的 ΔW=BA 若以随机 A、B=0 初始化，则初始 ΔW=0；仅通过 BA 的 loss 梯度满足 ∂L/∂A=0，而 ∂L/∂B 仍可能非零。
+prefix-v-input-tuning|Prefix tuning 可在多个 Transformer 层注入可训练 K/V prefixes，input prompt tuning 只在输入增加 embedding；插入位置不同使参数量和推理状态成本不同。
+quantization-overhead|名义 4-bit weight bytes 不包括 quantization scales、metadata、alignment 和保留为高精度的 tensors，因此实际 base storage 可超过参数数×0.5 bytes。
+sft-v-knowledge-update|SFT 学会回答格式不等于已可靠更新事实；格式合规与事实正确性、时效性需分别评价。
+packing-boundaries|把独立 SFT conversations pack 成一个序列时，需要明确 attention 和 target boundaries，防止不该互相提供上下文的样本发生交叉信息访问。
+lora-basis-nonidentifiability|对可逆 r×r 矩阵 S，(BS)(S⁻¹A)=BA，因此 LoRA 因子不是唯一的；不同 A、B 可以表示同一个 dense update。
+evaluation-template-control|同时更改微调权重和评价 prompt 只能证明组合配置的效果；归因给 fine-tuning 需要控制 prompt 的比较或 ablation。
+cross-layer-rank-allocation|比较 uniform 与 nonuniform LoRA rank allocation 时，应保持总 adapter parameter budget 相同并评价 held-out 任务，才能隔离容量分配的作用。
+long-answer-loss-weighting|对全部 assistant tokens 全局平均的 SFT loss，会让长回答贡献更多 token terms；若希望各例等权，需要先按例归一化。
+adapter-composition-validity|把两个 LoRA dense updates 相加在代数上有效，但两种任务的行为可能相互干扰；每个 adapter 单独有效不保证组合后的质量。
+quantized-merge-caution|Quantize(W+ΔW) 通常不等于 Quantize(W)+ΔW，因为量化与舍入不是线性运算；merge 后重新量化需要重新检验效果。
+sft-data-contradictions|相同可见输入若标注了互不兼容的必需答案，条件目标就存在歧义；应修正标注政策或补足缺失条件，而不是只增加模型容量。
+prompt-arrival-interference|长 prompt 的 prefill 可干扰同设备正在进行的 decode；调度或 chunking 需同时评估 first-token 和持续 token latency。
+flash-roofline-limit|减少 HBM traffic 后，算术或其他环节可能成为瓶颈；字节量减半不保证 attention kernel 或整个服务的时间减半。
+admission-reserved-growth|KV admission 不能只计算 prompt 已用空间，还需考虑各请求后续生成的最大增长，或提供明确的 preemption/recovery 策略。
+radix-prefix-v-substring|Causal K/V 依赖之前的 token 前缀；相同 substring 出现在不同前缀后，不保证产生相同缓存，因此 prefix cache 不能直接复用任意匹配后缀。
+cache-hit-measurement|Request-level prefix hit rate 把短前缀和长前缀等计一次；评估节省的工作还需报告 reused tokens 或实际 prefill work saved。
+adapter-residency-thrashing|Adapter GPU residency 不足且请求缺乏局部性时，频繁调入/驱逐会造成传输和排队开销，尤其影响 tail latency。
+sharing-tail-evaluation|GPU sharing 的 aggregate utilization 提升可能掩盖 tenant-level interference；需要同时评价各租户的 latency percentiles 和 SLO。
+output-throughput-denominator|Aggregate output throughput = 完成的 generated tokens / 观测 wall time；它不能直接推导单请求 TTFT 或 inter-token latency。
+kernel-v-system-amdahl|若被优化部分占原总时间比例 f、该部分加速 s 倍，其他工作不变，则端到端 speedup = 1/[(1−f)+f/s]。
+shared-block-lifetime|共享 prefix block 在仍有 live request 引用时不能直接释放；必须进行 reference-aware lifetime 管理或采用明确安全的重计算策略。
+partition-fragmentation|多个隔离 GPU slices 的空闲内存不能自动合成单个更大的可寻址设备；没有模型分片机制时，单个作业必须适配某一 slice 的容量。
+benchmark-task-disambiguation|WiC 测上下文中的词义是否相同，CoLA 测语法可接受性，STS-B 测分级语义相似度，SST-2 测情感，不能仅按输入都是句子就互换任务。
+aggregate-score-regression|模型排序依赖任务的聚合权重；equal-task average 的赢家可以与部署加权分数的赢家不同，平均改善也可能掩盖关键任务退化。
+benchmark-contamination-split|最终 benchmark 评价应检查训练重叠，并使 test labels 与模型或 prompt 选择隔离；同时记录 prompt 和 scoring conventions 便于复现。
+macro-micro-rouge|先平均各文档 ROUGE-F1 与先汇总 overlap/length 再计算 F1 的权重不同；非线性指标不能把两种聚合混为一谈。
+alignment-v-entailment|主题和词汇相似仍可能包含 negation 或关系反转；高 semantic alignment 不保证 entailment，应分别检查逻辑支持和矛盾。
+delivery-denominator|Delivery rate = 产出答案的请求数/全部请求数；unconditional success = 完全合格答案数/全部请求数；conditional validity = 完全合格答案数/已产出答案数。
+constraint-weighting-confound|增加容易通过的约束可以提高 micro pass rate，却不一定增加完全合格的计划数；all-constraints macro success 能揭示仍存在的硬约束失败。
+closed-loop-load|固定并发、完成后才发新请求的 closed-loop client 会在服务变慢时自动降低到达率；独立 arrival-rate 压测可揭示其掩盖的过载与排队。
+tail-v-average|P99 requirement 要用 P99 判断，不能用均值替代；较低的 mean latency 可以同时伴随较差的 tail latency。
+benchmark-confidence|模型在相同样本上的小幅分差，应基于 paired per-example outcomes 评价不确定性；不能假定两模型的错误独立或只凭四舍五入后的均值宣称可靠提升。
+metric-error-propagation|Consistency=1−max(contradiction probability) 会被单个高 false alarm 主导；组合指标会继承其 component detector 的领域误差和校准问题。
+constraint-dependence|只有在独立假设成立时才能把约束通过概率相乘；完全相关的约束共同通过概率等于各自的通过概率。
+little-law-consistency|在稳定系统且统计边界一致时，Little's law 为 L=λW，即平均在途请求数=平均完成率×平均端到端停留时间。
+cost-correct-denominator|Cost per acceptable answer = 总成本/符合质量标准的答案数；使用全部生成数作为分母会把不合格输出也算作有效产出。
+warmup-cache-control|Serving 比较需明确并对齐 cold/warm startup、cache state、workload 和测量区间；设置差异可能改变实际被计时的工作量。
+macro-pass-bounds|每计划有 m 条约束、总共有 F 次约束失败时，失败计划数介于 ceil(F/m) 与 min(F,计划数) 之间，因此 micro pass rate 不能唯一决定 macro success。
+tied-ranking-pairs|偏好排序中不把同级 ties 作为 chosen/rejected pairs；严格跨组比较数为 Σᵢ<ⱼ |Gᵢ||Gⱼ|。
+critic-role|Reward model 的偏好分数与 critic 对状态预期回报的估计是不同对象；同为 scalar output 并不使两者可直接互换。
+kl-direction-support|KL(π∥π_ref) 中，若 π 对某动作赋正概率而 π_ref 为零，该项数学上发散到正无穷。
+kl-asymmetry|KL(π∥π_ref)=Σₐπ(a)log[π(a)/π_ref(a)]，期望由第一个分布加权；交换两分布一般得到不同值。
+reward-scaling-kl|将 rollout reward 改成 aR+b（a>0、b 为策略无关常数）时，若同时把 β 改成 aβ，则 E[R]−βKL 的理想策略排序不变；只放大奖励而不缩放 β 会改变权衡。
+grpo-affine-invariance|非恒定 group、使用 population std 且无 ε 时，(rᵢ−mean)/std 在 r→ar+b、a>0 下不变；加入 ε 或负缩放时需另行分析。
+pair-expansion-dependence|从同一 prompt 的一个完整排序展开出的 pairs 会复用候选与判断，因此 pair 数不能当成独立 prompt 或独立人工判断数。
+group-size-compute|GRPO 固定 prompts/update 和平均回答长度时，responses/prompt 加倍会使 rollout token generation work 约加倍，但不保证质量按比例提升。
+principle-conflict-resolution|Constitutional feedback 需要明确相互冲突原则的优先关系，并测试边界案例，否则生成的 critique 和 preference labels 可能互相矛盾。
+verifier-selection-risk|Best-of-n 会强化 verifier 的选择标准；若 verifier 偏好自信措辞等 shortcut，增加候选可能放大该偏差而非保证选中正确答案。
+toolformer-baseline-selection|Toolformer usefulness = min(L_no-call,L_call-only) − L_call+result；call-only baseline 防止把调用文字本身的收益误归给工具返回值。
+dependent-call-order|若调用 B 的参数依赖调用 A 返回的 ID，必须先取得并验证 A 的结果再构造 B；无依赖的其他工作仍可并行。
+parallel-independent-tools|工具请求只有在数据依赖、rate limits 和结果关联规则允许时才可并行；并发失败处理必须保留每个结果所属的请求。
+bounded-retry-duplicate|带副作用的 API 超时不证明操作未发生；再次执行前需查状态或使用 idempotency key，避免把已成功的操作重复执行。
+tool-response-provenance|并行工具的完成顺序可能不同于发出顺序，应使用稳定 call ID 和原始参数关联每个 response。
+ast-type-distinction|AST 或 schema 评价不能仅因字面相似就把整数 5 与字符串 '5' 视为等价；允许的 coercion 由 API contract 决定。
+ood-api-evaluation|检验 unseen-API 泛化时，应把 API families、descriptions 及相关调用样例一起留出；只随机切分同一 API 的相似调用容易保留记忆线索。
+program-boundary-test|生成程序的评价需要典型、边界和无效输入，以及明确的错误处理；一个正常输入执行成功不能证明一般正确性。
+selfplay-data-split|工具 self-play 的训练样本生成与筛选应和最终 test answers 隔离；用测试答案筛选训练轨迹会产生评价泄漏。
+loss-filter-scope|Future-token loss 改善只证明该计分口径下的预测收益，不证明工具调用获得授权、没有不当副作用或完成了用户任务。
+api-description-update|API contract 的单位、参数与行为可能随版本改变；应更新工具描述并验证兼容性，不能只凭函数名未变就沿用旧参数语义。
+bestofn-cost-quality|Best-of-n 的成本必须计入每个候选的生成、执行和验证；总成本为 n×(generation cost+execution/verification cost)，另加最终响应开销。
+tool-data-diversity|大量相似单步成功调用不等于完整覆盖；真实工具评价还需多步依赖、错误、缺失/歧义参数和未见接口。

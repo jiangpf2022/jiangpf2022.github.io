@@ -1,0 +1,40 @@
+# regex|topic|explicit mechanism/procedure
+RSS|3|含截距的样本内最小二乘先用 ESS=TSS−RSS，再算 R²=1−RSS/TSS；测试集或任意预测器不能直接套用正交分解。
+precision|4|从 confusion matrix 读 TP、FP、FN、TN，分别按条件分母计算 Precision、Recall、Specificity 与 F1，最后才按题目指定小数位舍入。
+steps per epoch|8|同一数据集 D、每卡 batch b、P 卡且整除时，steps/epoch=D/(Pb)，epoch time=steps×step time，throughput=Pb/step time。
+scaling efficiency|8|固定每卡 batch 的 weak-scaling efficiency=t₁/tₚ，speedup=P×efficiency；固定总 batch 的 strong-scaling 应按其工作量定义另算。
+GPU cost|9|总 GPU 成本=GPU 数×每 GPU-hour 单价×墙钟秒数/3600，先排除不满足 deadline 或质量要求的配置，再比较可行配置的成本。
+controlled experiment|9|受控实验固定模型、数据、质量目标和评测，只改变待检验因素；吞吐上升可能伴随收敛质量下降，应同时比较 time-to-target 和成本。
+staleness|7|每次应用异步梯度前先记服务器版本 v，减去计算该梯度使用的版本，得到 staleness，再执行更新并使服务器版本递增。
+\bring\b|8|Ring AllReduce 的 reduce-scatter 与 all-gather 各 P−1 步，每 worker 发送约 2N(P−1)/P 个元素；乘 dtype bytes 得字节数，再按有效带宽估计通信时间。
+raw.*score|11|先计算 QKᵀ，再除以 √d_k 并添加合法 mask，对每个 query 的 key 轴做 softmax，最后按权重求 V 的加权和。
+temperature|17|温度缩放后 pᵢ(T)=pᵢ^(1/T)/Σⱼpⱼ^(1/T)，top-p 在该分布排序并取达到阈值的最小前缀，再在保留集合归一化。
+joint probability|17|序列联合概率是逐 token 条件概率乘积，实际计算可加 log probabilities；比较完整路径时按规定计入 EOS 和 length penalty。
+RRF|26|RRF 对每个候选求各榜单 1/(k+rank) 之和，缺席榜单贡献零；合并时先按文档身份去重，不能把未入榜当 rank=0。
+retrieval|26|先用 exact/gold evidence 检查 retrieval recall，再区分 reranking、context 组装和最终生成是否失败；未召回的证据无法由仅重排已有候选恢复。
+LoRA.*parameter|35|每个 d_out×d_in 的目标矩阵使用 rank r 时，LoRA 参数为 r(d_in+d_out)，对全部目标模块逐项求和，再乘 dtype bytes 并另计 optimizer/gradient。
+ZeRO|29|ZeRO-1/2/3 依次分片 optimizer、gradient、parameters；计算每卡显存要区分常驻与 all-gather 临时峰值，并另计 activations。
+KV|39|KV cache 容量按 2×layers×KV heads×head dim×token 数×dtype bytes 计算，分页按每序列 ceil(length/block_size) 取整再求和，共享块须按实际引用去重。
+TTFT|41|TTFT 统计请求到首 token 的延迟，TPOT 统计之后每 token 间隔；goodput 只计同时满足所有指定 SLO 的完成请求，不能一般地相乘边际通过率。
+ROUGE|45|ROUGE-1/2 用 clipped n-gram multiset overlap，ROUGE-L 用 LCS；F1=2m/(生成长度+参考长度)，bigram 时使用 bigram 数，保留题目指定 tokenization。
+consistency|46|ROSCOE self-consistency=1−最大内部矛盾概率，source-consistency=1−最大与源的矛盾概率；r-align 则取最大归一化 cosine，三者不能混算。
+PPO|51|PPO 先算 r=π_current/π_old，再按 A 正负比较 rA 与 clip(r)A 的较小者；reference 主要用于 KL，与产生 rollout 的 old policy 不同。
+GRPO|54|GRPO 对同 prompt 一组 rewards 算均值、指定的 std 与 Aᵢ=(rᵢ−mean)/std；组内奖励全相等时须按题目规定稳定化或跳过，不能直接除零。
+reward.*score|50|偏好分数差经 sigmoid 得 chosen 优于 rejected 的概率，共同平移分数不变；严格 n 项排序有 n(n−1)/2 个无序比较对。
+\bKL\b|52|用独立评测检查代理奖励是否被 hack，KL 控制偏离 reference 的程度，但高 reward 或小 KL 都不能单独保证真实任务质量。
+FLOPs|30|Dense LM 的训练近似 C≈6ND，计算时间约 C/实际 FLOP/s；1 PFLOP/s-day=8.64×10¹⁹ FLOPs，所有速率、利用率与秒/天需统一。
+Toolformer|57|Toolformer usefulness=min(no-call loss,call-only loss)−call+result loss，先与阈值比较，再按收益及最多保留数筛选，调用能执行不等于预测上有用。
+function.calling events|58|应用先声明工具与 schema，模型生成函数名及参数，应用校验执行并回传结果，模型再基于观察生成最终回答；模型生成调用本身不等于执行。
+FSM|40|把合法完整输出表示为 FSM/trie，先屏蔽非法分支再在允许 token 中归一化；跨字段依赖要编码到状态，独立字段合法性不能保证组合合法。
+structured arguments|58|工具评价依次区分选择正确接口、schema 与参数语义、执行结果、证据支持和最终任务达成，最后结合 HHH、成本及 serving SLO 做受控比较。
+penalty|49|有不同错误成本时，对每类错误次数乘对应代价再相加；若题目规定 additive，同一任务可同时贡献多个惩罚，联合成功率应使用给出的联合计数。
+micro.*macro|47|Micro 按所有约束逐个计权，macro 按完全满足全部约束的计划计数；一个必要约束失败就使该计划的 macro 为零，模型在两种口径上的排名可以不同。
+conditional pass rate|58|Pipeline 某阶段的 unconditional success=该阶段成功数/最初任务数，conditional pass=该阶段成功数/进入该阶段数；后续条件率固定时可乘以前面改善后的成功数估计最终数量。
+\bAST\b|59|Exact string matching 受格式和参数顺序影响，AST 检查语法树与结构，execution 检查实际行为；AST 相同或合法仍可能使用错误实体、单位或不符合任务目标。
+feasible configuration|9|先按 deadline、显存和质量约束筛出 feasible configurations，再比较总成本；Pareto frontier 只保留没有被其他配置同时不差且至少一项更优的点。
+Pareto frontier|9|在成本、时间、loss 都要最小化时，若某配置在所有指标均不优且至少一项更差，就被支配；最低单项值不能替代多目标 Pareto 判断。
+length normaliz|17|Length normalization 按题中公式对累加 log probability 加长度惩罚，求两候选交点时令 normalized scores 相等；这会改变排序但不保证更符合人类偏好。
+normalized log scores|17|比较 logP_A/len_A^α 与 logP_B/len_B^α 时先保持符号一致，再按给定长度求相等条件；α=0 是原 log probability，α=1 是每 token 平均 log probability。
+construct a.*schedule|61|GPU 作业只有在全部所需 GPU 同时可用时才能 gang-start，完成事件释放资源；按事件推进记录 start/finish，makespan=max finish，平均完成时间为各 finish 均值。
+GPU utilization|61|作业 GPU utilization=Σ(GPU数×运行时长)/(总GPU数×makespan)，不同调度可有相同利用率但不同平均完成时间，公平性与最短总工期也不是同一目标。
+container orchestration|61|普通容器调度还需补上 ML 的 gang scheduling、GPU topology/placement、并行 worker 协调与公平策略，才能满足训练作业的整体资源条件。

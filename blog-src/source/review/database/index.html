@@ -9,7 +9,8 @@
   <link rel="stylesheet" href="./exam.css">
   <link rel="stylesheet" href="../mistakes.css">
   <link rel="stylesheet" href="./schema.css">
-  <link rel="stylesheet" href="../written-parts.css?v=checkpoint-20261207">
+  <link rel="stylesheet" href="../written-parts.css?v=sentences-20261208">
+  <link rel="stylesheet" href="../sentence-attention.css?v=sentences-20261208">
 </head>
 <body>
   <a class="skip" href="#content">跳到复习内容</a>
@@ -41,6 +42,7 @@
           <button data-view="mistakes" aria-pressed="false">错题记录 <span id="mistake-count">0</span></button>
           <button data-view="bookmarks" aria-pressed="false">我的标记</button>
           <button data-view="exam" aria-pressed="false">试卷模式</button>
+          <button data-view="official">官方练习</button>
           <button data-view="pdf" aria-pressed="false">整本 PDF</button>
         </div>
         <details class="backup"><summary>进度备份</summary><div><p>自动保存在此浏览器。导入会替换本机进度，请先导出当前备份。</p><button id="export">导出进度</button><label class="file-button">导入进度<input id="import" type="file" accept="application/json,.json"></label></div></details>
@@ -51,6 +53,6 @@
   </div>
   <div id="toast" class="toast" role="status" hidden></div>
   <noscript>请启用 JavaScript 使用做题与进度功能，或<a href="./review.pdf">直接阅读完整 PDF</a>。</noscript>
-  <script src="./review.js?v=checkpoint-20261207" defer></script>
+  <script src="./review.js?v=sentences-20261208" defer></script>
 </body>
 </html>

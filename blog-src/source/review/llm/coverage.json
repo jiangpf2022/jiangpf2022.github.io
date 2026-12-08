@@ -1,0 +1,668 @@
+{
+  "checkedAt": "2026-12-08",
+  "totalPages": 1097,
+  "lectures": [
+    {
+      "lesson": 1,
+      "name": "Lecture-1 (1).pdf",
+      "format": "pdf",
+      "path": "lectures/l01.pdf",
+      "pageCount": 122,
+      "sha256": "160e7347fac04e705a391b4b69e5e11464cc83f5a0b3b3b7080ea0aa5693365d",
+      "version": "提供的原始版本",
+      "title": "ML 系统与分布式训练",
+      "topics": [
+        {
+          "id": 1,
+          "title": "课程框架与生成式AI 系统",
+          "sourceRange": [
+            1,
+            27
+          ],
+          "detailCount": 3
+        },
+        {
+          "id": 2,
+          "title": "ML 系统与云端生命周期",
+          "sourceRange": [
+            28,
+            40
+          ],
+          "detailCount": 3
+        },
+        {
+          "id": 3,
+          "title": "回归、泛化与正则化",
+          "sourceRange": [
+            41,
+            51
+          ],
+          "detailCount": 4
+        },
+        {
+          "id": 4,
+          "title": "分类与系统性能指标",
+          "sourceRange": [
+            52,
+            57
+          ],
+          "detailCount": 4
+        },
+        {
+          "id": 5,
+          "title": "训练步骤、超参数与硬件",
+          "sourceRange": [
+            58,
+            68
+          ],
+          "detailCount": 3
+        },
+        {
+          "id": 6,
+          "title": "模型、流水线、张量及数据并行",
+          "sourceRange": [
+            69,
+            77
+          ],
+          "detailCount": 3
+        },
+        {
+          "id": 7,
+          "title": "同步与异步SGD",
+          "sourceRange": [
+            78,
+            84
+          ],
+          "detailCount": 3
+        },
+        {
+          "id": 8,
+          "title": "梯度通信与分布式扩展",
+          "sourceRange": [
+            85,
+            100
+          ],
+          "detailCount": 4
+        },
+        {
+          "id": 9,
+          "title": "加速器、基准与训练补充",
+          "sourceRange": [
+            101,
+            122
+          ],
+          "detailCount": 3
+        }
+      ]
+    },
+    {
+      "lesson": 2,
+      "name": "Lecture-2-columbia-Fall2026.pdf",
+      "format": "pdf",
+      "path": "lectures/l02.pdf",
+      "pageCount": 93,
+      "sha256": "a629a967d2d9543c4c81fb796c9529b780eeaf190fd2a9715d940268ab32e5b5",
+      "version": "提供的原始版本",
+      "title": "Attention 与 Transformer",
+      "topics": [
+        {
+          "id": 10,
+          "title": "静态与上下文化词向量",
+          "sourceRange": [
+            1,
+            12
+          ],
+          "detailCount": 3
+        },
+        {
+          "id": 11,
+          "title": "Q/K/V 与注意力头",
+          "sourceRange": [
+            13,
+            26
+          ],
+          "detailCount": 4
+        },
+        {
+          "id": 12,
+          "title": "Seq2Seq 与Transformer 三类注意力",
+          "sourceRange": [
+            27,
+            42
+          ],
+          "detailCount": 3
+        },
+        {
+          "id": 13,
+          "title": "矩阵化注意力、因果掩码与复杂度",
+          "sourceRange": [
+            43,
+            52
+          ],
+          "detailCount": 3
+        },
+        {
+          "id": 14,
+          "title": "词表、BPE、位置、LM head 与层结构",
+          "sourceRange": [
+            53,
+            67
+          ],
+          "detailCount": 5
+        },
+        {
+          "id": 15,
+          "title": "MoE 稀疏计算",
+          "sourceRange": [
+            68,
+            74
+          ],
+          "detailCount": 3
+        },
+        {
+          "id": 16,
+          "title": "预训练架构与BERT/GPT",
+          "sourceRange": [
+            75,
+            93
+          ],
+          "detailCount": 4
+        }
+      ]
+    },
+    {
+      "lesson": 3,
+      "name": "Lecture-3-columbia-Spring2026.pptx",
+      "format": "pptx",
+      "path": "lectures/l03.pptx",
+      "pageCount": 113,
+      "sha256": "3d9f88d71f1918db52a38678522cbe7605030f2e4c57e989bc871be7a517948d",
+      "version": "Spring 2026",
+      "title": "解码、Prompt 与应用",
+      "topics": [
+        {
+          "id": 17,
+          "title": "生成模型、概率分解与解码",
+          "sourceRange": [
+            1,
+            25
+          ],
+          "detailCount": 5
+        },
+        {
+          "id": 18,
+          "title": "提示、角色与输出映射",
+          "sourceRange": [
+            26,
+            61
+          ],
+          "detailCount": 3
+        },
+        {
+          "id": 19,
+          "title": "ICL 与many-shot",
+          "sourceRange": [
+            62,
+            74
+          ],
+          "detailCount": 3
+        },
+        {
+          "id": 20,
+          "title": "CoT、ReAct 与应用框架",
+          "sourceRange": [
+            75,
+            113
+          ],
+          "detailCount": 3
+        }
+      ]
+    },
+    {
+      "lesson": 4,
+      "name": "lecture-4-prompt-engineering-and-RAG-final.pdf",
+      "format": "pdf",
+      "path": "lectures/l04.pdf",
+      "pageCount": 135,
+      "sha256": "8c60cfdd015ba1ae19d7dc8727ebb0d00422b9b08d8cf065a59bf53deebc0c53",
+      "version": "提供的原始版本",
+      "title": "提示工程与 RAG",
+      "topics": [
+        {
+          "id": 21,
+          "title": "提示规格与迭代评估",
+          "sourceRange": [
+            1,
+            21
+          ],
+          "detailCount": 3
+        },
+        {
+          "id": 22,
+          "title": "示例、澄清与推理提示",
+          "sourceRange": [
+            22,
+            50
+          ],
+          "detailCount": 3
+        },
+        {
+          "id": 23,
+          "title": "结构化输出与验证",
+          "sourceRange": [
+            51,
+            61
+          ],
+          "detailCount": 3
+        },
+        {
+          "id": 24,
+          "title": "RAG、BM25、向量相似度",
+          "sourceRange": [
+            62,
+            84
+          ],
+          "detailCount": 5
+        },
+        {
+          "id": 25,
+          "title": "ANN、NSW、HNSW",
+          "sourceRange": [
+            85,
+            117
+          ],
+          "detailCount": 4
+        },
+        {
+          "id": 26,
+          "title": "混合检索、RRF、重排与证据",
+          "sourceRange": [
+            118,
+            135
+          ],
+          "detailCount": 3
+        }
+      ]
+    },
+    {
+      "lesson": 5,
+      "name": "lecture-5-llm-pretraining.pdf",
+      "format": "pdf",
+      "path": "lectures/l05.pdf",
+      "pageCount": 110,
+      "sha256": "2bbf3a238b01f07c4ddf5ce92dba915d60086aab48cfd88d53d24190635fc4d4",
+      "version": "提供的原始版本",
+      "title": "预训练、Scaling 与显存",
+      "topics": [
+        {
+          "id": 27,
+          "title": "基础模型选择与预训练目标",
+          "sourceRange": [
+            1,
+            25
+          ],
+          "detailCount": 3
+        },
+        {
+          "id": 28,
+          "title": "显存预算与数值精度",
+          "sourceRange": [
+            26,
+            43
+          ],
+          "detailCount": 4
+        },
+        {
+          "id": 29,
+          "title": "DDP、ZeRO、FSDP",
+          "sourceRange": [
+            44,
+            65
+          ],
+          "detailCount": 4
+        },
+        {
+          "id": 30,
+          "title": "计算预算与Scaling Laws",
+          "sourceRange": [
+            66,
+            80
+          ],
+          "detailCount": 3
+        },
+        {
+          "id": 31,
+          "title": "BloombergGPT 与领域适配",
+          "sourceRange": [
+            81,
+            110
+          ],
+          "detailCount": 3
+        }
+      ]
+    },
+    {
+      "lesson": 6,
+      "name": "lecture-6-fine-tuning.pdf",
+      "format": "pdf",
+      "path": "lectures/l06.pdf",
+      "pageCount": 106,
+      "sha256": "9bce2dbd18dad3772bde1c366b69634f0c03ea2fd30f5f09d7cfd0abeae5c409",
+      "version": "提供的原始版本",
+      "title": "微调、PEFT 与 LoRA",
+      "topics": [
+        {
+          "id": 32,
+          "title": "指令微调及数据格式",
+          "sourceRange": [
+            1,
+            22
+          ],
+          "detailCount": 3
+        },
+        {
+          "id": 33,
+          "title": "灾难性遗忘、多任务FLAN",
+          "sourceRange": [
+            23,
+            43
+          ],
+          "detailCount": 3
+        },
+        {
+          "id": 34,
+          "title": "PEFT 分类和权衡",
+          "sourceRange": [
+            44,
+            73
+          ],
+          "detailCount": 3
+        },
+        {
+          "id": 35,
+          "title": "LoRA 原理与秩",
+          "sourceRange": [
+            74,
+            92
+          ],
+          "detailCount": 4
+        },
+        {
+          "id": 36,
+          "title": "Soft prompt 与QLoRA",
+          "sourceRange": [
+            93,
+            106
+          ],
+          "detailCount": 3
+        }
+      ]
+    },
+    {
+      "lesson": 7,
+      "name": "lecture-7-llm-serving.pdf",
+      "format": "pdf",
+      "path": "lectures/l07.pdf",
+      "pageCount": 161,
+      "sha256": "78f6fe8a5a8640e300b7a289eb8fb8ef1eab44a9abfd672596ebcd3adb6376bc",
+      "version": "提供的原始版本",
+      "title": "高效推理与模型服务",
+      "topics": [
+        {
+          "id": 37,
+          "title": "生成阶段与批处理",
+          "sourceRange": [
+            1,
+            13
+          ],
+          "detailCount": 3
+        },
+        {
+          "id": 38,
+          "title": "FlashAttention 与I/O",
+          "sourceRange": [
+            14,
+            37
+          ],
+          "detailCount": 4
+        },
+        {
+          "id": 39,
+          "title": "KV Cache 与PagedAttention",
+          "sourceRange": [
+            38,
+            71
+          ],
+          "detailCount": 4
+        },
+        {
+          "id": 40,
+          "title": "SGLang、RadixAttention 与约束解码",
+          "sourceRange": [
+            72,
+            101
+          ],
+          "detailCount": 3
+        },
+        {
+          "id": 41,
+          "title": "DistServe、TTFT/TPOT 与goodput",
+          "sourceRange": null,
+          "detailCount": 3
+        },
+        {
+          "id": 42,
+          "title": "S-LoRA 多adapter 服务",
+          "sourceRange": [
+            102,
+            143
+          ],
+          "detailCount": 3
+        },
+        {
+          "id": 43,
+          "title": "GPU 共享与MIG",
+          "sourceRange": [
+            144,
+            161
+          ],
+          "detailCount": 3
+        }
+      ]
+    },
+    {
+      "lesson": 8,
+      "name": "Lecture-8-columbia - Fall 2026.pdf",
+      "format": "pdf",
+      "path": "lectures/l08.pdf",
+      "pageCount": 56,
+      "sha256": "8b599940101fcb49b24b09693d4de08862e43cc985b517cdaed17fcb1ed05d87",
+      "version": "提供的原始版本",
+      "title": "模型与系统评估",
+      "topics": [
+        {
+          "id": 44,
+          "title": "GLUE、SuperGLUE 与通用评测",
+          "sourceRange": [
+            1,
+            23
+          ],
+          "detailCount": 5
+        },
+        {
+          "id": 45,
+          "title": "文本与系统评估指标",
+          "sourceRange": [
+            24,
+            31
+          ],
+          "detailCount": 4
+        },
+        {
+          "id": 46,
+          "title": "ROSCOE 推理评价",
+          "sourceRange": [
+            32,
+            42
+          ],
+          "detailCount": 3
+        },
+        {
+          "id": 47,
+          "title": "TravelPlanner 约束与评估",
+          "sourceRange": [
+            43,
+            51
+          ],
+          "detailCount": 3
+        },
+        {
+          "id": 48,
+          "title": "LLMPerf 负载与正确性",
+          "sourceRange": [
+            52,
+            56
+          ],
+          "detailCount": 3
+        }
+      ]
+    },
+    {
+      "lesson": 9,
+      "name": "lecture-9-rlhf-grpo.pdf",
+      "format": "pdf",
+      "path": "lectures/l09.pdf",
+      "pageCount": 130,
+      "sha256": "4bf99a9dbd89e54ea4a0bbeb8a550d331dbbe47bec0ca7aace98b754f624aff5",
+      "version": "提供的原始版本",
+      "title": "RLHF、PPO 与 GRPO",
+      "topics": [
+        {
+          "id": 49,
+          "title": "RLHF 目标与强化学习形式",
+          "sourceRange": [
+            1,
+            30
+          ],
+          "detailCount": 3
+        },
+        {
+          "id": 50,
+          "title": "偏好数据与Reward Model",
+          "sourceRange": [
+            31,
+            50
+          ],
+          "detailCount": 3
+        },
+        {
+          "id": 51,
+          "title": "PPO 训练与资源",
+          "sourceRange": [
+            51,
+            78
+          ],
+          "detailCount": 4
+        },
+        {
+          "id": 52,
+          "title": "Reward hacking、KL 与评估",
+          "sourceRange": [
+            79,
+            95
+          ],
+          "detailCount": 3
+        },
+        {
+          "id": 53,
+          "title": "Constitutional AI 与反馈规模",
+          "sourceRange": [
+            96,
+            111
+          ],
+          "detailCount": 3
+        },
+        {
+          "id": 54,
+          "title": "GRPO、过程奖励与reasoning",
+          "sourceRange": [
+            112,
+            130
+          ],
+          "detailCount": 4
+        }
+      ]
+    },
+    {
+      "lesson": 10,
+      "name": "Lecture-10-columbia-Fall2026.pdf",
+      "format": "pdf",
+      "path": "lectures/l10.pdf",
+      "pageCount": 71,
+      "sha256": "0feac036ccd63ee8a9b10f742bd0cf763fb3583563b250228a764ceafec50c50",
+      "version": "提供的原始版本",
+      "title": "工具学习与 Function Calling",
+      "topics": [
+        {
+          "id": 55,
+          "title": "工具增强与数学验证",
+          "sourceRange": [
+            1,
+            12
+          ],
+          "detailCount": 3
+        },
+        {
+          "id": 56,
+          "title": "TALM 与PAL",
+          "sourceRange": [
+            13,
+            25
+          ],
+          "detailCount": 3
+        },
+        {
+          "id": 57,
+          "title": "Toolformer 自监督调用",
+          "sourceRange": [
+            26,
+            35
+          ],
+          "detailCount": 4
+        },
+        {
+          "id": 58,
+          "title": "Function calling 流程与数据",
+          "sourceRange": [
+            36,
+            45
+          ],
+          "detailCount": 3
+        },
+        {
+          "id": 59,
+          "title": "Gorilla、APIBench、AST 与BFCL",
+          "sourceRange": [
+            46,
+            53
+          ],
+          "detailCount": 3
+        },
+        {
+          "id": 60,
+          "title": "ToolAlpaca、ToolLLM 与APIGen",
+          "sourceRange": [
+            54,
+            71
+          ],
+          "detailCount": 3
+        }
+      ]
+    }
+  ],
+  "notices": [
+    "Lecture 3 使用你上传的 Spring 2026 文件；课件内部标题与文件名有版本差异，页码按实际文件的 113 张幻灯片计算，开头的 BERT 回顾也保留在原文件中。",
+    "Lecture 7 上传版本包含 batching、FlashAttention、KV/PagedAttention、SGLang、S-LoRA 和 GPU sharing；DistServe 是复习讲义的补充，未把它冒称为该版本课件内容。",
+    "容器与 Kubernetes 是 Quiz 补充；L1 议程提及的后续语音、视觉、多智能体等主题，未上传完整后续课件，不能视为已有完整章节。"
+  ]
+}

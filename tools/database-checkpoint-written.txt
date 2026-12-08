@@ -1,0 +1,53 @@
+# Each source written question has explicit reusable answer support, including every independent subtask.
+L01-p083,L01-p095,L02-p103,L03-p119|005|SELECT 选择输出列，WHERE 过滤满足谓词的行，DISTINCT 删除输出重复值，ORDER BY 明确排序，DESC 表示降序；缺少 ORDER BY 不保证行序。
+L01-p085,L01-p094,L02-p087,L03-p087|005|先用 WHERE 按部门、阈值等条件筛行，再 SELECT 题目所需列，最后按 ORDER BY 排序；多个必须同时成立的条件用 AND。
+L01-p088|007|要反驳 building 是键，只需在同一 building 找到多条不同记录；查询所有该楼教室可提供反例，样本只有一行则不足以证明键约束。
+L02-p086,L02-p088|012|关系代数先 σ 选行再 π 投影，SQL 对应 WHERE 与 SELECT；关系代数的 set projection 用 SELECT DISTINCT 才保留相同去重语义。
+L02-p090,L02-p091,L02-p092,L02-p095,L02-p105,L03-p088,L03-p099|013|按题目关联的 PK/FK 用显式 JOIN ON 连表，限定同名列，再筛选与投影；每次匹配产生一行，题目要每个实体一次时才用 DISTINCT 或 EXISTS，非空成绩用 IS NOT NULL。
+L02-p097|013|在 course 与 prereq 自引用链上给课程和前置课程分配不同别名，分别按 course_id 与 prereq_id 连接，才能输出两侧各自的名称和部门。
+L02-p106|012|关系代数把相关关系先连接再 π 输出属性，投影按集合语义去重；SQL 连接默认保留重复，与代数对照时需显式 DISTINCT。
+L03-p073|014|ER 设计先识别实体及键，描述整个借阅组合的 due_date 放在 Loan 关系，允许多对多；最少参与次数需由“何时登记”和“是否可能从未借出”等业务规则分别决定。
+L03-p076,L03-p101|016|CREATE TABLE 用 PRIMARY KEY 声明最小标识，必填属性加 NOT NULL；弱实体或 junction 的组合键包含相应父键，并用 REFERENCES 与 ON DELETE 规则表达引用和生命周期。
+L03-p082,L03-p084|020|求存在于左集合而不存在于右集合的标识用定向 EXCEPT 或关系代数差集，两输入须投影为兼容的相同属性模式。
+L03-p089,L03-p095,L03-p115|021|比较全局平均或特定实体值时，可在 WHERE 中使用返回单值的 scalar subquery；子查询多于一行会报错，AVG 忽略 NULL 且普通比较 UNKNOWN 不保留。
+L03-p092,L03-p094,L03-p112|023|GROUP BY 为每个键值组合形成一组，COUNT(*) 计组内行，再由 HAVING 对组的计数设阈值；不要把同层 COUNT 写进 WHERE。
+L03-p097,L03-p117|020|同时属于两个结果集合的标识用 INTERSECT，先分别对各输入做需要的 σ/WHERE 和 π/SELECT，确保两侧输出相同兼容列。
+L03-p098|022|BETWEEN lo AND hi 等价于 >=lo AND <=hi，两个边界均包含，不是半开区间。
+L03-p100|021|IN 子查询用于成员测试，内层返回目标实体键，外层按键选择实体；内层可先连接关联表与属性表后过滤目标部门。
+L03-p114|023|COUNT(DISTINCT ID) 统计筛选后不同非空实体键的数量，同一学生有多条符合条件的 enrollment 仍只计一次。
+L04-p108,L04-p113,L04-p166|024|从必须全部保留的父表 LEFT JOIN 子表，按父键分组并 COUNT(右表非空键)，才能给无匹配父对象返回零且不漏掉它。
+L04-p111|024|要保留没有目标学期教学记录的教师，应把学期限制连同键条件放在 LEFT JOIN 的 ON 中，WHERE 右表过滤会删掉补 NULL 的父行。
+L04-p112,L04-p147|025|EXISTS 检测至少一条匹配而不按匹配条数复制外层行；是否再用 DISTINCT 取决于外层输出值本身是否可能重复。
+L04-p114,L04-p118,L04-p146|025|找完全没有匹配子记录的父对象，用相关 NOT EXISTS，或 LEFT JOIN 后检测右侧保证非空的键 IS NULL，而非 EXISTS。
+L04-p119,L04-p148,L04-p172|028|“满足每个要求对象”可写为“不存在一个要求对象没有匹配”的双重 NOT EXISTS；空要求集合下对所有候选为真，经典除法的候选域需明确。
+L04-p122,L04-p152|029|RANK() OVER(PARTITION BY group ORDER BY value DESC) 在每组内按值降序排名，保留所有输入行，并列值同 rank 且后续有间隔。
+L04-p123|030|按排名筛前 k 名先在 CTE/子查询计算 rank，再外层 WHERE rank<=k；使用 RANK 会连同阈值内并列者一起保留。
+L04-p125,L04-p157|031|LIKE 'prefix%' 检测以指定字面前缀开始的字符串，% 可以匹配零个或更多字符，_ 只匹配一个字符。
+L04-p128,L04-p158|031|CTE 可以先保存每组 COUNT 的关系，再用 scalar subquery 求这些组计数的平均，并在外层比较各组计数；两级聚合不要写成同层无效嵌套。
+L04-p131,L04-p156|032|WITH RECURSIVE 由直接边 anchor 起步，step 把当前路径端点再接一条边，反复累积直到没有新结果；UNION 按整个输出行去重。
+L04-p133,L04-p159|034|UPDATE 在 WHERE 选中的行上计算 SET 表达式，右侧读取更新前本行值，RETURNING 返回被修改行的新值。
+L04-p135|034|DELETE 的 WHERE 可用 NOT EXISTS 只删除没有关联记录的目标行，RETURNING 输出实际删除的键；执行仍受所有 FK 删除规则约束。
+L04-p138|035|可更新 view 的 WITH CHECK OPTION 要求通过 view 写入后的行仍满足 view 的筛选条件，防止更新或插入后行从该视图消失。
+L04-p154|028|“本部门没有比自己工资更高者”可用相关 NOT EXISTS，对同部门记录比较 salary；NULL 部门或工资需按题意显式排除，不能把 UNKNOWN 当作最大值证明。
+L05-p133,L05-p134,L05-p153|043|属性闭包从目标属性集开始，反复应用左侧已包含的 FD 加入右侧，直到稳定；无法满足某条 FD 的左侧时不能跳步添加其 RHS。
+L05-p135,L05-p154,L05-p165|043|所有不在任何非平凡 RHS 的属性必须进入每个候选键，再补充属性使闭包覆盖全模式，并删除可去掉的属性以保证最小，最后枚举全部最小组合。
+L05-p140|046|单属性候选键不会有真子集对非主属性的部分依赖，因而可满足 2NF；但非超键决定非主属性仍违反 3NF。
+L05-p141,L05-p166|047|即使所有属性都是 prime，非超键 determinant 仍可违反 BCNF，而其 prime RHS 允许关系保持 3NF。
+L05-p142,L05-p173|046|复合候选键的真子集决定非主属性就违反 2NF，即使还存在其他传递依赖，也应先定位最高仅为 1NF 的原因。
+L05-p146,L05-p147,L05-p156|049|按违反 BCNF 的 X→Y 将 R 分为 X∪Y 与 R−(Y−X)，公共 X 决定前者使该步无损；对每个分量继续检查投影 FD，分解顺序会影响结果。
+L05-p158|050|3NF synthesis 按最小覆盖建 determinant 与 RHS 关系，并确保某分量包含原候选键，所得分解可同时保证无损与依赖保持。
+L05-p159|047|若所有非平凡 FD 的 determinant 都是 superkey，则满足 BCNF，不能因为候选键不止一个就否定它。
+L07-p016|067|非聚簇索引按题设每条命中单独取页时约 h+匹配数次 I/O，线性扫描约 B 次；临界点解 h+匹配数=B，并检查随机与顺序 I/O 的不同实际代价。
+L07-p026|068|Tuple nested-loop 以 r 为 outer 时成本 b_r+n_r b_s，必须用 outer 的行数乘 inner 的页数，再交换方向比较，不能混用 BNLJ 的批次公式。
+L07-p033,L08-p015|069|External sort 初始 ceil(B/M) 个 runs，每轮最多合并 M−1 个，直到一个 run；每物化轮约 2B 传输，最后输出写入不计时再减 B。
+L07-p043|071|物化中间关系要写出再由下个算子读入，流水线可直接传递；若两方案都读原输入且不计最终输出，差额是中间结果写与读两遍。
+L08-p006|068|BNLJ 为 outer 保留 M−2 页，每个 outer 批次重读一次完整 inner；r 为 outer 的成本 b_r+ceil(b_r/(M−2))b_s。
+L08-p140,L08-p141,L08-p155,L08-p163|081|逐对找不同事务同一数据项且至少一个写的先后冲突，早事务指向晚事务；有环不 conflict-serializable，无环的所有拓扑序给出等价串行顺序。
+L08-p145,L08-p146|085|互相持有对方所需的不兼容锁会形成 wait-for cycle；两个事务各持有 S(A) 再同时升级 X(A)，也可能互等并死锁。
+L09-p005|081|Precedence graph 只用冲突操作定向，是否有环决定 conflict serializability。§[083]Recoverable 需检查读者提交前写者已提交，cascadeless 则禁止在写者提交前读取；两者与冲突图无环独立判断。
+L09-p013|085|逐次记录 S/X holders 与等待者，wait-for 边从 requester 指向冲突 holder；请求被阻塞后该事务不继续发后续请求。§Wait-die 中旧 requester 等待年轻 holder，年轻 requester 对旧 holder 中止，释放后重新检查授予。
+L09-p022|075|先按 region 的 1/V 与 age 范围比例估计 listener 选择率，再分别按 FK 匹配数估计先连 Jazz 或先连 listener 的中间大小。§[076]若实际 Jazz 关联数远大于估计，说明曲目 genre 与 play 分布不满足均匀/独立假设，不能简单使用 track 表中的 genre 比例代替播放分布。
+L10-p050|101|嵌套 JSON 用 -> 保留结构继续导航，最后一层用 ->> 提取 SQL text，输出列可按任务自由命名。
+L10-p051|100|用 NOT(doc ? 'key') 检测键完全缺失，空数组和显式 JSON null 都仍拥有该键，不能混为一谈。
+L10-p052|102|CROSS JOIN LATERAL jsonb_array_elements 把每个父文档数组展开成一行一个元素，缺失数组可先 COALESCE 为 []；它不保留零元素父行，必要时另用 LEFT JOIN LATERAL。
+L10-p054|101|->> 提取的是 text，数值阈值比较前显式 cast 为 numeric，避免字典序把 '10' 排在 '2' 前；异常类型需要另做验证。

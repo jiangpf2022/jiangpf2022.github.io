@@ -1,0 +1,89 @@
+# Explicit principle links for the 110 original source-quiz choice questions.
+quiz-1-1|3|R²=1−RSS/TSS，所以未被模型解释的残差比例为 RSS/TSS=1−R²；R²=0.64 时该比例为 0.36。
+quiz-1-4|9|云平台比较应从图中读取相同 GPU 配置的墙钟时间，并用单价×GPU 数×时间算成本；相同硬件名称不保证云端实际速度或价格相同。
+quiz-1-5|3|Bias 来自模型的简化假设，过于简单可能欠拟合；复杂模型配合更多代表性数据通常可降低 variance，但需以独立验证检验。
+quiz-1-11|8|若通信轮次在 parameter server 与 ring AllReduce 间等量交替，按课程的通信瓶颈节点口径，将两类轮次的通信量平均可得 N(P−1)(1+1/P)，随 P 近似线性增长，不能当成纯 ring 的通信复杂度。
+quiz-1-13|12|经典固定 context 的 RNN Seq2Seq 中 encoder、decoder 都有 hidden state，encoder 最后 hidden state 可作为传给 decoder 的摘要；attention 版本另允许按步读取源表示。
+quiz-1-14|14|Residual branch 提供较直接的信息与梯度路径；Transformer 训练时可并行处理已知输入位置，不像 RNN 必须按时间步递推 hidden state。
+quiz-1-15|11|Attention 对每个 query 计算与 keys 的匹配权重，再对 values 做加权和，权重本身不是最终被汇总的语义内容。
+quiz-1-16,quiz-1-17|12|标准 Transformer encoder 使用 self-attention，decoder 使用 masked self-attention 与 encoder-decoder cross-attention；BERT 是 encoder-only，没有该 decoder cross-attention。
+quiz-1-18|16|GPT 类 decoder-only causal LM 使用 masked self-attention，按已知前缀预测下一 token，不含标准 Seq2Seq 的 encoder-decoder cross-attention。
+quiz-1-19|10|ELMo 组合左右方向 LSTM 的层表示形成上下文化 embedding，方向性语言模型的训练与双向 Transformer MLM 的可见性不同。
+quiz-1-20|14|没有位置信号的全 self-attention 不能区分输入的绝对排列次序，position encoding 给相同词元在不同位置提供顺序信息。
+quiz-1-21|14|LayerNorm 对单个 token 的 hidden components 计算均值与方差，不跨不同 token 或 batch 样本求同一统计量。
+quiz-1-22,quiz-1-23|15|MoE 由 learned router 为每个 token 选择少数专家，因此 active expert arithmetic 可远小于所有专家都运行；总参数存储与 routing/通信开销仍存在。
+quiz-1-24|14|标准 additive positional embedding 要求 token 与 position vector 维度相同，并逐元素相加后送入 Transformer。
+quiz-1-25|14|PreNorm 在 attention 和 FFN 子层之前做 normalization，PostNorm 在残差相加后做；二者位置约定不能互换。
+quiz-2-1|18|Persona 提示用于约束任务相关的风格、专业视角与行为，不通过普通推理调用直接更新模型参数。
+quiz-2-2|21|有效任务规格应明确要完成什么、输入与输出格式、限制条件及缺少信息的处理方式，含糊提示无法提供稳定可测试的输出契约。
+quiz-2-3|17|T<1 将高低概率比放大，使分布更尖锐；T>1 更平坦，但任何温度都不保证答案事实正确。
+quiz-2-4|17|自回归的当前 token 条件概率依赖输入 X 与全部合法已生成前缀，序列概率由这些条件项相乘得到。
+quiz-2-5|18|Output mapping 把自由词汇的回答映射成应用预定义的类别标签，必须明确标签含义及不确定情况，而非只看自然语言近义。
+quiz-2-6|16|BERT tagging 对每个 token 的表示预测标签，句级 classification 常使用 CLS 表示做一次分类，输出粒度不同。
+quiz-2-7|18|System-level instruction 可规定会话角色、约束与总体行为，turn-specific user input 则提供本次任务数据或要求，提示层次不等于模型参数层次。
+quiz-2-8|19|一致地翻转示例与测试的 label mapping，可检验 ICL 是否能按当前上下文采用不同于预训练标签偏好的任务规则。
+quiz-2-9,quiz-2-17|20|CoT 提示引导中间推理表达，zero-shot CoT 可以不提供演示；外显步骤有助于某些任务，但流畅或较长的推理本身不证明步骤与答案正确。
+quiz-2-10,quiz-2-15|19|Zero-shot 不含示例，one/few/many-shot 在上下文中加入不同数量的 exemplars；高质量且一致的输入输出示例供给会限制可用的 many-shot 数据。
+quiz-2-11|17|Top-p 保留排序概率累计达到阈值的最小 token 前缀，集合大小随分布尖锐程度而变，随后对保留 token 重新归一化。
+quiz-2-12|17|长序列的更多条件概率因子通常使原始联合概率更小，length normalization 用启发式修正长短偏好，但不同长度的评价仍需依任务验证。
+quiz-2-13|17|Greedy 只取当前最优 token，没有完整路径 look-ahead，局部最大可能引向低概率后续；beam 也可能剪掉最终最佳前缀。
+quiz-2-14|17|模型会给某些错误输出非零概率，局部或总体高似然也不等于真实世界正确性，需要独立验证任务事实。
+quiz-2-16|19|重复示例与多样示例、相同 token budget 的对照可区分信息多样性收益与单纯上下文变长的效应。
+quiz-2-18,quiz-3-1|21|Prompt engineering 是把任务要求写成并迭代验证提示，以引导模型行为；需要 baseline、固定评价集、回归检查和停止条件。
+quiz-2-19|20|Context window 限制单次调用可处理的输入与输出 token 总量，应用 memory 只有经显式保留、检索或摘要再注入才进入当前上下文。
+quiz-2-20|18|Prompt template 固定输入结构并填入任务变量，实际使用应检查填充后的角色、分隔符和占位符，防止字段错位或残留模板变量。
+quiz-2-21,quiz-3-7|24|RAG 在生成前检索外部相关资料，并把证据加入上下文以改善回答依据；最终仍需检查检索 recall、证据支持和生成是否正确。
+quiz-2-22,quiz-2-23|24|Embedding 把对象编码为向量，使语义相关对象倾向在选定相似度下接近；表示维度、训练目标和 metric 决定能保留哪些特征，不是任意相近都代表语义正确。
+quiz-3-2|61|Kubernetes API server 接受控制请求，scheduler 为 Pod 选择节点，kubelet 在节点运行并管理 Pod；Docker Engine 不是整个 Kubernetes 的核心控制组件。
+quiz-3-3|20|真实软件或 agent 任务需要多步推理、状态、工具与错误恢复，LLM 在复杂 reasoning 上的失败不能仅靠单条生成文本的流畅程度判断。
+quiz-3-4|20|无持久会话状态的 API 调用要通过重新提供历史、摘要或其他显式 memory 保留上下文，不能假设前一请求会自动进入下一请求。
+quiz-3-5|61|容器可封装可复现运行环境，namespaces 与文件系统机制提供隔离，cgroups 限制资源，镜像及配置可版本管理；它们共享宿主 kernel。
+quiz-3-6|61|分布式深度学习还需 gang scheduling、GPU topology 和公平性等专门策略，通用 Pod 调度本身不自动满足整个训练作业的协调要求。
+quiz-3-8|24|BM25 是词法关键词检索评分，基于倒排候选、IDF、词频饱和和长度归一化，与 embedding 的 dense similarity 不同。
+quiz-3-9|25|Vector database 的索引与 ANN 搜索组织高维相似度查询，性能应与同 metric 的 exact neighbors 比较 recall、latency 与内存。
+quiz-3-10|61|Dockerfile 中 FROM 指定构建镜像使用的 base image，不是定义启动命令或暴露端口的指令。
+quiz-3-11|26|Reranking 对已经召回的候选重新评分排序，cross-encoder 可联合处理 query-document，但不能单靠重排补回未召回文档。
+quiz-3-12|20|Agent 先选择 action/tool，等待并读取实际 observation，再重复决策，直到满足停止条件或预算；未消费返回值的调用不构成有效观察闭环。
+quiz-3-13|61|课程 GenAI 软件栈把 Kubernetes、GPU Operator 与 Container Toolkit 放在 orchestration 层，用于协调硬件资源及运行环境，区别于模型本身的目标和结构。
+quiz-3-14,quiz-3-16|27|Autoencoding/MLM 从受损输入恢复被遮蔽内容，可使用双向上下文；autoregressive/CLM 按前缀预测下一 token，目标和可见性不能混用。
+quiz-3-15|27|Causal Language Modeling 按前缀对 next token 计算目标，attention 用 causal mask 屏蔽未来位置，训练可以并行但生成仍受序列依赖。
+quiz-3-17|27|Seq2Seq 目标由 encoder 表示源输入，再由 decoder 条件生成目标，span corruption 可转为从受损文本恢复被移除片段的训练任务。
+quiz-3-18|28|FP32 每参数 4 bytes，十进制 10⁹ 个参数仅权重约 4 GB，不包含梯度、optimizer、activations 或 KV。
+quiz-3-19,quiz-4-5|28|课程 FP32 Adam 估算为每参数 4B weights+4B gradients+8B moments+约8B temporaries/activations=24B，除权重外约20B；后者依形状变化，并非任意训练的固定常数。
+quiz-3-20|28|BF16 的 sign/exponent/mantissa 为 1/8/7，FP32 为 1/8/23，FP16 为 1/5/10；BF16 保留较大动态范围但牺牲尾数精度。
+quiz-3-21|28|量化减少权重等指定 tensor 的存储 bits，但 scales、metadata 与其他高精度状态仍需计入，且应检验量化误差对质量的影响。
+quiz-3-22|29|普通 DDP 在每 GPU 复制完整模型并分不同数据，反向通过梯度 AllReduce 保持后续更新一致；它本身不把全部模型状态分片。
+quiz-3-23,quiz-4-4|29|ZeRO 按 stage 依次分片 optimizer states、gradients、parameters，FSDP 按需 gather 参数降低每卡常驻量；data sharding 是数据划分而非 ZeRO 新状态阶段。
+quiz-4-1|30|Scaling laws 联合考察模型 N、数据 D 与 compute C 的关系，固定 compute 下扩大模型必须考虑剩余训练 tokens，不能只看参数规模。
+quiz-4-2|30|PFLOP/s 是每秒 10¹⁵ 次浮点运算的速率，1 PFLOP/s-day 是该速率运行 86,400 秒的总算量 8.64×10¹⁹ FLOPs。
+quiz-4-3|31|BloombergGPT 课件把训练材料描述为金融与通用语料混合，其中约 51% 为金融数据；评价仍需同时检查金融任务与通用能力。
+quiz-4-6,quiz-4-10|33|Catastrophic forgetting 指学习新任务后旧任务能力下降，可用多任务、replay 或限制更新等方式缓解，不能从新任务 loss 下降推断旧能力保留。
+quiz-4-7,quiz-4-9|32|Instruction fine-tuning 用指令响应数据更新选定参数以适应任务，普通 ICL 则仅在推理上下文提供示范，不永久更新 checkpoint。
+quiz-4-8|34|PEFT 减少 trainable states 与多任务存储，但还须分别检验总显存、质量、遗忘及推理开销；少量可训练参数不保证每项成本都按同比例降低。
+quiz-4-11|33|FLAN-T5 使用多任务指令微调，可缓解单任务偏移；多任务或特定接口设置可能增加任务处理开销，但并不意味着任意 multi-task fine-tuning 必然降低同一架构推理速度。
+quiz-4-12|34|Selective 选择原参数子集，additive 插入新模块或 prompt，reparameterization 用低维结构表达更新，是 PEFT 的不同分类依据。
+quiz-4-13|35|LoRA 冻结 W₀ 并训练低秩增量 BA，参数数为 r(d_in+d_out)，不需要训练全部 dense matrix，也不表示 W₀+BA 本身只有 rank r。
+quiz-4-14|36|Soft prompt 是可训练的连续 embedding，通过额外训练学习而非直接写成普通自然语言，input prompt 长 m、维度 d 时参数为 md。
+quiz-4-15|37|Autoregressive decode 必须先获得前一个生成 token 才能推进下一步，增加 batch 可以提高聚合吞吐，却不会消除单序列的这项依赖。
+quiz-4-16|37|Continuous batching 在生成边界移除已完成请求并加入新请求，降低静态 batch 被长尾序列占住空位的浪费。
+quiz-4-17|39|KV bytes 按 2×layers×KV_heads×head_dim×tokens×dtype_bytes 计算；先明确题目是单 token 还是整序列、GB 还是 GiB，再代入。
+quiz-4-18,quiz-4-19|39|PagedAttention 把 KV 分成固定块，支持按引用共享前缀与 copy-on-write；尾块仍可碎片化，块大小的实测优选并非所有 workload 的定理，容量不足时还需 preemption/recovery。
+quiz-4-20|42|课件比较的 merged-adapter 设置为每任务维护不同合并权重，S-LoRA 则共享 base、把 adapters 放 host 并按需载入；该历史比较不应当作所有新版 serving 框架的永久能力边界。
+quiz-4-24|46|Factuality 错误是推理内容与事实或源证据不符，重复错误则是无必要复述，二者与语法和冗余无关内容分别评价。
+quiz-4-25|46|重复同一步骤属于 repetition，即使该句本身真实或与 source 对齐，也不能因此给完整推理无缺陷的结论。
+quiz-5-1,quiz-5-2,quiz-5-8|49|RLHF 以人类偏好改进行为，helpfulness、harmlessness、honesty 分别评价帮助性、避免伤害与诚实，降低 toxic、攻击性或危险输出并非推理加速任务。
+quiz-5-3,quiz-5-12,quiz-5-14|50|偏好数据可从同 prompt 的多个模型回答开始，由标注者按明确标准排序或评价，再形成监督信号；不同 prompt 与候选需保留对应关系。
+quiz-5-4,quiz-5-13|50|Reward model 常用 chosen/rejected pairwise comparisons 训练偏好分数差，严格 n 个回答排序可产生 n(n−1)/2 个无序偏好对。
+quiz-5-5|52|Reward hacking 是提高代理分数却没有达成真正期望行为，需要独立事实检查、盲评和对 shortcut 的诊断。
+quiz-5-6|50|Reward model 学习按偏好标准给回答评分，与生成回答的 policy 和估计预期回报的 critic 作用不同。
+quiz-5-7,quiz-5-15|49|典型 RLHF 从 instruct/SFT base 起步，经人类偏好、reward model 与 RL optimization 形成后续 policy，起始模型不等于最终经过偏好优化的策略。
+quiz-5-9,quiz-5-10|51|PPO 用 rollout 奖励与 advantage 调整生成 policy，通过 clipped surrogate 控制优化激励，并可结合 value、entropy 与 reference KL。
+quiz-5-11|51|PPO 训练常同时涉及 policy、reference、reward 与 critic/value 模型，其权重、梯度与 optimizer 等状态构成显著 GPU memory 成本。
+quiz-5-16,quiz-5-19|55|模型可把数学关系转成程序并交外部 interpreter 精确执行，但表达的公式、单位和输入若错，执行成功仍不能证明题意正确。
+quiz-5-17|56|TALM 使用迭代 self-play 生成、筛选 tool-augmented 数据再微调，使下一轮产生新的增强样本；需要避免把错误轨迹持续固化。
+quiz-5-18,quiz-5-23|57|Toolformer 以少量示范生成候选调用并用预测 usefulness 筛选，收益为 min(no-call,call-only)−call+result loss；只能保留两个时取满足条件的最高收益两项并丢弃其余。
+quiz-5-20|59|AST-based scoring 比较调用的结构与参数表达，可忽略无意义格式变化，但不能独立保证真实执行、业务语义或最终答案正确。
+quiz-5-21|58|应用声明工具，模型生成函数名与结构化参数，应用验证执行并回传观察，模型基于观察回答；模型提出调用不是自行执行外部函数。
+quiz-5-22|59|Gorilla/APIBench 连接 API 文档检索与调用生成，材料包含 Torch Hub、TensorFlow Hub 和 HuggingFace 的接口案例；检索正确接口与构造正确调用是不同评价环节。
+quiz-5-24|60|模拟工具有利于控制实验和扩展覆盖，但可能遗漏真实 API 的版本、异常、限流或不一致行为，需要用真实接口测试外推能力。
+quiz-5-25|60|多样真实 API 与多步轨迹有助于学习可迁移调用模式，但仍需按未见 API 或 family 留出测试，防止把近重复调用记忆误当泛化。

@@ -44,7 +44,7 @@ export function examScore(exam,state,questions) {
 export function restoreState(raw, data) {
   if(!raw||raw.version!==1||typeof raw!=='object')throw new Error('备份版本不兼容');
   const s=freshState(), ids=new Set(data.questions.map(q=>q.id));
-  if(['study','checkpoint','quiz','drill','exam','mistakes','bookmarks','pdf'].includes(raw.view))s.view=raw.view;
+  if(['study','checkpoint','quiz','drill','exam','mistakes','bookmarks','coverage','pdf'].includes(raw.view))s.view=raw.view;
   s.topic=Number.isInteger(raw.topic)&&raw.topic>=1&&raw.topic<=61?raw.topic:1;
   s.page=Number.isInteger(raw.page)&&raw.page>=1&&raw.page<=309?raw.page:1;
   for(const key of ['selected','positions'])if(raw[key]&&typeof raw[key]==='object'){
@@ -57,10 +57,11 @@ export function restoreState(raw, data) {
   if(raw.attempts&&typeof raw.attempts==='object')for(const [id,a]of Object.entries(raw.attempts)){
     if(!ids.has(id)||!a||typeof a!=='object')continue;
     const q=data.questions.find(q=>q.id===id),clean=v=>Array.isArray(v)?v.slice(0,30).map(x=>String(x).slice(0,30000)):[];
-    const history=Array.isArray(a.history)?a.history.slice(-100).filter(h=>h&&typeof h.at==='string').map(h=>({answer:q.kind==='written'?writtenArray(q,clean(h.answer)):clean(h.answer),correct:grade(q,clean(h.answer)),at:h.at.slice(0,40),...(h.wasWrong?{wasWrong:true}:{})})):[];
+    const history=Array.isArray(a.history)?a.history.slice(-100).filter(h=>h&&typeof h.at==='string').map(h=>({answer:q.kind==='written'?writtenArray(q,clean(h.answer)):clean(h.answer),correct:grade(q,clean(h.answer)),at:h.at.slice(0,40),...(h.wasWrong?{wasWrong:true}:{}),...(Array.isArray(h.wrongParts)?{wrongParts:[...new Set(h.wrongParts.filter(p=>Number.isInteger(p)&&p>=0&&p<4))]}:{})})):[];
     const draft=q.kind==='written'?writtenArray(q,clean(a.draft)):clean(a.draft);
     const latest=history.at(-1);
     s.attempts[id]={draft,submitted:Boolean(a.submitted&&latest),correct:latest?.correct??null,history,self:typeof a.self==='boolean'?a.self:null,wrongCount:Math.max(Number.isSafeInteger(a.wrongCount)&&a.wrongCount>=0?a.wrongCount:0,history.filter(h=>h.correct===false||h.wasWrong).length,q.kind==='written'&&a.everNeedsReview?1:0),everNeedsReview:Boolean(a.everNeedsReview||history.some(h=>h.correct===false)||a.self===false)};
+    if(q.kind==='written'&&a.partWrongCounts&&typeof a.partWrongCounts==='object')s.attempts[id].partWrongCounts=Object.fromEntries(Object.entries(a.partWrongCounts).filter(([k,n])=>/^[0-3]$/.test(k)&&Number.isSafeInteger(n)&&n>=0));
     if(q.kind==='written'&&Array.isArray(a.selfScores)&&a.selfScores.length===4)s.attempts[id].selfScores=a.selfScores.map(v=>v!==null&&Number.isFinite(v)&&v>=0&&v<=5?v:null);
   }
   if(raw.exams&&typeof raw.exams==='object')for(const e of data.exams){
@@ -75,4 +76,11 @@ export function restoreState(raw, data) {
     if(queue.length)s.mistakeSession={ids:queue,index:Math.max(0,Math.min(queue.length,Number.isInteger(v.index)?v.index:0)),done:Object.fromEntries(queue.filter(id=>v.done?.[id]===true).map(id=>[id,true])),prepared:Object.fromEntries(queue.filter(id=>v.prepared?.[id]===true).map(id=>[id,true]))};
   }
   return s;
+}
+
+export function recordWrittenMistake(attempt,part=null){
+ const h=attempt.history.at(-1);if(!h)return;
+ if(!h.wasWrong){h.wasWrong=true;attempt.wrongCount=(attempt.wrongCount??0)+1;}
+ if(Number.isInteger(part)&&part>=0&&part<4){h.wrongParts??=[];if(!h.wrongParts.includes(part)){h.wrongParts.push(part);attempt.partWrongCounts??={};attempt.partWrongCounts[part]=(attempt.partWrongCounts[part]??0)+1;}}
+ attempt.everNeedsReview=true;
 }

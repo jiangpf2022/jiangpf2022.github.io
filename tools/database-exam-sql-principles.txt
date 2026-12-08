@@ -1,0 +1,34 @@
+# paper:question|topic|precise reusable query pattern
+mock-1:3|028|“每门本系课程都有一次达标完成”用双重 NOT EXISTS：不存在一门本系课缺少该人的达标记录；候选人从 person 取，使无本系课程的人也满足真空全称。
+mock-1:4,original-2:4|024|先从全部人员 LEFT JOIN 指定月份且已完成的记录，在 ON 中限制时间，再 COUNT(右表非空键) 得到含零的每人计数，最后比较相应总体的平均计数；月份用 >=月初 AND <下月初。
+mock-1:13,original-1:13|102|文档键缺失用 NOT(doc ? 'key')，不与 JSON null 混淆；要求同一数组对象同时满足两个属性时，使用一个包含这些属性的对象做 @>，再按需要提取文本。
+mock-2:3|024|先按 course、person 分组，以 HAVING 选出至少完成两次的人课组合，再从全部 course LEFT JOIN 这些组合计数，确保没有符合者的课程也返回零。
+mock-2:4|030|先仅保留完成记录，按 (person,course) 分区和 (timestamp,唯一ID) 排序，用 LAG 取得前次已完成成绩，再由逆序 ROW_NUMBER 选最后一次，不能先过滤到末行才算 LAG。
+mock-2:13,original-2:13|101|JSON 数值先用 ->> 或 #>> 提取 text 并 cast 为 numeric，再过滤或 AVG；按提取的文本维度 GROUP BY，缺失值与被过滤记录按 SQL NULL 语义处理。
+mock-3:3|025|用 EXISTS 保证确有直接 prerequisite，再用 NOT EXISTS 排除曾完成任何直接 prerequisite 的人课组合；外层只取已完成的课程并对要求的标识组合去重。
+mock-3:4|032|递归从直接 prerequisite 边开始逐步扩展，使用 UNION 对完整 (course,prerequisite) 配对去重以终止环；排除自身后从全部 course LEFT JOIN 计数，保留零值课程。
+mock-3:13|102|LEFT JOIN LATERAL 展开 JSON 数组并把元素条件放在 ON，可保留零匹配父文档；COUNT(展开元素) 给零，COUNT(*) 会误计补 NULL 的父行。
+mock-4:3|029|先按人计算已完成记录的平均，再在部门内对平均分 DENSE_RANK DESC，外层保留 rank<=2 取前两个不同分数档并包含并列者。
+mock-4:4|030|先过滤已完成记录，在每个人课分区内按 (timestamp,唯一ID) 用 LAG 取前一条 ID 与成绩，再在外层保留当前成绩更高且前次存在的相邻对。
+mock-4:13|100|显式 JSON null 用键存在加 doc->'key'='null'::jsonb，缺失另用 NOT ?；->> 把显式 null 和缺失都变成 SQL NULL，不能单独区分二者。
+mock-5:3|024|先把已完成记录与课程属性联结并筛出系外尝试，再从全部人员 LEFT JOIN：COUNT(DISTINCT course) 计课程，COUNT(attempt key) 计尝试，零匹配者仍需保留。
+mock-5:4|025|至少完成两门不同课用 COUNT(DISTINCT course)>=2，且从未有未完成尝试用独立 NOT EXISTS；两项必须同时成立，不可让完成记录过滤掩盖未完成记录。
+mock-5:13|102|若文档要求至少一个达标数组元素且没有违反条件的元素，可组合 EXISTS 与 NOT EXISTS；每个元素的多个条件要在同一展开别名上检查。
+mock-6:3|024|先求每个人最高非空成绩，再匹配全部并列最高尝试；以人员为保留侧做 LEFT JOIN，可使无完成记录者仍输出 NULL 尝试。
+mock-6:4|023|各月不同完成人数可在每个课程组内用 COUNT(DISTINCT person) FILTER(WHERE 月份区间)，从全部课程 LEFT JOIN 计数并在外层或 HAVING 比较月份总数。
+mock-6:13|102|JSON @> 做结构包含筛选，->> 提取维度；COUNT(DISTINCT extracted_text) 忽略 SQL NULL，而 COUNT(*) 仍统计全部筛选后的文档。
+mock-7:3|023|重复完成同一课程时学分只能算一次，须先按 (person,course) 去重再关联课程学分，从全体人员 LEFT JOIN 并 COALESCE SUM 为零；SUM(DISTINCT credits) 会错误合并学分相同的不同课。
+mock-7:4|025|用 EXISTS 要求至少一次本系完成，再用 NOT EXISTS 禁止任何系外完成；只对完成记录分类，未完成记录不应改变这些条件。
+mock-7:13|102|JSON 数组包含两个不同代码可用 @> 的两个对象表达，可能由两个元素分别满足；数值范围仍需对提取 text cast 后比较，不能把数组中两对象与同一对象约束混淆。
+mock-8:3|029|每门课按完成时间 RANK，保留 rank=1 可保留所有最早时间并列，再对 (course,person) DISTINCT 使同人多次并列只输出一次。
+mock-8:4|028|从全部人员的含零完成次数出发，NOT EXISTS 查找同部门任何其他人数>=自己；没有其他人的部门自然满足，无需把其零计数过滤掉。
+mock-8:13|102|数组长度可用 jsonb_array_length，并按题设把缺失或空值 COALESCE 为零；先明确缺失、JSON null 和非数组类型的允许范围再做函数调用。
+mock-9:3|030|逐行 running average 必须显式 ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW，并给出 (timestamp,唯一ID) 全序；默认 RANGE 会把 peers 一起纳入。
+mock-9:4|028|“至少一条完成，且每条完成均达标”需要 EXISTS 完成记录并 NOT EXISTS 低于阈值的完成记录；只做后者会让从未完成者因真空全称误入。
+mock-9:13|102|CROSS JOIN LATERAL 展开每个 JSON 数组元素，按元素代码分组，COUNT(DISTINCT 文档键) 数文档，SUM(cast(quantity)) 数元素数量，两种统计的去重层次不同。
+mock-10:3|028|先生成不同部门的有序对，再用“不存在 d1 的某个人缺少 d2 的完成记录”表达全称；部门候选域按题设从 person 的不同部门取得。
+mock-10:4|030|FIRST_VALUE/LAST_VALUE 要读取整个人课分区时，显式 ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING，再筛分区行数及末次成绩；默认 frame 的 LAST_VALUE 通常只看到当前边界。
+mock-10:13|102|要求非空数组且所有元素满足条件，应先检查数组长度>0，再用 NOT EXISTS 违反条件的元素；只用后者会让空数组真空通过。
+original-1:3|013|同患者同病区的 readmission 用 admission 自连接与两个别名，约束后次入院在前次出院之后且在指定天数内，并用两次记录唯一键区分不同组合。
+original-1:4|024|每个 ward 都要显示时从 ward LEFT JOIN 当前未出院 admissions，把 discharged_on IS NULL 放入匹配条件，按 ward 分组 COUNT(admission key) 而非 COUNT(*)。
+original-2:3|025|“没有在自己 home district 出发的已完成 ride”用相关 NOT EXISTS，在内层连接出发站并同时判断 district 与 ended_at IS NOT NULL，未完成 ride 不构成排除依据。
