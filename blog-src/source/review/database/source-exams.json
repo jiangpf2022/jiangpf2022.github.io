@@ -1101,7 +1101,7 @@
           "id": 9,
           "title": "Most recent outstanding loan",
           "text": "Return the member_id and name of every member whose most recent loan has not been returned.",
-          "solution": "SELECT m.member_id,m.name FROM member m JOIN loan l ON l.member_id=m.member_id WHERE l.returned_date IS NULL AND l.out_date=(SELECT max(x.out_date) FROM loan x WHERE x.member_id=m.member_id)\n\nFind the latest date over ALL loans for that member, then test whether that loan is outstanding. Testing only outstanding loans inside max() answers a different question. The official reference is a join, so retain its multiplicity when several latest loans tie.",
+          "solution": "SELECT m.member_id,m.name FROM member m JOIN loan l ON l.member_id=m.member_id WHERE l.returned_date IS NULL AND l.out_date=(SELECT max(x.out_date) FROM loan x WHERE x.member_id=m.member_id)\n\nFind the latest date over ALL loans for that member, then test whether that loan is outstanding. Testing only outstanding loans inside max() answers a different question. The prompt does not specify tie multiplicity: this practice grader accepts either the course reference join rows or one row per member using DISTINCT when latest dates tie.",
           "kind": "sql",
           "points": 4,
           "referenceSql": "SELECT m.member_id,m.name FROM member m JOIN loan l ON l.member_id=m.member_id WHERE l.returned_date IS NULL AND l.out_date=(SELECT max(x.out_date) FROM loan x WHERE x.member_id=m.member_id)",

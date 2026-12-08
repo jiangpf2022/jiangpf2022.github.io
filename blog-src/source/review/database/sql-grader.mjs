@@ -22,6 +22,12 @@ export async function gradeSql(db,exam,question,sql) {
    });
    if(actual.rows.length>5000)throw new Error('结果超过 5,000 行，请检查连接条件。');
    let pass=equivalent(expected,actual);
+   // The latest-loan prompt does not specify multiplicity when dates tie.
+   // Accept either the course reference's join rows or one row per member.
+   if(!pass&&exam.family==='library'&&question.id===9){
+    const unique=await db.query(question.referenceSql.replace(/^SELECT /i,'SELECT DISTINCT '),[],{rowMode:'array'});
+    pass=equivalent(unique,actual);
+   }
    // Mock 5 explicitly permits pid with or without department.
    if(!pass&&exam.id==='mock-5'&&question.id===4&&actual.fields.length===2) {
     const alternate=await db.query(question.referenceSql.replace(/^SELECT p\.pid FROM/,'SELECT p.pid,p.dept FROM'),[],{rowMode:'array'});

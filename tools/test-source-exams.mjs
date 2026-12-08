@@ -66,6 +66,8 @@ const wrong=[
  ['store',12,"SELECT c.customer_id,c.name,count(*) FROM customer c JOIN orders o ON o.customer_id=c.customer_id JOIN order_line l ON l.order_id=o.order_id JOIN product p ON p.product_id=l.product_id WHERE p.category='Books' GROUP BY c.customer_id,c.name"],
  ['airline',12,'SELECT f.flight_id,f.origin,f.destination FROM flight f WHERE f.origin<>f.destination AND NOT EXISTS (SELECT 1 FROM booking b WHERE b.flight_id=f.flight_id AND NOT EXISTS (SELECT 1 FROM booking rb JOIN flight r ON r.flight_id=rb.flight_id WHERE rb.passenger_id=b.passenger_id AND r.origin=f.destination AND r.destination=f.origin))']
 ];
+const libraryExam=exams.find(e=>e.family==='library'),latestLoan=libraryExam.questions.find(q=>q.id===9);
+assert.equal((await gradeSql(db,libraryExam,latestLoan,latestLoan.referenceSql.replace(/^SELECT /,'SELECT DISTINCT '))).score,4,'Accept one row per member when latest dates tie');
 for(const [family,id,query] of wrong){const e=exams.find(e=>e.family===family);assert.ok((await gradeSql(db,e,e.questions.find(q=>q.id===id),query)).score<4,`Rejected ${family} Q${id}`);}
 const hotel=exams[0],schema=examSchema(hotel,hotel.questions[2]),stay=schema.tables.find(t=>t.name==='stay');assert.ok(stay.foreignKeys.some(f=>JSON.stringify(f.columns)==='["hotel_id","room_no"]'));
 await db.close();
