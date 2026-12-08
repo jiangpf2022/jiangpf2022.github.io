@@ -216,10 +216,10 @@ w(2,15,'moe-activated-v-resident',
 
 # Lecture 3: decoding and prompt-based adaptation.
 c(3,17,'eos-length-reversal',
- 'Two complete sequences include EOS: X has token probabilities [0.8,0.8,0.4], Y has [0.6,0.5]. Compare raw joint probability and geometric-mean probability.',
+ 'Two complete sequences from the same prompt begin with different first tokens and include EOS. X has token probabilities [0.4,0.9,0.8], Y has [0.6,0.5]. Compare raw joint probability and geometric-mean probability.',
  'Raw probability favors Y; geometric mean favors X.',
  ['Both criteria favor X.','Both criteria favor Y.','Raw probability favors X; geometric mean favors Y.'],
- 'P(X)=0.256 and P(Y)=0.30, so raw probability favors Y. Geometric means are 0.256^(1/3) about 0.6350 and sqrt(0.30) about 0.5477, so length normalization favors X. This depends on the explicitly stated scoring rule.',
+ 'P(X)=0.288 and P(Y)=0.30, so raw probability favors Y. Geometric means are 0.288^(1/3) about 0.6604 and sqrt(0.30) about 0.5477, so length normalization favors X. The distinct first-token probabilities sum to one, so these paths can belong to the same probability tree. The comparison depends on the explicitly stated scoring rule.',
  'Length-normalized sequence scores must include the stated EOS and length convention; their rankings can differ from raw joint probability.')
 c(3,17,'temperature-square-root',
  'A next-token distribution is [0.64,0.25,0.11]. Temperature T=2 is applied to its logits. Which expression gives the new probability of the first token?',
