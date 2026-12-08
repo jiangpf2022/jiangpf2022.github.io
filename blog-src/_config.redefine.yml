@@ -201,6 +201,9 @@ navbar:
     My Learning:
       path: /learning/
       icon: fa-solid fa-user-graduate
+    Database Review:
+      path: /review/database/
+      icon: fa-solid fa-database
     # Links: 
     #   icon: fa-regular fa-link
     #   submenus:

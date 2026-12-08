@@ -1,0 +1,937 @@
+{
+  "L01-p074": [
+    "B"
+  ],
+  "L01-p075": [
+    "C",
+    "D",
+    "E"
+  ],
+  "L01-p076": [
+    "B"
+  ],
+  "L01-p077": [
+    "D"
+  ],
+  "L01-p078": [
+    "B"
+  ],
+  "L01-p079": [
+    "B"
+  ],
+  "L01-p080": [
+    "B"
+  ],
+  "L01-p081": [
+    "B"
+  ],
+  "L01-p082": [
+    "C"
+  ],
+  "L01-p084": [
+    "A",
+    "C",
+    "D"
+  ],
+  "L01-p086": [
+    "D"
+  ],
+  "L01-p087": [
+    "A",
+    "B",
+    "E"
+  ],
+  "L01-p089": [
+    "C"
+  ],
+  "L01-p090": [
+    "C"
+  ],
+  "L01-p091": [
+    "A"
+  ],
+  "L01-p092": [
+    "C"
+  ],
+  "L01-p093": [
+    "B",
+    "C",
+    "D"
+  ],
+  "L01-p096": [
+    "C"
+  ],
+  "L01-p097": [
+    "A",
+    "B",
+    "D"
+  ],
+  "L01-p098": [
+    "B"
+  ],
+  "L02-p081": [
+    "D"
+  ],
+  "L02-p082": [
+    "B"
+  ],
+  "L02-p083": [
+    "A"
+  ],
+  "L02-p084": [
+    "A",
+    "C",
+    "D"
+  ],
+  "L02-p085": [
+    "D"
+  ],
+  "L02-p089": [
+    "B"
+  ],
+  "L02-p093": [
+    "B"
+  ],
+  "L02-p094": [
+    "B"
+  ],
+  "L02-p096": [
+    "B"
+  ],
+  "L02-p098": [
+    "B"
+  ],
+  "L02-p099": [
+    "D"
+  ],
+  "L02-p100": [
+    "A"
+  ],
+  "L02-p101": [
+    "A",
+    "B",
+    "C"
+  ],
+  "L02-p102": [
+    "D"
+  ],
+  "L02-p104": [
+    "B"
+  ],
+  "L02-p107": [
+    "B"
+  ],
+  "L02-p108": [
+    "A"
+  ],
+  "L02-p109": [
+    "B"
+  ],
+  "L02-p110": [
+    "A",
+    "B",
+    "D"
+  ],
+  "L03-p069": [
+    "D"
+  ],
+  "L03-p070": [
+    "B",
+    "C",
+    "D"
+  ],
+  "L03-p071": [
+    "C"
+  ],
+  "L03-p072": [
+    "A"
+  ],
+  "L03-p074": [
+    "A",
+    "C",
+    "D"
+  ],
+  "L03-p075": [
+    "A"
+  ],
+  "L03-p077": [
+    "D"
+  ],
+  "L03-p078": [
+    "A"
+  ],
+  "L03-p079": [
+    "C"
+  ],
+  "L03-p080": [
+    "B",
+    "D",
+    "E"
+  ],
+  "L03-p081": [
+    "A"
+  ],
+  "L03-p083": [
+    "C"
+  ],
+  "L03-p085": [
+    "B"
+  ],
+  "L03-p086": [
+    "A"
+  ],
+  "L03-p090": [
+    "D"
+  ],
+  "L03-p091": [
+    "C"
+  ],
+  "L03-p093": [
+    "C"
+  ],
+  "L03-p096": [
+    "B"
+  ],
+  "L03-p102": [
+    "B"
+  ],
+  "L03-p103": [
+    "C",
+    "D",
+    "E"
+  ],
+  "L03-p104": [
+    "D"
+  ],
+  "L03-p105": [
+    "C"
+  ],
+  "L03-p106": [
+    "D"
+  ],
+  "L03-p107": [
+    "A",
+    "B",
+    "D"
+  ],
+  "L03-p108": [
+    "C"
+  ],
+  "L03-p109": [
+    "A",
+    "C",
+    "E"
+  ],
+  "L03-p110": [
+    "A",
+    "D",
+    "E"
+  ],
+  "L03-p111": [
+    "D"
+  ],
+  "L03-p113": [
+    "C"
+  ],
+  "L03-p116": [
+    "B",
+    "D",
+    "E"
+  ],
+  "L03-p118": [
+    "A"
+  ],
+  "L03-p120": [
+    "B",
+    "D"
+  ],
+  "L03-p121": [
+    "A"
+  ],
+  "L03-p122": [
+    "C"
+  ],
+  "L04-p109": [
+    "C"
+  ],
+  "L04-p110": [
+    "B"
+  ],
+  "L04-p115": [
+    "C"
+  ],
+  "L04-p116": [
+    "B",
+    "D",
+    "E"
+  ],
+  "L04-p117": [
+    "C"
+  ],
+  "L04-p120": [
+    "A"
+  ],
+  "L04-p121": [
+    "B"
+  ],
+  "L04-p124": [
+    "C"
+  ],
+  "L04-p126": [
+    "D",
+    "E"
+  ],
+  "L04-p127": [
+    "B"
+  ],
+  "L04-p129": [
+    "C"
+  ],
+  "L04-p130": [
+    "B"
+  ],
+  "L04-p132": [
+    "D"
+  ],
+  "L04-p134": [
+    "C"
+  ],
+  "L04-p136": [
+    "D"
+  ],
+  "L04-p137": [
+    "B"
+  ],
+  "L04-p139": [
+    "A",
+    "B"
+  ],
+  "L04-p140": [
+    "A"
+  ],
+  "L04-p141": [
+    "A"
+  ],
+  "L04-p142": [
+    "B"
+  ],
+  "L04-p143": [
+    "A",
+    "B",
+    "C"
+  ],
+  "L04-p144": [
+    "B"
+  ],
+  "L04-p145": [
+    "D"
+  ],
+  "L04-p149": [
+    "D"
+  ],
+  "L04-p150": [
+    "A",
+    "B",
+    "E"
+  ],
+  "L04-p151": [
+    "D"
+  ],
+  "L04-p153": [
+    "A"
+  ],
+  "L04-p155": [
+    "C"
+  ],
+  "L04-p160": [
+    "A"
+  ],
+  "L04-p161": [
+    "B"
+  ],
+  "L04-p162": [
+    "D"
+  ],
+  "L04-p163": [
+    "B"
+  ],
+  "L04-p164": [
+    "C"
+  ],
+  "L04-p165": [
+    "D"
+  ],
+  "L04-p167": [
+    "C"
+  ],
+  "L04-p168": [
+    "A"
+  ],
+  "L04-p169": [
+    "C"
+  ],
+  "L04-p170": [
+    "A"
+  ],
+  "L04-p171": [
+    "C"
+  ],
+  "L04-p173": [
+    "A"
+  ],
+  "L04-p174": [
+    "D"
+  ],
+  "L04-p175": [
+    "A"
+  ],
+  "L04-p176": [
+    "D"
+  ],
+  "L05-p113": [
+    "A"
+  ],
+  "L05-p114": [
+    "C"
+  ],
+  "L05-p115": [
+    "C"
+  ],
+  "L05-p116": [
+    "B"
+  ],
+  "L05-p117": [
+    "A"
+  ],
+  "L05-p118": [
+    "A"
+  ],
+  "L05-p119": [
+    "A"
+  ],
+  "L05-p121": [
+    "A"
+  ],
+  "L05-p122": [
+    "C"
+  ],
+  "L05-p123": [
+    "B"
+  ],
+  "L05-p124": [
+    "D"
+  ],
+  "L05-p125": [
+    "A",
+    "C",
+    "D"
+  ],
+  "L05-p126": [
+    "B",
+    "C",
+    "E"
+  ],
+  "L05-p127": [
+    "B"
+  ],
+  "L05-p128": [
+    "D"
+  ],
+  "L05-p129": [
+    "B"
+  ],
+  "L05-p130": [
+    "C"
+  ],
+  "L05-p131": [
+    "B"
+  ],
+  "L05-p132": [
+    "B",
+    "C",
+    "E"
+  ],
+  "L05-p136": [
+    "A",
+    "D"
+  ],
+  "L05-p137": [
+    "B"
+  ],
+  "L05-p138": [
+    "D"
+  ],
+  "L05-p139": [
+    "B",
+    "D",
+    "E"
+  ],
+  "L05-p143": [
+    "C"
+  ],
+  "L05-p144": [
+    "A",
+    "C",
+    "E"
+  ],
+  "L05-p145": [
+    "B"
+  ],
+  "L05-p148": [
+    "D"
+  ],
+  "L05-p149": [
+    "B",
+    "D",
+    "E"
+  ],
+  "L05-p150": [
+    "D"
+  ],
+  "L05-p151": [
+    "C"
+  ],
+  "L05-p152": [
+    "B"
+  ],
+  "L05-p155": [
+    "A"
+  ],
+  "L05-p157": [
+    "B"
+  ],
+  "L05-p160": [
+    "A",
+    "D",
+    "E"
+  ],
+  "L05-p161": [
+    "B"
+  ],
+  "L05-p162": [
+    "B"
+  ],
+  "L05-p163": [
+    "D"
+  ],
+  "L05-p164": [
+    "D"
+  ],
+  "L05-p167": [
+    "A"
+  ],
+  "L05-p168": [
+    "A",
+    "D",
+    "E"
+  ],
+  "L05-p169": [
+    "A",
+    "B",
+    "D"
+  ],
+  "L05-p170": [
+    "B",
+    "C",
+    "E"
+  ],
+  "L05-p171": [
+    "A"
+  ],
+  "L05-p172": [
+    "A"
+  ],
+  "L06-p123": [
+    "A"
+  ],
+  "L06-p124": [
+    "B"
+  ],
+  "L06-p125": [
+    "A",
+    "B",
+    "C"
+  ],
+  "L06-p126": [
+    "B"
+  ],
+  "L06-p127": [
+    "C"
+  ],
+  "L06-p128": [
+    "B"
+  ],
+  "L06-p129": [
+    "A",
+    "B",
+    "C"
+  ],
+  "L06-p130": [
+    "C"
+  ],
+  "L06-p131": [
+    "C"
+  ],
+  "L06-p132": [
+    "B"
+  ],
+  "L06-p133": [
+    "B",
+    "C",
+    "E"
+  ],
+  "L06-p134": [
+    "B"
+  ],
+  "L06-p135": [
+    "C"
+  ],
+  "L06-p136": [
+    "D"
+  ],
+  "L06-p137": [
+    "B"
+  ],
+  "L06-p138": [
+    "D"
+  ],
+  "L06-p139": [
+    "B"
+  ],
+  "L06-p140": [
+    "B"
+  ],
+  "L06-p141": [
+    "D"
+  ],
+  "L06-p142": [
+    "A",
+    "D",
+    "E"
+  ],
+  "L06-p143": [
+    "B"
+  ],
+  "L06-p144": [
+    "C"
+  ],
+  "L06-p145": [
+    "B",
+    "C",
+    "E"
+  ],
+  "L06-p146": [
+    "B"
+  ],
+  "L06-p147": [
+    "C"
+  ],
+  "L06-p148": [
+    "A",
+    "C",
+    "D"
+  ],
+  "L06-p149": [
+    "D"
+  ],
+  "L06-p150": [
+    "D"
+  ],
+  "L06-p151": [
+    "C"
+  ],
+  "L06-p152": [
+    "D"
+  ],
+  "L06-p153": [
+    "D"
+  ],
+  "L06-p154": [
+    "D"
+  ],
+  "L06-p155": [
+    "D"
+  ],
+  "L06-p156": [
+    "D"
+  ],
+  "L06-p157": [
+    "C"
+  ],
+  "L06-p158": [
+    "A"
+  ],
+  "L06-p159": [
+    "C"
+  ],
+  "L06-p160": [
+    "A"
+  ],
+  "L06-p161": [
+    "C"
+  ],
+  "L08-p122": [
+    "A"
+  ],
+  "L08-p123": [
+    "C"
+  ],
+  "L08-p124": [
+    "C"
+  ],
+  "L08-p125": [
+    "B"
+  ],
+  "L08-p126": [
+    "A"
+  ],
+  "L08-p127": [
+    "D"
+  ],
+  "L08-p128": [
+    "D"
+  ],
+  "L08-p129": [
+    "C"
+  ],
+  "L08-p130": [
+    "B"
+  ],
+  "L08-p131": [
+    "C"
+  ],
+  "L08-p132": [
+    "B"
+  ],
+  "L08-p133": [
+    "C"
+  ],
+  "L08-p134": [
+    "A"
+  ],
+  "L08-p135": [
+    "D"
+  ],
+  "L08-p136": [
+    "D"
+  ],
+  "L08-p137": [
+    "A",
+    "C",
+    "E"
+  ],
+  "L08-p138": [
+    "D"
+  ],
+  "L08-p139": [
+    "B"
+  ],
+  "L08-p142": [
+    "B"
+  ],
+  "L08-p143": [
+    "C"
+  ],
+  "L08-p144": [
+    "A",
+    "B",
+    "E"
+  ],
+  "L08-p147": [
+    "B"
+  ],
+  "L08-p148": [
+    "C"
+  ],
+  "L08-p149": [
+    "A"
+  ],
+  "L08-p150": [
+    "A"
+  ],
+  "L08-p151": [
+    "D"
+  ],
+  "L08-p152": [
+    "C"
+  ],
+  "L08-p153": [
+    "B"
+  ],
+  "L08-p154": [
+    "C"
+  ],
+  "L08-p156": [
+    "B",
+    "C",
+    "D"
+  ],
+  "L08-p157": [
+    "A",
+    "D"
+  ],
+  "L08-p158": [
+    "A"
+  ],
+  "L08-p159": [
+    "C"
+  ],
+  "L08-p160": [
+    "D"
+  ],
+  "L08-p161": [
+    "B"
+  ],
+  "L08-p162": [
+    "D"
+  ],
+  "L08-p164": [
+    "D"
+  ],
+  "L08-p165": [
+    "D"
+  ],
+  "L08-p166": [
+    "D"
+  ],
+  "L08-p167": [
+    "C"
+  ],
+  "L08-p168": [
+    "C"
+  ],
+  "L10-p045": [
+    "C"
+  ],
+  "L10-p046": [
+    "B",
+    "D",
+    "E"
+  ],
+  "L10-p047": [
+    "D"
+  ],
+  "L10-p048": [
+    "D"
+  ],
+  "L10-p049": [
+    "B"
+  ],
+  "L10-p053": [
+    "A"
+  ],
+  "L10-p055": [
+    "A"
+  ],
+  "L10-p056": [
+    "D"
+  ],
+  "L10-p057": [
+    "A",
+    "B",
+    "E"
+  ],
+  "L10-p058": [
+    "C"
+  ],
+  "_notes": {
+    "L01-p097": "外键允许 NULL，只有非 NULL 的引用值必须存在于被引用键中。D 按外键规则理解为非 NULL 的 i_ID；不能把 NULL 当作必须匹配的普通键值。",
+    "L02-p084": "这里的 surrogate 指稳定、无业务含义的人工标识；它不会自动消除业务重复，email 等真实业务键仍需另设 UNIQUE。",
+    "L03-p103": "按课件的 l..h 记法，最小参与数 1 表示全参与；教材箭头指向 one 侧。不要把映射基数与当前实例中的行数混为一谈。",
+    "L05-p139": "B 指 3NF 对非平凡函数依赖的要求；平凡依赖不用于判定范式。非主属性不能由非超键非平凡地确定。",
+    "L06-p141": "插入后为 1 的位是 {0,1,3,9}。14 的哈希位为 4 与 2，均未置位，因此必定不在集合中；其他选项可能是假阳性。",
+    "L06-p150": "n=4 的叶最多 3 个键。插入后 4 个键平均分到 {15,35} 和 {40,45}；叶分裂复制分隔键 40，40 仍留在叶中。",
+    "L06-p157": "满节点 fanout 100，约 50 万叶、5,000 个上一层节点、50 个再上一层节点和 1 个根。索引路径 4 块，加数据记录 1 块，共 5 次读。",
+    "L08-p127": "均匀、独立并采用值域包含假设时，连接估计为 2000×600 / max(100,300) = 4,000。"
+  },
+  "_written": {
+    "L01-p083": "SELECT DISTINCT dept_name FROM instructor ORDER BY dept_name;",
+    "L01-p085": "SELECT name, salary FROM instructor WHERE salary > 80000;",
+    "L01-p088": "SELECT * FROM classroom WHERE building = 'Watson';\n若返回多个不同教室，即反证 building 不是键。",
+    "L01-p094": "SELECT name, salary FROM instructor WHERE dept_name = '{{dept}}' ORDER BY salary DESC;",
+    "L01-p095": "SELECT DISTINCT building FROM classroom WHERE capacity >= {{cap}} ORDER BY building;",
+    "L02-p086": "SELECT DISTINCT dept_name FROM department WHERE budget >= 100000 OR building = 'Painter';\n关系代数投影消除重复，所以需要 DISTINCT。",
+    "L02-p087": "SELECT ID, name, salary FROM instructor WHERE dept_name = 'Comp. Sci.' AND salary > 70000;",
+    "L02-p088": "pi name (sigma dept_name = '{{dept}}' (instructor))",
+    "L02-p090": "SELECT i.name, t.course_id FROM instructor i JOIN teaches t ON i.ID = t.ID;\n不要 DISTINCT：每个教学记录产生一行。",
+    "L02-p091": "SELECT DISTINCT i.name FROM instructor i JOIN teaches t ON t.ID=i.ID JOIN course c ON c.course_id=t.course_id WHERE c.dept_name='Comp. Sci.';",
+    "L02-p092": "pi name, {{attr}} (instructor join instructor.ID = teaches.ID teaches)\n本轮 attr 默认 course_id；若选择并非 teaches 中的属性，需再连接包含该属性的关系。",
+    "L02-p095": "SELECT s.name,t.course_id,t.grade FROM student s JOIN takes t ON t.ID=s.ID WHERE t.grade IS NOT NULL;",
+    "L02-p097": "SELECT c.title,c.dept_name,p.title,p.dept_name FROM course c JOIN prereq r ON r.course_id=c.course_id JOIN course p ON p.course_id=r.prereq_id WHERE c.dept_name<>p.dept_name;",
+    "L02-p103": "SELECT DISTINCT title FROM course WHERE credits >= {{cr}} AND dept_name='Comp. Sci.';\n原题 cr 为参数，本轮默认 3。",
+    "L02-p105": "SELECT s.course_id,c.title FROM section s JOIN course c ON c.course_id=s.course_id WHERE s.semester='{{sem}}';\n每个 section 一行，不能用 DISTINCT 消掉不同 section。",
+    "L02-p106": "pi title (course join course.course_id = section.course_id section)\n投影按集合语义自动去重。",
+    "L03-p073": "Member(member_id*, name)；Volume(isbn*, title)。两者通过多对多 Loan 相连，due_date 属于 Loan。每个 (member_id,isbn) 仅保留最近一笔借阅，作为关系的键。Member 全参与：先有首次借阅才登记会员；Volume 可部分参与：书可能从未借出。不要把 due_date 放在 Member 或 Volume 上。",
+    "L03-p076": "CREATE TABLE club (club_id text PRIMARY KEY, name text NOT NULL);\nCREATE TABLE membership (student_id text, club_id text REFERENCES club(club_id) ON DELETE CASCADE, PRIMARY KEY(student_id,club_id));\n题目明确没有 student 表，因此不应添加引用 student 的外键。",
+    "L03-p082": "SELECT course_id FROM course EXCEPT SELECT course_id FROM prereq;",
+    "L03-p084": "pi ID (student) - pi ID (takes)",
+    "L03-p087": "SELECT name,salary FROM instructor WHERE dept_name='Physics' ORDER BY salary DESC;",
+    "L03-p088": "SELECT s.name,c.title FROM student s JOIN takes t ON t.ID=s.ID JOIN course c ON c.course_id=t.course_id;\n保留每次 enrollment，不能添加 DISTINCT。",
+    "L03-p089": "SELECT name,salary FROM instructor WHERE salary > (SELECT salary FROM instructor WHERE name='Katz');\n该写法使用课堂示例中 Katz 唯一的假设；若同名可重复，须先明确题目指哪一人。",
+    "L03-p092": "SELECT dept_name,count(*) FROM instructor GROUP BY dept_name HAVING count(*)>1;",
+    "L03-p094": "SELECT building,count(*) FROM classroom GROUP BY building HAVING count(*)>1;",
+    "L03-p095": "SELECT name,salary FROM instructor WHERE salary>(SELECT avg(salary) FROM instructor);",
+    "L03-p097": "SELECT course_id FROM prereq INTERSECT SELECT prereq_id FROM prereq;",
+    "L03-p098": "SELECT building,room_number,capacity FROM classroom WHERE capacity BETWEEN {{lo}} AND {{hi}};\nBETWEEN 包含两个端点。",
+    "L03-p099": "SELECT i.name,c.title,t.semester,t.year FROM instructor i JOIN teaches t ON t.ID=i.ID JOIN course c ON c.course_id=t.course_id;",
+    "L03-p100": "SELECT name FROM student WHERE ID IN (SELECT t.ID FROM takes t JOIN course c ON c.course_id=t.course_id WHERE c.dept_name='{{dept}}');",
+    "L03-p101": "CREATE TABLE speaker (speaker_id text PRIMARY KEY, name text NOT NULL);\nCREATE TABLE talk (speaker_id text REFERENCES speaker(speaker_id) ON DELETE CASCADE, talk_no integer, title text NOT NULL, minutes integer NOT NULL CHECK(minutes>0), PRIMARY KEY(speaker_id,talk_no));\n复合主键表示 talk_no 仅在 speaker 内唯一；NOT NULL 防止 CHECK 接受 UNKNOWN。",
+    "L03-p112": "SELECT dept_name,count(*) FROM course GROUP BY dept_name HAVING count(*)>{{n}};",
+    "L03-p114": "SELECT count(DISTINCT ID) FROM takes WHERE semester='{{semester}}';",
+    "L03-p115": "SELECT ID,name FROM student WHERE tot_cred>(SELECT avg(tot_cred) FROM student);",
+    "L03-p117": "pi ID (sigma semester='Fall' (takes)) intersect pi ID (sigma semester='Spring' (takes))",
+    "L03-p119": "SELECT DISTINCT dept_name FROM student WHERE tot_cred>{{n}} ORDER BY dept_name;",
+    "L04-p108": "SELECT s.ID,s.name,count(t.course_id) AS sections FROM student s LEFT JOIN takes t ON t.ID=s.ID GROUP BY s.ID,s.name;\n计数 takes 的非 NULL 键，避免把填充行计成 1。",
+    "L04-p111": "SELECT i.name,t.course_id FROM instructor i LEFT JOIN teaches t ON t.ID=i.ID AND t.semester='Fall';",
+    "L04-p112": "SELECT i.name FROM instructor i WHERE EXISTS (SELECT 1 FROM teaches t WHERE t.ID=i.ID);\n保留每个 instructor 实体一次；同名不同实体不应被 DISTINCT name 合并。",
+    "L04-p113": "SELECT d.dept_name,count(i.ID) FROM department d LEFT JOIN instructor i ON i.dept_name=d.dept_name GROUP BY d.dept_name;",
+    "L04-p114": "SELECT i.ID,i.name FROM instructor i LEFT JOIN teaches t ON t.ID=i.ID WHERE t.ID IS NULL;",
+    "L04-p118": "SELECT i.ID,i.name FROM instructor i LEFT JOIN advisor a ON a.i_ID=i.ID WHERE a.s_ID IS NULL;",
+    "L04-p119": "SELECT s.ID FROM student s WHERE NOT EXISTS (SELECT 1 FROM course c WHERE c.dept_name='Comp. Sci.' AND NOT EXISTS (SELECT 1 FROM takes t WHERE t.ID=s.ID AND t.course_id=c.course_id));\n不存在一门没修过的目标课程；目标集为空时每个学生均成立。",
+    "L04-p122": "SELECT name,dept_name,salary,rank() OVER(PARTITION BY dept_name ORDER BY salary DESC) AS salary_rank FROM instructor;",
+    "L04-p123": "WITH r AS (SELECT dept_name,name,salary,rank() OVER(PARTITION BY dept_name ORDER BY salary DESC) AS rk FROM instructor) SELECT dept_name,name,salary FROM r WHERE rk=1;\nRANK 保留并列第一；若工资可 NULL，应明确排除 NULL 或使用 NULLS LAST。",
+    "L04-p125": "SELECT course_id,title FROM course WHERE title LIKE 'Intro%';",
+    "L04-p128": "WITH n AS (SELECT dept_name,count(*) AS k FROM course GROUP BY dept_name) SELECT dept_name,k FROM n WHERE k>(SELECT avg(k) FROM n);\n这里平均范围按原题的 course 分组；若要求零课程部门也参与平均，改从 department LEFT JOIN course 构造 n。",
+    "L04-p131": "WITH RECURSIVE r(course_id,prereq_id) AS (SELECT course_id,prereq_id FROM prereq UNION SELECT r.course_id,p.prereq_id FROM r JOIN prereq p ON p.course_id=r.prereq_id) SELECT course_id,prereq_id FROM r;\nUNION 去重，存在环时也能达到固定点。",
+    "L04-p133": "UPDATE instructor SET salary=salary*1.10 WHERE dept_name='Physics' RETURNING ID,salary;",
+    "L04-p135": "DELETE FROM student s WHERE NOT EXISTS (SELECT 1 FROM takes t WHERE t.ID=s.ID) RETURNING ID;",
+    "L04-p138": "CREATE VIEW physics_faculty AS SELECT ID,name,salary FROM instructor WHERE dept_name='Physics' WITH CHECK OPTION;\nCHECK OPTION 要求经过视图写入的行也满足筛选。该投影没有暴露 dept_name；若还希望经此视图成功插入 Physics 行，基表需适当默认值、INSTEAD OF trigger，或另将 dept_name 暴露出来。",
+    "L04-p146": "SELECT c.course_id,c.title FROM course c LEFT JOIN section s ON s.course_id=c.course_id WHERE s.course_id IS NULL;",
+    "L04-p147": "SELECT DISTINCT c.title FROM course c WHERE EXISTS (SELECT 1 FROM prereq p WHERE p.course_id=c.course_id);\n原题要求每个 title 一次，所以这里按 title 去重。",
+    "L04-p148": "SELECT s.ID FROM student s WHERE NOT EXISTS (SELECT 1 FROM takes target WHERE target.ID='12345' AND NOT EXISTS (SELECT 1 FROM takes t WHERE t.ID=s.ID AND t.course_id=target.course_id));",
+    "L04-p152": "SELECT dept_name,title,credits,rank() OVER(PARTITION BY dept_name ORDER BY credits DESC) AS rk FROM course;",
+    "L04-p154": "SELECT i.name,i.salary FROM instructor i WHERE i.dept_name IS NOT NULL AND i.salary IS NOT NULL AND NOT EXISTS (SELECT 1 FROM instructor j WHERE j.dept_name=i.dept_name AND j.salary>i.salary);\n并列最高均保留；未知工资不作为确定的最高工资。",
+    "L04-p156": "WITH RECURSIVE r(prereq_id,course_id) AS (SELECT prereq_id,course_id FROM prereq UNION SELECT r.prereq_id,p.course_id FROM r JOIN prereq p ON p.prereq_id=r.course_id) SELECT prereq_id,course_id FROM r;",
+    "L04-p157": "SELECT building,room_number FROM classroom WHERE building LIKE 'P%';",
+    "L04-p158": "WITH n AS (SELECT ID,count(*) AS k FROM teaches GROUP BY ID) SELECT ID,k FROM n WHERE k>(SELECT avg(k) FROM n);\n平均只包含实际教过的 instructor，与原题一致。",
+    "L04-p159": "UPDATE classroom SET capacity=capacity+20 WHERE building='Taylor' RETURNING building,room_number,capacity;",
+    "L04-p166": "SELECT c.course_id,count(p.prereq_id) FROM course c LEFT JOIN prereq p ON p.course_id=c.course_id GROUP BY c.course_id;",
+    "L04-p172": "(pi ID,course_id (takes)) / (pi course_id (sigma dept_name='Comp. Sci.' (course)))\n注意经典除法的候选 ID 来自 takes。若要求空除数时包含从未选课的所有 student，还需用全部 student ID 构造候选集，或使用双重差集：\npi ID(student) - pi ID((pi ID(student) × pi course_id(sigma dept_name='Comp. Sci.'(course))) - pi ID,course_id(takes))。",
+    "L05-p133": "A+ = {A,B,C,D,E}。A→BC；B→D；已有 C,D 后 CD→E。",
+    "L05-p134": "B+ = {B,D}。无法产生 A、C、E。",
+    "L05-p135": "所有候选键：{A}, {E}, {B,C}, {C,D}。A 和 E 均能推出全部属性；不含 A/E 时必须用 C 与 B 或 D 配合。每个所列集合都最小。",
+    "L05-p140": "2NF，但不是 3NF。候选键仅 {A}，单属性键无部分依赖；B→C 的决定项不是超键，C 也不是主属性。",
+    "L05-p141": "3NF，但不是 BCNF。候选键 AB、BC，主属性 A/B/C。C→A 的右侧为主属性，允许于 3NF；C 不是超键，故违反 BCNF。",
+    "L05-p142": "1NF，但不是 2NF。候选键 AB，B→D 是由键的一部分决定非主属性的部分依赖。",
+    "L05-p146": "R1(B,C); R2(A,B)。交集 B 决定 R1，分解无损；两表都在 BCNF，原依赖也分别可检查。",
+    "L05-p147": "R1(A,B); R2(C,D); R3(A,C)。可先按 A→B 分成 AB/ACD，再按 C→D 分成 CD/AC；每一步交集决定一侧，故无损。",
+    "L05-p153": "A+ = {A,B}。缺少 C，无法用 BC→D；也没有 D 或 E 触发后续规则。",
+    "L05-p154": "所有候选键：{A,C}, {A,D}, {A,E}。A 不在任何右侧，必在每个键内；加 C、D、E 中任一个均能沿环推出其余属性。",
+    "L05-p156": "R1(A,B); R2(B,C); R3(C,D)。先按 C→D 分出 CD，再按 B→C 分出 BC/AB；各决定项均为分表的键。",
+    "L05-p158": "R1(A,B,C); R2(C,D)。由 AB→C、C→D 合成；AB 是原关系候选键，已包含在第一表。分解无损且保持依赖。",
+    "L05-p159": "BCNF。候选键 A 和 BC；给定每个非平凡依赖的决定项都是超键。",
+    "L05-p165": "所有候选键：{A,D}, {B,D}, {C,D}, {D,E}。D 不在右侧，必须出现在每个键中；它与其余任何一个属性结合均可推出全部属性。",
+    "L05-p166": "3NF，但不是 BCNF。候选键 AB、BC、BD，所有属性均为主属性；C→D 或 D→A 的决定项不是超键。",
+    "L05-p173": "1NF，但不是 2NF。候选键 AB；A→C 是对非主属性的部分依赖，C→D 又使 D 传递依赖于 A。",
+    "L08-p140": "No。A 上有 T1→T2；B 上有 T2→T1，优先图有环，不能冲突串行化。",
+    "L08-p141": "No。A 上 T1→T2；B 上 T3→T1；C 上 T2→T3，形成 T1→T2→T3→T1。",
+    "L08-p145": "一种合法请求顺序：w1(A), w2(B), w1(B), w2(A), c1, c2。T1 持有 X(A) 等待 T2 的 X(B)，T2 持有 X(B) 等待 T1 的 X(A)。形成等待环，c1/c2 均到不了。",
+    "L08-p146": "Yes。两者先持有 S(A)；随后各自请求升级为 X(A)，都必须等对方释放共享锁，因而死锁。",
+    "L08-p155": "yes: T2, T1。A、B 的冲突都只要求 T2 在 T1 之前；没有反向边。",
+    "L08-p163": "yes: T2, T1, T3。冲突边为 T2→T1（A），T1→T3（B）和 T2→T3（C），无环。",
+    "L10-p050": "SELECT doc->'name'->>'lastname' AS lastname, doc->>'deptname' AS dept FROM instructor_doc;",
+    "L10-p051": "SELECT id FROM instructor_doc WHERE NOT (doc ? 'teaches');\n空数组和显式 JSON null 都仍有这个键，不能与缺失键混淆。",
+    "L10-p052": "SELECT d.id, t->>'course_id' AS course_id FROM instructor_doc d CROSS JOIN LATERAL jsonb_array_elements(coalesce(d.doc->'teaches','[]'::jsonb)) AS t;\n按课堂数据，teaches 是数组或缺失；若允许 JSON null，需用 CASE 另行保护数组展开。",
+    "L10-p054": "SELECT doc->>'course_id' AS course_id FROM course_doc WHERE (doc->>'credits')::numeric >= 3;\n若具体导入表把 course_id 单独设为列，可直接选择该列。数值比较必须先转换类型，不能按文本字典序比较。"
+  }
+}

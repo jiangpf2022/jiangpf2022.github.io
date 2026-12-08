@@ -41,6 +41,7 @@ jobs:
         working-directory: blog-src
         run: |
           npm ci
+          npm run test:database-review
           npm run clean
           npm run build
 
