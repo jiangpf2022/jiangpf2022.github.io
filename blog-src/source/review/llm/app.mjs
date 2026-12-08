@@ -11,7 +11,7 @@ const progress=(n,total)=>`<div class="progress-track" role="progressbar" aria-l
 function toast(message){$('#toast').textContent=message;$('#toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').hidden=true,3500);}
 function save(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));$('#save-status').textContent='已自动保存 · 当前浏览器';saveFailed=false;}catch{saveFailed=true;$('#save-status').textContent='保存失败 · 请立即导出备份';$('#save-status').classList.add('storage-error');}}
 const completed=id=>Boolean(state.attempts[id]?.history?.length);
-const mastered=id=>{const a=state.attempts[id];return Boolean(a&&(a.correct===true||a.self===true));};
+const mastered=id=>{const a=state.attempts[id];return Boolean(a&&(a.correct===true||a.self===true||a.selfScores?.length===4&&a.selfScores.every(v=>v===5)));};
 const countDone=ids=>ids.filter(completed).length;
 function stats(){
   const core=data.questions.filter(q=>q.group==='core'),quiz=data.questions.filter(q=>q.group==='quiz'),cp=data.questions.filter(q=>q.group==='checkpoint');
