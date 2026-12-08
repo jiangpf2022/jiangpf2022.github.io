@@ -75,7 +75,7 @@ export function mount({root,examId,records,onChange,explain=()=>''}) {
   const b=event.target.closest('button');if(!b)return;
   if(b.dataset.jumpQuestion)root.querySelector(`#exam-q-${b.dataset.jumpQuestion}`).scrollIntoView({block:'start'});
   if(b.hasAttribute('data-start-exam')){s.startedAt=Date.now();save();render();}
-  if(b.hasAttribute('data-edit-exam')){s.submittedAt=null;s.startedAt=null;s.manual={};save();render();}
+  if(b.hasAttribute('data-edit-exam')){s.submittedAt=null;s.startedAt=null;s.manual={};s.sqlResults={};save();render();}
   if(b.dataset.runSql&&!busy){busy=true;render();try{await gradeOne(exam.questions.find(q=>q.id===Number(b.dataset.runSql)));save();}catch(e){alert(e.message);}finally{busy=false;render();}}
   if(b.hasAttribute('data-submit-exam')&&!busy&&!s.submittedAt){
    const missing=exam.questions.filter(q=>!answered(q,s)).length;
