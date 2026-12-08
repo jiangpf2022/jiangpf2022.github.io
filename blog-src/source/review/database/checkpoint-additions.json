@@ -1,0 +1,732 @@
+{
+  "version": 1,
+  "authorship": "Independently authored English gap practice; not a copy of the dbcourse question bank.",
+  "questions": [
+    {
+      "id": "extra-l05-01",
+      "lesson": 5,
+      "page": 25,
+      "title": "Mandatory key attributes",
+      "text": "R(A,B,C,D) has F={A→B, B→A, C→D}, with no other independent dependencies. Which are all its candidate keys?",
+      "choices": {
+        "A": "{A,C} and {B,C}",
+        "B": "{A} and {B}",
+        "C": "{A,C,D} only",
+        "D": "{C,D} only"
+      },
+      "multiple": false,
+      "kind": "choice",
+      "sourceKind": "Independent practice",
+      "origin": "independent",
+      "solutionPages": [],
+      "parameters": [],
+      "answers": [
+        "A"
+      ],
+      "answerNote": "",
+      "solution": "An attribute absent from every FD right-hand side must occur in every candidate key. Here C is mandatory; either A or B supplies the other, and AC and BC are the two minimal superkeys.",
+      "sourceFile": "Independently authored review exercise",
+      "contextPages": [],
+      "relatedTopics": [
+        "044"
+      ],
+      "principle": "An attribute absent from every FD right-hand side must occur in every candidate key. Here C is mandatory; either A or B supplies the other, and AC and BC are the two minimal superkeys."
+    },
+    {
+      "id": "extra-l05-02",
+      "lesson": 5,
+      "page": 26,
+      "title": "Redundant dependency",
+      "text": "For F={A→BC, C→B}, which singleton-right-side cover is equivalent and has no redundant dependency?",
+      "choices": {
+        "A": "{A→B, C→B}",
+        "B": "{A→C, C→B}",
+        "C": "{A→C, B→C}",
+        "D": "{C→AB}"
+      },
+      "multiple": false,
+      "kind": "choice",
+      "sourceKind": "Independent practice",
+      "origin": "independent",
+      "solutionPages": [],
+      "parameters": [],
+      "answers": [
+        "B"
+      ],
+      "answerNote": "",
+      "solution": "Split multiattribute FD right sides before removing redundant dependencies. A→B follows from A→C and C→B, so {A→C,C→B} is an equivalent irredundant cover.",
+      "sourceFile": "Independently authored review exercise",
+      "contextPages": [],
+      "relatedTopics": [
+        "045"
+      ],
+      "principle": "Split multiattribute FD right sides before removing redundant dependencies. A→B follows from A→C and C→B, so {A→C,C→B} is an equivalent irredundant cover."
+    },
+    {
+      "id": "extra-l06-01",
+      "lesson": 6,
+      "page": 29,
+      "title": "Projected dependencies",
+      "text": "R(A,B,C) has F={A→B,B→C}. After projecting onto S(A,C), which conclusion is valid?",
+      "choices": {
+        "A": "S has no nontrivial FD because B was removed",
+        "B": "A→C holds in S, and A is a key of S",
+        "C": "C→A holds in S",
+        "D": "Every two-column projection violates BCNF"
+      },
+      "multiple": false,
+      "kind": "choice",
+      "sourceKind": "Independent practice",
+      "origin": "independent",
+      "solutionPages": [],
+      "parameters": [],
+      "answers": [
+        "B"
+      ],
+      "answerNote": "",
+      "solution": "Project F⁺ onto a component schema rather than retaining only FDs whose written attributes survive. A→B→C implies A→C on AC, where A is a key.",
+      "sourceFile": "Independently authored review exercise",
+      "contextPages": [],
+      "relatedTopics": [
+        "051"
+      ],
+      "principle": "Project F⁺ onto a component schema rather than retaining only FDs whose written attributes survive. A→B→C implies A→C on AC, where A is a key."
+    },
+    {
+      "id": "extra-l06-02",
+      "lesson": 6,
+      "page": 33,
+      "title": "Cached index levels",
+      "text": "A B+ tree has four page levels from root to leaf; its top two levels are cached. A range fits in one leaf. It returns 170 clustered records, packed 40 per heap page and starting at a page boundary. Ignore MVCC checks and prefetch. How many page reads are needed?",
+      "choices": {
+        "A": "5",
+        "B": "6",
+        "C": "7",
+        "D": "9"
+      },
+      "multiple": false,
+      "kind": "choice",
+      "sourceKind": "Independent practice",
+      "origin": "independent",
+      "solutionPages": [],
+      "parameters": [],
+      "answers": [
+        "C"
+      ],
+      "answerNote": "",
+      "solution": "Count uncached index levels plus distinct heap pages. This access reads 4−2=2 index pages and ceil(170/40)=5 heap pages, totaling seven reads under the stated alignment assumptions.",
+      "sourceFile": "Independently authored review exercise",
+      "contextPages": [],
+      "relatedTopics": [
+        "060"
+      ],
+      "principle": "Count uncached index levels plus distinct heap pages. This access reads 4−2=2 index pages and ceil(170/40)=5 heap pages, totaling seven reads under the stated alignment assumptions."
+    },
+    {
+      "id": "extra-l07-01",
+      "lesson": 7,
+      "page": 36,
+      "title": "Actual execution plans",
+      "text": "A developer wants the actual row counts of a DELETE plan in a production database. Which statement about EXPLAIN ANALYZE is correct?",
+      "choices": {
+        "A": "It only estimates and never executes DELETE",
+        "B": "It executes the statement; use a suitable safe transaction or test environment before requesting actual measurements",
+        "C": "Its row counts must equal the optimizer estimates",
+        "D": "Its timing excludes all execution work"
+      },
+      "multiple": false,
+      "kind": "choice",
+      "sourceKind": "Independent practice",
+      "origin": "independent",
+      "solutionPages": [],
+      "parameters": [],
+      "answers": [
+        "B"
+      ],
+      "answerNote": "",
+      "solution": "EXPLAIN estimates a plan, whereas EXPLAIN ANALYZE executes the statement to measure it. Actual measurements of modifying statements therefore require an appropriate safe execution context.",
+      "sourceFile": "Independently authored review exercise",
+      "contextPages": [],
+      "relatedTopics": [
+        "065"
+      ],
+      "principle": "EXPLAIN estimates a plan, whereas EXPLAIN ANALYZE executes the statement to measure it. Actual measurements of modifying statements therefore require an appropriate safe execution context."
+    },
+    {
+      "id": "extra-l07-02",
+      "lesson": 7,
+      "page": 37,
+      "title": "OR access completeness",
+      "text": "An index retrieves every row satisfying P, but predicate Q has no usable index. A query needs P OR Q. Which access strategy is complete?",
+      "choices": {
+        "A": "Scan only P index matches",
+        "B": "Intersect P matches with Q matches",
+        "C": "Union P matches with a complete evaluation of Q, deduplicating row identities",
+        "D": "Return P matches and assume Q is selective"
+      },
+      "multiple": false,
+      "kind": "choice",
+      "sourceKind": "Independent practice",
+      "origin": "independent",
+      "solutionPages": [],
+      "parameters": [],
+      "answers": [
+        "C"
+      ],
+      "answerNote": "",
+      "solution": "For P OR Q, every qualifying branch must be represented, so union complete candidate sets and deduplicate row identities. An index on P alone can supply candidates for P AND Q but is incomplete for P OR Q.",
+      "sourceFile": "Independently authored review exercise",
+      "contextPages": [],
+      "relatedTopics": [
+        "066"
+      ],
+      "principle": "For P OR Q, every qualifying branch must be represented, so union complete candidate sets and deduplicate row identities. An index on P alone can supply candidates for P AND Q but is incomplete for P OR Q."
+    },
+    {
+      "id": "extra-l07-03",
+      "lesson": 7,
+      "page": 39,
+      "title": "Recursive Grace hash join",
+      "text": "Use M=12 buffers, partition fanout 11, and an in-memory build limit of M−2=10 pages. R has 132 pages and S has 528. Assume uniform partitions and recursively partition both sides until every R partition fits; ignore output writes. What is the total page-I/O cost?",
+      "choices": {
+        "A": "660",
+        "B": "1980",
+        "C": "3300",
+        "D": "4620"
+      },
+      "multiple": false,
+      "kind": "choice",
+      "sourceKind": "Independent practice",
+      "origin": "independent",
+      "solutionPages": [],
+      "parameters": [],
+      "answers": [
+        "C"
+      ],
+      "answerNote": "",
+      "solution": "With fanout 11, the first R partitions have 132/11=12 pages and do not fit ten buffers; the second level fits. Two partition levels plus the final read cost (2×2+1)(132+528)=3300 I/Os.",
+      "sourceFile": "Independently authored review exercise",
+      "contextPages": [],
+      "relatedTopics": [
+        "070"
+      ],
+      "principle": "With fanout 11, the first R partitions have 132/11=12 pages and do not fit ten buffers; the second level fits. Two partition levels plus the final read cost (2×2+1)(132+528)=3300 I/Os."
+    },
+    {
+      "id": "extra-l08-01",
+      "lesson": 8,
+      "page": 40,
+      "title": "External-sort boundary",
+      "text": "External merge sort has M=10 buffers, initial runs of up to ten pages, and merge fan-in nine. Count the initial read/write and every merge read/write, including the final sorted output. What changes when input grows from 90 to 100 pages?",
+      "choices": {
+        "A": "Both require one merge pass; cost grows by 30",
+        "B": "Merge passes increase from one to two; cost grows from 360 to 600",
+        "C": "Merge passes increase from two to three; cost grows from 540 to 800",
+        "D": "The 100-page file cannot be sorted"
+      },
+      "multiple": false,
+      "kind": "choice",
+      "sourceKind": "Independent practice",
+      "origin": "independent",
+      "solutionPages": [],
+      "parameters": [],
+      "answers": [
+        "B"
+      ],
+      "answerNote": "",
+      "solution": "External-sort passes change at fan-in boundaries. Ninety pages produce nine runs and cost 2×90×2=360 I/Os; 100 pages produce ten runs and need two merges, costing 2×100×3=600.",
+      "sourceFile": "Independently authored review exercise",
+      "contextPages": [],
+      "relatedTopics": [
+        "072"
+      ],
+      "principle": "External-sort passes change at fan-in boundaries. Ninety pages produce nine runs and cost 2×90×2=360 I/Os; 100 pages produce ten runs and need two merges, costing 2×100×3=600."
+    },
+    {
+      "id": "extra-l08-02",
+      "lesson": 8,
+      "page": 40,
+      "title": "Block nested-loop orientation",
+      "text": "A block nested-loop join uses M=12 buffers, with M−2 outer pages per block. R has 51 pages and S has 100 pages. Ignoring output writes, which orientation minimizes r+ceil(r/(M−2))s?",
+      "choices": {
+        "A": "R outer: 561 I/Os",
+        "B": "R outer: 651 I/Os",
+        "C": "S outer: 610 I/Os",
+        "D": "S outer: 700 I/Os"
+      },
+      "multiple": false,
+      "kind": "choice",
+      "sourceKind": "Independent practice",
+      "origin": "independent",
+      "solutionPages": [],
+      "parameters": [],
+      "answers": [
+        "C"
+      ],
+      "answerNote": "",
+      "solution": "Evaluate both block nested-loop orientations with ceiling rounding. R outer costs 51+ceil(51/10)×100=651; S outer costs 100+ceil(100/10)×51=610, so the larger relation is the cheaper outer here.",
+      "sourceFile": "Independently authored review exercise",
+      "contextPages": [],
+      "relatedTopics": [
+        "072"
+      ],
+      "principle": "Evaluate both block nested-loop orientations with ceiling rounding. R outer costs 51+ceil(51/10)×100=651; S outer costs 100+ceil(100/10)×51=610, so the larger relation is the cheaper outer here."
+    },
+    {
+      "id": "extra-l08-03",
+      "lesson": 8,
+      "page": 48,
+      "title": "Serializability and recovery",
+      "text": "Ignore locks and consider r1(X), w2(X), c2, w3(Y), r1(Y), c1, a3. Select all true statements.",
+      "choices": {
+        "A": "The conflict graph is acyclic",
+        "B": "The schedule is recoverable",
+        "C": "T1 reads an uncommitted value written by T3",
+        "D": "A serial order T3,T1,T2 matches the conflict edges"
+      },
+      "multiple": true,
+      "kind": "choice",
+      "sourceKind": "Independent practice",
+      "origin": "independent",
+      "solutionPages": [],
+      "parameters": [],
+      "answers": [
+        "A",
+        "C",
+        "D"
+      ],
+      "answerNote": "",
+      "solution": "Conflict edges T3→T1 and T1→T2 are acyclic, but T1 commits after reading Y from T3 before T3 aborts. Conflict serializability does not imply recoverability.",
+      "sourceFile": "Independently authored review exercise",
+      "contextPages": [],
+      "relatedTopics": [
+        "088"
+      ],
+      "principle": "Conflict edges T3→T1 and T1→T2 are acyclic, but T1 commits after reading Y from T3 before T3 aborts. Conflict serializability does not imply recoverability."
+    },
+    {
+      "id": "extra-l09-01",
+      "lesson": 9,
+      "page": 49,
+      "title": "Failure classes and WAL",
+      "text": "A process crash loses RAM but leaves database and log disks intact. Later, a separate incident destroys the data disk. Select all correct conclusions.",
+      "choices": {
+        "A": "The first incident is a system crash rather than media loss",
+        "B": "A log always makes a backup unnecessary after media destruction",
+        "C": "WAL requires relevant update log records to be durable before their dirty pages are written",
+        "D": "A durable commit record can permit acknowledgment before every data page is forced"
+      },
+      "multiple": true,
+      "kind": "choice",
+      "sourceKind": "Independent practice",
+      "origin": "independent",
+      "solutionPages": [],
+      "parameters": [],
+      "answers": [
+        "A",
+        "C",
+        "D"
+      ],
+      "answerNote": "",
+      "solution": "A system crash loses volatile state; media failure loses persistent data and normally requires a backup plus logs. WAL flushes update records before dirty data pages, and no-force commit can rely on a durable commit log record.",
+      "sourceFile": "Independently authored review exercise",
+      "contextPages": [],
+      "relatedTopics": [
+        "089"
+      ],
+      "principle": "A system crash loses volatile state; media failure loses persistent data and normally requires a backup plus logs. WAL flushes update records before dirty data pages, and no-force commit can rely on a durable commit log record."
+    },
+    {
+      "id": "extra-l09-02",
+      "lesson": 9,
+      "page": 49,
+      "title": "No-steal/no-force",
+      "text": "A buffer manager never writes uncommitted data pages but does not force committed pages at commit. Which recovery operations can still be necessary after a crash?",
+      "choices": {
+        "A": "UNDO only",
+        "B": "REDO only",
+        "C": "Both UNDO and REDO are always required for every transaction",
+        "D": "Neither"
+      },
+      "multiple": false,
+      "kind": "choice",
+      "sourceKind": "Independent practice",
+      "origin": "independent",
+      "solutionPages": [],
+      "parameters": [],
+      "answers": [
+        "B"
+      ],
+      "answerNote": "",
+      "solution": "No-steal prevents uncommitted effects on disk, eliminating crash UNDO of those data pages. No-force permits missing committed effects, so REDO may still be required.",
+      "sourceFile": "Independently authored review exercise",
+      "contextPages": [],
+      "relatedTopics": [
+        "090"
+      ],
+      "principle": "No-steal prevents uncommitted effects on disk, eliminating crash UNDO of those data pages. No-force permits missing committed effects, so REDO may still be required."
+    },
+    {
+      "id": "extra-l09-03",
+      "lesson": 9,
+      "page": 49,
+      "title": "Steal/force",
+      "text": "A system may write uncommitted pages but forces every transaction’s modified pages when it commits. Which operation can still be necessary after a crash?",
+      "choices": {
+        "A": "UNDO of uncommitted effects",
+        "B": "REDO of every committed transaction is mandatory",
+        "C": "Neither operation can ever be needed",
+        "D": "Force prevents dirty writes before commit"
+      },
+      "multiple": false,
+      "kind": "choice",
+      "sourceKind": "Independent practice",
+      "origin": "independent",
+      "solutionPages": [],
+      "parameters": [],
+      "answers": [
+        "A"
+      ],
+      "answerNote": "",
+      "solution": "Steal permits uncommitted effects to reach disk and creates an UNDO requirement. Force makes committed data pages durable at commit, removing their missing-page REDO requirement under this policy model.",
+      "sourceFile": "Independently authored review exercise",
+      "contextPages": [],
+      "relatedTopics": [
+        "090"
+      ],
+      "principle": "Steal permits uncommitted effects to reach disk and creates an UNDO requirement. Force makes committed data pages durable at commit, removing their missing-page REDO requirement under this policy model."
+    },
+    {
+      "id": "extra-l09-04",
+      "lesson": 9,
+      "page": 50,
+      "title": "Checkpoint spanning transaction",
+      "text": "T1 updates X before a checkpoint, updates Y after it, and is still uncommitted at the crash. T2 commits after the checkpoint under no-force. Which recovery claim is correct?",
+      "choices": {
+        "A": "T1’s pre-checkpoint update must be ignored",
+        "B": "T1 may need undo back through its pre-checkpoint history, while T2 may need redo",
+        "C": "Every transaction listed at a checkpoint is committed",
+        "D": "Only the last log record can matter"
+      },
+      "multiple": false,
+      "kind": "choice",
+      "sourceKind": "Independent practice",
+      "origin": "independent",
+      "solutionPages": [],
+      "parameters": [],
+      "answers": [
+        "B"
+      ],
+      "answerNote": "",
+      "solution": "A checkpoint is a recovery starting aid rather than a commit boundary. An active loser may require undo through earlier log records, while a committed no-force winner may require redo.",
+      "sourceFile": "Independently authored review exercise",
+      "contextPages": [],
+      "relatedTopics": [
+        "091"
+      ],
+      "principle": "A checkpoint is a recovery starting aid rather than a commit boundary. An active loser may require undo through earlier log records, while a committed no-force winner may require redo."
+    },
+    {
+      "id": "extra-l09-05",
+      "lesson": 9,
+      "page": 50,
+      "title": "Durable commit boundary",
+      "text": "An update log record reaches stable storage, but its transaction has no durable commit record when the system crashes. Under log-based recovery, what follows?",
+      "choices": {
+        "A": "The transaction is committed because its update log is durable",
+        "B": "It is a loser; any installed uncommitted effects must be undone",
+        "C": "It must be redone and treated as committed",
+        "D": "WAL forbids this state"
+      },
+      "multiple": false,
+      "kind": "choice",
+      "sourceKind": "Independent practice",
+      "origin": "independent",
+      "solutionPages": [],
+      "parameters": [],
+      "answers": [
+        "B"
+      ],
+      "answerNote": "",
+      "solution": "Durable update records do not establish a committed transaction. A transaction without a durable commit is a loser, and recovery must remove any uncommitted effects that reached data pages.",
+      "sourceFile": "Independently authored review exercise",
+      "contextPages": [],
+      "relatedTopics": [
+        "091"
+      ],
+      "principle": "Durable update records do not establish a committed transaction. A transaction without a durable commit is a loser, and recovery must remove any uncommitted effects that reached data pages."
+    },
+    {
+      "id": "extra-l09-06",
+      "lesson": 9,
+      "page": 50,
+      "title": "pageLSN redo test",
+      "text": "Assume an ARIES redo record passes dirty-page-table tests. Its LSN is 80, and the disk page has pageLSN=95. What should REDO do?",
+      "choices": {
+        "A": "Apply the update twice",
+        "B": "Skip this record for that page",
+        "C": "Undo the page immediately",
+        "D": "Set pageLSN back to 80"
+      },
+      "multiple": false,
+      "kind": "choice",
+      "sourceKind": "Independent practice",
+      "origin": "independent",
+      "solutionPages": [],
+      "parameters": [],
+      "answers": [
+        "B"
+      ],
+      "answerNote": "",
+      "solution": "After the dirty-page-table checks, ARIES skips a redo record when pageLSN≥record LSN because that page already reflects the logged action. This makes repeated redo idempotent.",
+      "sourceFile": "Independently authored review exercise",
+      "contextPages": [],
+      "relatedTopics": [
+        "092"
+      ],
+      "principle": "After the dirty-page-table checks, ARIES skips a redo record when pageLSN≥record LSN because that page already reflects the logged action. This makes repeated redo idempotent."
+    },
+    {
+      "id": "extra-l09-07",
+      "lesson": 9,
+      "page": 50,
+      "title": "Restart during undo",
+      "text": "Recovery writes a compensation log record (CLR) after undoing one update, then crashes again. Which statement is correct?",
+      "choices": {
+        "A": "The CLR must itself be undone",
+        "B": "Recovery can redo the CLR and follow undoNextLSN without undoing the same original action again",
+        "C": "CLRs indicate normal transaction commit",
+        "D": "All previous undo work must be discarded"
+      },
+      "multiple": false,
+      "kind": "choice",
+      "sourceKind": "Independent practice",
+      "origin": "independent",
+      "solutionPages": [],
+      "parameters": [],
+      "answers": [
+        "B"
+      ],
+      "answerNote": "",
+      "solution": "An ARIES CLR is redoable but is not itself undone. Its undoNextLSN records where remaining undo should continue, supporting restart after a crash during recovery.",
+      "sourceFile": "Independently authored review exercise",
+      "contextPages": [],
+      "relatedTopics": [
+        "092"
+      ],
+      "principle": "An ARIES CLR is redoable but is not itself undone. Its undoNextLSN records where remaining undo should continue, supporting restart after a crash during recovery."
+    },
+    {
+      "id": "extra-l09-08",
+      "lesson": 9,
+      "page": 51,
+      "title": "Warehouse versus lake",
+      "text": "Select all defensible statements about analytical data platforms.",
+      "choices": {
+        "A": "A warehouse commonly integrates curated structured data for analytics",
+        "B": "A data lake can retain raw data in diverse formats",
+        "C": "Putting files in a lake automatically supplies correct governance and semantics",
+        "D": "Schema-on-read still requires readers to interpret structure and meaning"
+      },
+      "multiple": true,
+      "kind": "choice",
+      "sourceKind": "Independent practice",
+      "origin": "independent",
+      "solutionPages": [],
+      "parameters": [],
+      "answers": [
+        "A",
+        "B",
+        "D"
+      ],
+      "answerNote": "",
+      "solution": "Warehouses commonly curate integrated analytical data; lakes can retain diverse raw formats. Schema-on-read defers interpretation to use time and does not eliminate governance, quality or semantic requirements.",
+      "sourceFile": "Independently authored review exercise",
+      "contextPages": [],
+      "relatedTopics": [
+        "093"
+      ],
+      "principle": "Warehouses commonly curate integrated analytical data; lakes can retain diverse raw formats. Schema-on-read defers interpretation to use time and does not eliminate governance, quality or semantic requirements."
+    },
+    {
+      "id": "extra-l09-09",
+      "lesson": 9,
+      "page": 51,
+      "title": "Physical analytical layout",
+      "text": "A query aggregates two numeric columns across billions of rows and rarely needs the remaining columns. Which layout advantage is most directly relevant?",
+      "choices": {
+        "A": "A column store can read and compress the needed columns without reading every full row",
+        "B": "A row store never supports indexes",
+        "C": "A column store eliminates every join",
+        "D": "A lakehouse guarantees every query is faster than a warehouse"
+      },
+      "multiple": false,
+      "kind": "choice",
+      "sourceKind": "Independent practice",
+      "origin": "independent",
+      "solutionPages": [],
+      "parameters": [],
+      "answers": [
+        "A"
+      ],
+      "answerNote": "",
+      "solution": "Columnar storage reduces unnecessary column I/O and can improve compression for scans and aggregation. Layout benefits depend on access patterns rather than implying universal superiority or elimination of joins.",
+      "sourceFile": "Independently authored review exercise",
+      "contextPages": [],
+      "relatedTopics": [
+        "094"
+      ],
+      "principle": "Columnar storage reduces unnecessary column I/O and can improve compression for scans and aggregation. Layout benefits depend on access patterns rather than implying universal superiority or elimination of joins."
+    },
+    {
+      "id": "extra-l09-10",
+      "lesson": 9,
+      "page": 52,
+      "title": "Fact grain",
+      "text": "An order can contain several lines, and a product can appear twice with different discounts. The fact table grain is one order line. Which key and measure design respects that grain?",
+      "choices": {
+        "A": "Key by product_id and overwrite repeated lines",
+        "B": "Key by order_id alone",
+        "C": "Key by (order_id,line_number), storing each line’s quantity and amount once",
+        "D": "Store the full order total on every line and freely sum it"
+      },
+      "multiple": false,
+      "kind": "choice",
+      "sourceKind": "Independent practice",
+      "origin": "independent",
+      "solutionPages": [],
+      "parameters": [],
+      "answers": [
+        "C"
+      ],
+      "answerNote": "",
+      "solution": "Declare fact-table grain before keys and measures. At order-line grain, (order_id,line_number) identifies distinct lines; repeating an order-level total on each line causes double counting when summed.",
+      "sourceFile": "Independently authored review exercise",
+      "contextPages": [],
+      "relatedTopics": [
+        "095"
+      ],
+      "principle": "Declare fact-table grain before keys and measures. At order-line grain, (order_id,line_number) identifies distinct lines; repeating an order-level total on each line causes double counting when summed."
+    },
+    {
+      "id": "extra-l09-11",
+      "lesson": 9,
+      "page": 52,
+      "title": "Weighted aggregation",
+      "text": "A region has two sales at average price 80; another has eight at average price 50. What is the combined average price?",
+      "choices": {
+        "A": "65",
+        "B": "56",
+        "C": "50",
+        "D": "130"
+      },
+      "multiple": false,
+      "kind": "choice",
+      "sourceKind": "Independent practice",
+      "origin": "independent",
+      "solutionPages": [],
+      "parameters": [],
+      "answers": [
+        "B"
+      ],
+      "answerNote": "",
+      "solution": "Combine group averages using their counts: (2×80+8×50)/(2+8)=56. Averages are not additive; preserve sums and counts rather than averaging group averages equally.",
+      "sourceFile": "Independently authored review exercise",
+      "contextPages": [],
+      "relatedTopics": [
+        "096"
+      ],
+      "principle": "Combine group averages using their counts: (2×80+8×50)/(2+8)=56. Averages are not additive; preserve sums and counts rather than averaging group averages equally."
+    },
+    {
+      "id": "extra-l09-12",
+      "lesson": 9,
+      "page": 53,
+      "title": "CUBE row count",
+      "text": "There is one source row for each pair (A,X), (A,NULL), (B,X). GROUP BY CUBE(first,second) includes all four grouping sets. How many output groups result?",
+      "choices": {
+        "A": "6",
+        "B": "7",
+        "C": "8",
+        "D": "12"
+      },
+      "multiple": false,
+      "kind": "choice",
+      "sourceKind": "Independent practice",
+      "origin": "independent",
+      "solutionPages": [],
+      "parameters": [],
+      "answers": [
+        "C"
+      ],
+      "answerNote": "",
+      "solution": "CUBE over two attributes includes detail pairs, each single-attribute subtotal and the grand total. Here there are 3+2+2+1=8 groups, treating source NULL as a grouping value.",
+      "sourceFile": "Independently authored review exercise",
+      "contextPages": [],
+      "relatedTopics": [
+        "097"
+      ],
+      "principle": "CUBE over two attributes includes detail pairs, each single-attribute subtotal and the grand total. Here there are 3+2+2+1=8 groups, treating source NULL as a grouping value."
+    },
+    {
+      "id": "extra-l09-13",
+      "lesson": 9,
+      "page": 53,
+      "title": "Explicit grouping sets",
+      "text": "For three dimensions a,b,c, a report needs detail (a,b,c), subtotals by a, and one grand total only. Which clause avoids extra subtotal sets?",
+      "choices": {
+        "A": "GROUP BY CUBE(a,b,c)",
+        "B": "GROUP BY ROLLUP(a,b,c)",
+        "C": "GROUP BY GROUPING SETS ((a,b,c),(a),())",
+        "D": "GROUP BY a,b,c"
+      },
+      "multiple": false,
+      "kind": "choice",
+      "sourceKind": "Independent practice",
+      "origin": "independent",
+      "solutionPages": [],
+      "parameters": [],
+      "answers": [
+        "C"
+      ],
+      "answerNote": "",
+      "solution": "GROUPING SETS enumerates exactly the required aggregation levels. CUBE includes every subset, and ROLLUP includes every prefix, which can introduce unwanted subtotals.",
+      "sourceFile": "Independently authored review exercise",
+      "contextPages": [],
+      "relatedTopics": [
+        "097"
+      ],
+      "principle": "GROUPING SETS enumerates exactly the required aggregation levels. CUBE includes every subset, and ROLLUP includes every prefix, which can introduce unwanted subtotals."
+    },
+    {
+      "id": "extra-l09-14",
+      "lesson": 9,
+      "page": 53,
+      "title": "Source NULL and subtotal NULL",
+      "text": "A CUBE result contains NULL in a dimension column. How can SQL distinguish a source NULL group from a subtotal that rolled up that dimension?",
+      "choices": {
+        "A": "Use column IS NULL alone",
+        "B": "Use GROUPING(column): 0 for the source grouping value and 1 for an aggregated-away column",
+        "C": "Use COUNT(*)=0",
+        "D": "NULL always means a grand total"
+      },
+      "multiple": false,
+      "kind": "choice",
+      "sourceKind": "Independent practice",
+      "origin": "independent",
+      "solutionPages": [],
+      "parameters": [],
+      "answers": [
+        "B"
+      ],
+      "answerNote": "",
+      "solution": "GROUPING(column) identifies whether an output NULL is an aggregation placeholder. It returns zero when the column participates in the grouping, including a real NULL group, and one when it is rolled up.",
+      "sourceFile": "Independently authored review exercise",
+      "contextPages": [],
+      "relatedTopics": [
+        "098"
+      ],
+      "principle": "GROUPING(column) identifies whether an output NULL is an aggregation placeholder. It returns zero when the column participates in the grouping, including a real NULL group, and one when it is rolled up."
+    }
+  ]
+}

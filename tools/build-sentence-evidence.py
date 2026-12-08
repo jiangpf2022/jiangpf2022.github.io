@@ -271,6 +271,66 @@ class Catalog:
     ids=[self.add(topic,candidates[i],'audit-addition',key) for i in chosen]
     return ids
  def write(self):
+    # Translate only after the source-language audit has resolved every stable anchor.
+    # Sentence IDs stay unchanged so existing mistake histories keep their targets.
+    english=json.loads((ROOT/'tools/review-note-english.json').read_text())
+    introductions=json.loads((ROOT/'tools/llm-topic-introductions.json').read_text()) if self.course=='llm' else {}
+    figures=json.loads((BASE/'llm/figures.json').read_text())['figures'] if self.course=='llm' else []
+    for sid,s in self.sentences.items():
+     if sid in english:s['text']=english[sid]
+     if self.course=='llm':s['text']=s['text'].replace('。','.').replace('；','; ')
+     if self.course=='llm' or s['origin']!='summary':
+      assert not re.search(r'[\u4e00-\u9fff]',s['text']),('Untranslated reading sentence',sid,s['text'])
+    aliases=json.loads((ROOT/'tools/llm-equivalent-sentences.json').read_text()) if self.course=='llm' else {}
+    for old,new in aliases.items():
+     assert self.sentences[old]['topic']==self.sentences[new]['topic']
+    for q in self.question_map.values():
+     q['sentences']=list(dict.fromkeys(aliases.get(s,s) for s in q['sentences']))
+     if 'parts' in q:q['parts']={p:list(dict.fromkeys(aliases.get(s,s) for s in ss)) for p,ss in q['parts'].items()}
+    for t in self.topics.values():
+     for b in t['blocks']:b['sentences']=[aliases.get(s,s) for s in b['sentences']]
+     for field in ['detailed','additions']:t[field]=list(dict.fromkeys(aliases.get(s,s) for s in t[field]))
+    used={sid for q in self.question_map.values() for sid in q['sentences']}
+    for tid,t in self.topics.items():
+     # Integrate explanatory facts beside their closest source paragraph. Every
+     # independently highlightable sentence appears once in the reading body.
+     blocks=[];seen=set()
+     for b in t['blocks']:
+      ids=[]
+      for sid in b['sentences']:
+       if sid in seen:continue
+       if self.sentences[sid]['text']=='Worked example.' and sid not in used:continue
+       seen.add(sid);ids.append(sid)
+      if ids:blocks.append({'kind':b['kind'],'sentences':ids})
+     if not blocks:blocks=[{'kind':'prose','sentences':[]}]
+     base=[list(b['sentences']) for b in blocks]
+     for sid in t['detailed']+t['additions']:
+      if sid in seen:continue
+      seen.add(sid)
+      best=max(range(len(blocks)),key=lambda i:score(self.sentences[sid]['text'],' '.join(self.sentences[x]['text'] for x in base[i])))
+      blocks[best]['sentences'].append(sid)
+     # Keep long paragraphs readable without reintroducing separate supplements.
+     reading=[]
+     for b in blocks:
+      pending=[];size=0
+      for sid in b['sentences']:
+       if b['kind']!='pre' and pending and size+len(self.sentences[sid]['text'])>820:
+        reading.append({'kind':'prose','sentences':pending});pending=[];size=0
+       pending.append(sid);size+=len(self.sentences[sid]['text'])
+      if pending:reading.append({'kind':b['kind'],'sentences':pending})
+     paragraphs=[]
+     for b in reading:
+      if paragraphs and b['kind']=='prose' and paragraphs[-1]['kind']=='prose' and sum(len(self.sentences[s]['text']) for s in paragraphs[-1]['sentences'])<220:
+       paragraphs[-1]['sentences'].extend(b['sentences'])
+      else:paragraphs.append(b)
+     t['readingBlocks']=paragraphs
+     for b in paragraphs:
+      if b['kind']=='prose':
+       for sid in b['sentences']:
+        s=self.sentences[sid]
+        if not re.search(r'[.!?:;。]$',s['text']):s['text']+='.'
+     if tid in introductions:t['introduction']=introductions[tid]
+     if self.course=='llm':t['figures']=[f for f in figures if str(f['topic'])==tid]
     output={'version':1,'course':self.course,'sentences':self.sentences,'topics':self.topics,'questions':self.question_map,'audit':{'questionCount':len(self.question_map),'additionCount':sum(len(t['additions']) for t in self.topics.values()),'correctedSourceSentences':len(FIX) if self.course=='llm' else 0}}
     (BASE/self.course/'sentence-evidence.json').write_text(json.dumps(output,ensure_ascii=False,separators=(',',':'))+'\n')
     return output
@@ -516,6 +576,9 @@ def database_catalog():
     raise AssertionError('Missing explicit checkpoint principle: '+q['id'])
    else:raise AssertionError('Missing explicit written checkpoint principle: '+q['id'])
    cat.bind(key,ids,'source checkpoint principle')
+ for q in json.loads((BASE/'database/checkpoint-additions.json').read_text())['questions']:
+  key=f"cp:{q['lesson']}:{q['id']}"
+  cat.bind(key,[cat.add(q['relatedTopics'][0],q['principle'],'audit-addition',key)],'independently authored gap practice principle')
  sqlpins={}
  for line in (ROOT/'tools/database-exam-sql-principles.txt').read_text().splitlines():
   if line and not line.startswith('#'):

@@ -1,0 +1,9 @@
+# Illustrated review release — 2026-12-08
+
+The first ten supplied LLM decks now support 61 polished English study topics. Notes, mechanisms and answer-support principles form one reading body, with 152 selected lecture figures across 59 topics. Each figure has an English guide, a source page, preserved aspect ratio, lazy loading and an enlargement link. The ROUGE-L example on Lecture 8 page 28 explicitly corrects the slide's F1 arithmetic. DistServe and Quiz container material retain their separate provenance.
+
+The database reader no longer sends learners to an official exercise-link index. Its 350 supplied-deck items retain their IDs, order and images; 24 independently authored English exercises append to their lesson checkpoints and cover 19 gaps in the local checkpoint topic coverage. These exercises are not a reproduction of the restricted dbcourse bank. The resulting 374-item bank uses the existing submission, mistake and progress machinery.
+
+Stable question IDs and both local-storage keys are unchanged. Source-language anchor auditing runs before English reading overrides; reviewed equivalent statements share precise targets. Runtime review only calculates colors from stored attempts and never generates knowledge text. New explanations live in the same static reading body as the original notes.
+
+Validation: all six review test suites passed, including source inventories and hashes, 36 SQL references across four datasets, schema display, 300 LLM checkpoint keys and 74 calculations, subpart migration, mistake history, 1,633 sentence mappings, all 152 figure paths and 24 independent database exercises. Local build passed. Browser checks confirmed inline figures and captions at the current narrow viewport, hidden pre-submit explanations, new-question grading, wrong-answer insertion, precise explanation jumps and persistence after reload. Interactive tests used localhost only; the user's production browser state was not overwritten.

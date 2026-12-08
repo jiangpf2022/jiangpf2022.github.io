@@ -1,0 +1,153 @@
+# topic|lecture|source page|English title|Reading guide
+1|1|26|A historical map of language models|Read the timeline as the lecture's historical context. Architecture, training data and compute evolve together; parameter count alone does not explain the systems requirements.
+2|1|33|Engineering an ML service|Follow development, testing, deployment and monitoring as a feedback loop. Data and model validation add checks beyond conventional software tests.
+2|1|39|The training lifecycle|Trace data preparation through training and serving back to monitoring. A detected drift or quality regression should trigger validation before a new release.
+3|1|43|Prediction residuals and MSE|Each residual compares an observed target with a prediction. Squaring and averaging gives MSE; compare training fit with held-out behavior before choosing complexity.
+3|1|45|Bias and variance across complexity|The schematic separates decreasing bias from increasing variance as complexity grows. Its optimum depends on the data distribution and validation objective.
+3|1|50|L1 and L2 regularization paths|Compare the penalty formulas and coefficient paths. L1 can produce exact zeros; L2 generally shrinks coefficients continuously, and the penalty strength must be validated.
+4|1|54|Precision, recall and F-scores|Track the denominator behind each metric before combining them. F1 is a harmonic mean; changing the weighting parameter changes the relative importance of precision and recall.
+4|1|55|ROC as a threshold sweep|Each point corresponds to a decision threshold and plots recall against false-positive rate. The curve summarizes a classifier across thresholds rather than one deployment decision.
+5|1|58|Forward computation and backward gradients|Read left to right for predictions and loss, then right to left for gradient propagation. The optimizer applies the resulting gradients in a separate update.
+5|1|68|Physical links behind collectives|Compare links within a node and between nodes. PCIe, switches and interconnect bandwidth constrain the communication that a logical ring can actually achieve.
+6|1|74|Pipeline stages and microbatches|Different devices hold different layer stages. Staggering microbatches overlaps stages, while startup, drain and stage imbalance leave bubbles.
+6|1|75|Tensor and data parallel groups|Trace which GPUs cooperate on the same layer and which process independent batches. Tensor-parallel devices do not multiply the independent-example batch count.
+6|1|76|Sharding optimizer state|The diagram distributes optimizer state across data-parallel ranks. It illustrates a state-memory saving that differs from splitting layer computation.
+7|1|80|Synchronous SGD variants|Compare the acceptance rule and cancellation behavior across full sync, K-sync and K-batch sync. Distinct-worker counts and completed-batch counts need separate bookkeeping.
+7|1|82|Tracing stale gradients by version|Follow a gradient from the version used by its worker to the server version at arrival. Their difference immediately before application is its staleness.
+7|1|83|Asynchronous acceptance rules|Compare workers still computing after an aggregation event. Asynchronous policies can retain in-flight work, so arrival order and gradient source versions differ.
+8|1|88|Reduce-scatter followed by all-gather|First reduce corresponding chunks so each worker owns one reduced portion; then distribute those portions until every worker has the full aggregate.
+8|1|99|A two-dimensional communication topology|Horizontal and vertical rings organize communication along separate dimensions. Map logical neighbors onto the available physical interconnect.
+8|1|100|AllReduce on a 2D torus|Trace each horizontal and vertical communication phase. Topology changes the route and bottlenecks without changing the requirement that every worker obtain the aggregate.
+9|1|101|TPU compute and memory organization|Separate tensor arithmetic units, local memory and chip interconnect. Specialized hardware still depends on workload shapes and delivered data movement.
+9|1|122|Pipeline scheduling on a timeline|Read time horizontally and stages vertically. Overlap improves utilization, but the final completion time includes fill and drain periods.
+10|2|11|Directional language-model training in ELMo|The forward and backward LSTMs optimize opposite directional predictions. Their states are contextual representations, distinct from bidirectional Transformer MLM visibility.
+10|2|12|Combining contextual ELMo layers|The representation combines embeddings and recurrent layer states with learned weights. The same word can therefore receive different vectors in different contexts.
+11|2|20|Query, key and value intuition|A query selects weights over context keys; those weights combine the associated values. Read the highlighted context as selective aggregation rather than a hard lookup.
+11|2|26|Multiple attention heads|Each head has its own projections and can emphasize different relationships. Concatenation and output projection recombine head information into the model width.
+12|2|28|The fixed-context Seq2Seq bottleneck|The encoder compresses source information before the decoder generates a target. A fixed summary can lose detail as source length grows.
+12|2|36|Transformer encoder and decoder connections|Source tokens enter the encoder; target-prefix representations enter the decoder. Cross-attention connects decoder queries to encoder keys and values.
+12|2|38|Attention as matrix operations|Follow embedding projections into Q, K and V, then score normalization and value aggregation. Dimensions reveal which axis must receive softmax.
+13|2|48|A triangular causal mask|Future-position logits become negative infinity before softmax. The diagonal remains visible when a position predicts the next token from its current prefix.
+13|2|50|Attention tensor dimensions|Trace input and projected matrix shapes through QKᵀ and multiplication by V. The n×n score matrix explains quadratic sequence-length growth.
+14|2|59|Combining token and position embeddings|The input adds vectors of equal width for token identity and position. Position information distinguishes identical tokens at different locations.
+14|2|61|The vocabulary projection and tied weights|A hidden vector is projected into one logit per vocabulary item. Weight tying can reuse the embedding matrix in this output projection.
+14|2|64|From hidden states to next-token probabilities|Follow embeddings through the Transformer and LM head to a vocabulary distribution. Decoding selects a token and extends the prefix for the next iteration.
+15|2|68|Dense and sparse expert activation|A dense layer activates all its parameters for each token, whereas routed experts activate a subset. Inactive experts still occupy model storage.
+15|2|72|The expert router|Router scores determine selected experts and combine their outputs. Load balancing and capacity limits matter alongside the number of active experts.
+16|2|84|BERT masked language modeling|The encoder uses visible context around a masked position to reconstruct content. This bidirectional objective differs from next-token generation.
+16|2|85|Original BERT's sentence-pair objective|The illustrated next-sentence task adds a sentence-pair classification signal to original BERT. Keep this historical objective separate from later encoder variants.
+16|2|90|A causal decoder language model|The mask hides future tokens while the LM head predicts the next token. This architecture has no separate source encoder or encoder-decoder cross-attention.
+17|3|14|Greedy token selection|Taking the best immediate token does not compare every complete continuation. A locally strong prefix can lead to a less probable full sequence.
+17|3|21|Top-k truncation|A fixed number of high-probability tokens survives, even when the retained probability mass differs across contexts. Sampling must renormalize the retained distribution.
+17|3|22|Top-p truncation|The retained set grows or shrinks until cumulative probability reaches the threshold. Apply the rule after temperature scaling when that is the specified decoding order.
+18|3|33|Rendering a prompt template|Follow task input into the template to form the exact model prompt. Check placeholders, delimiters and field positions after substitution.
+18|3|34|Roles in a chat prompt|System, user and assistant messages carry different conversational functions. They form inference context and do not describe updates to model weights.
+18|3|43|Mapping generated text to application labels|Extraction finds a relevant answer span; mapping converts it into a predefined class. Multiple phrases may map to one label, so the contract must be explicit.
+19|3|67|Zero-, one- and few-shot context|Compare how many demonstrations precede the query while the model weights remain fixed. The contextual input-output pattern specifies the task.
+19|3|71|Testing label bias with many examples|The plotted interventions compare default, abstract and flipped labels. Interpret them as controlled probes of contextual mapping rather than a universal many-shot guarantee.
+19|3|74|Sensitivity to demonstration choices|Example order, label balance and label coverage can change measured accuracy. Use validation-controlled choices and keep the final test set independent.
+20|3|110|Composing sequential and branching chains|Read each chain output as the next stage's input and follow the join point. Every interface needs compatible types and meanings, plus a policy for failed stages.
+20|3|110|Routing requests to specialized chains|A router selects a destination chain from the input; a default chain handles unmatched cases. The routing decision is another stage to validate.
+21|4|16|From a goal to an initial specification|The goal determines what the prompt should accomplish. Convert it into concrete output and evaluation requirements before iterating.
+21|4|20|Stopping prompt iteration|Improvement cycles need a budget or validation-based stopping condition. Repeatedly tuning on final test outcomes creates selection bias.
+22|4|24|Demonstrating a task mapping|Examples specify input-output relationships inside context. Their presence changes the prompt without performing a gradient update.
+22|4|27|A clarification loop|Identify missing requirements, ask a material question, incorporate the response and solve. A useful question reduces uncertainty that affects the result.
+23|4|55|Teaching supported answers and abstention|The examples distinguish evidence-backed answers from insufficient evidence. An example demonstrates behavior; it is not evidence for unrelated queries.
+23|4|59|Structural and semantic output checks|A stable JSON shape permits parsing. The application must still verify values, evidence IDs and whether the evidence supports the claim.
+23|4|60|Handling response failure paths|Check refusal and incomplete output before parsing fields, then validate meaning. A valid object can contain an unsupported answer.
+24|4|70|The complete RAG dataflow|Separate offline encoding and indexing from online retrieval and generation. Evaluate retrieval, optional reranking, context selection and answering as distinct stages.
+24|4|73|The components of BM25|The formula combines inverse document frequency, saturated term frequency and length normalization. Compare terms while holding corpus statistics and parameters fixed.
+24|4|77|Document-length normalization|Long documents gain more opportunities to repeat terms. BM25's length term adjusts that advantage relative to average document length.
+25|4|101|Navigating a proximity graph|Trace candidate moves from the entry point toward the query. Graph connectivity and the search budget determine which neighborhoods become reachable.
+25|4|105|An approximate-neighbor miss|The returned point can be a local search result while a closer exact neighbor exists. ANN recall quantifies such misses against an exact reference.
+25|4|108|Hierarchical search in HNSW|Sparse upper layers support navigation; the base layer expands candidate search. Construction parameters and query effort affect different parts of this process.
+26|4|118|Complementary retrieval signals|Dense similarity can recover semantic paraphrases, while lexical matching preserves exact identifiers. Hybrid retrieval combines candidate evidence from both.
+26|4|123|Reranking a candidate subset|A more expensive scorer reorders a limited pool. Its best-looking result still needs factual support, and missing candidates remain unavailable.
+26|4|131|Responsibilities inside a RAG framework|Map loaders, encoders, retrievers, rerankers and context builders to their underlying functions. Framework names do not remove the need to test each responsibility.
+27|5|14|Masked reconstruction|The encoder reconstructs missing content from corrupted input with bidirectional context. The loss applies to the designated reconstruction targets.
+27|5|16|Causal next-token prediction|A decoder predicts the next token from the legal prefix. Known training tokens permit parallel evaluation, while generation remains sequential.
+27|5|19|Conditional Seq2Seq generation|The encoder represents source input and the decoder predicts a target conditioned on it. Span corruption can be expressed through this source-target interface.
+28|5|37|BF16 range and precision|Compare exponent and fraction widths. BF16 retains a wide dynamic range while representing fewer significant bits than FP32.
+28|5|39|Integer quantization|A lower-bit representation reduces selected weight storage. Scales, metadata and any tensors retained in higher precision remain part of the real budget.
+28|5|42|Why training exceeds weight memory|The lecture's size estimates include more than weights. Rebuild the budget from gradients, optimizer state, activations and temporaries for the actual model shapes.
+29|5|54|Training-state memory terms|Weights, gradients, moments and temporary activations are different allocations. The activation estimate is workload-dependent rather than a universal per-parameter constant.
+29|5|56|Progressive ZeRO sharding|Follow the successive removal of optimizer, gradient and parameter replication. Sharding lowers resident memory while requiring coordinated communication.
+29|5|62|FSDP materialization and synchronization|Ranks gather weights for forward and backward computation, synchronize gradients and update shards. Temporary full parameter materialization can raise peak memory above the resident shard size.
+30|5|68|Converting a compute rate into a budget|One PFLOP/s-day multiplies a rate by 86,400 seconds. Achieved utilization determines how advertised hardware rates translate into training time.
+30|5|70|Compute, data, model size and loss|The plot describes fitted scaling behavior in its studied regime. Under a fixed budget, changing model size also changes affordable data processing.
+30|5|72|Allocating model and data scale|Both additional data and additional parameters can reduce loss, subject to hardware, time and financial constraints. Optimize the allocation rather than one axis alone.
+31|5|85|BloombergGPT's scaling-law placement|Compare the selected model and token budget with compute-optimal reference curves. This is a case-study design decision, not a rule that every financial model uses the same mixture.
+31|5|87|Domain-specific language interfaces|Financial terminology and identifiers motivate domain data and evaluation. Correct domain outputs require both task understanding and appropriate interface semantics.
+31|5|96|Monitoring pretraining progress|Read training and validation curves over steps and note the plateau. Prepared data, consumed tokens and useful additional training are distinct quantities.
+32|6|16|Turning datasets into instructions|Templates serialize task inputs and targets into supervised examples. Template variation changes the training distribution and must preserve the intended labels.
+32|6|18|The supervised fine-tuning signal|The prompt conditions the model, whose completion is compared with the target through cross-entropy. Only the designated target tokens should contribute to the stated objective.
+32|6|19|Separating training and validation|Training examples update weights; validation measures generalization for selection. Preserve an independent final test split.
+33|6|25|A specialized task after fine-tuning|A task-specific completion may improve after training. This observation alone says nothing about previously supported capabilities.
+33|6|26|A visible forgetting failure|Compare an unrelated old capability after the same adaptation. Evaluate retained tasks explicitly before declaring adaptation successful.
+34|6|65|Sharing one base across tasks|Small task-specific PEFT components reuse a common base. Deployment storage can fall substantially without eliminating the shared base's inference memory.
+34|6|66|PEFT has several efficiency objectives|Parameter count, memory, training time, quality and inference cost are separate axes. A method can improve some while worsening others.
+34|6|70|Three PEFT design families|Selective methods train existing subsets, additive methods insert parameters, and reparameterization represents updates in a constrained form such as LoRA.
+35|6|85|The low-rank update path|Freeze the original weight path and train two thin factors. Their product is added to the base and can be merged for a single-adapter deployment.
+35|6|87|Deriving a LoRA parameter budget|Multiply the factor dimensions separately, then add their counts. The update's rank bound applies to BA rather than the full base-plus-update matrix.
+35|6|88|Switching task adapters|Different learned low-rank components can share one frozen base. Storing separate merged full checkpoints loses that shared-base storage advantage.
+36|6|95|Where soft prompts enter the model|Trainable continuous vectors precede ordinary input embeddings. Their length consumes context and their parameter count is length times embedding width.
+36|6|100|Full tuning versus prompt tuning|Compare which states are trainable and which remain frozen. The number of updated parameters differs from the total state needed to execute the model.
+37|7|6|Batching independent requests|Independent sequences share a model invocation to improve hardware use. Each still has its own prefix, output state and KV allocation.
+37|7|9|Static and dynamic batch formation|Static membership leaves gaps as requests finish; dynamic admission groups arrivals. Interpret these schedules alongside queueing delay.
+37|7|11|Continuous batching at decode boundaries|Replace completed sequences with new requests between iterations. This reduces idle slots without removing per-sequence autoregressive dependence.
+38|7|22|The GPU memory hierarchy|Small fast SRAM and large slower HBM create a data-movement bottleneck. An I/O-aware kernel reorganizes transfers around that asymmetry.
+38|7|27|Tiling with online normalization|Process blocks in SRAM and rescale partial softmax statistics when combining them. The final dense-attention result is preserved without storing the complete score matrix in HBM.
+38|7|29|Recomputation during backward|Store compact normalization statistics and recompute selected intermediates. Extra arithmetic can be worthwhile when it avoids expensive memory traffic.
+39|7|39|Reusing historical keys and values|A new decode step reads cached historical K/V and computes new states for the current token. Cache size grows with active token count and KV-head configuration.
+39|7|61|Logical and physical KV blocks|The block table maps sequence positions to noncontiguous physical blocks. Tail rounding, sharing and live references determine actual allocated capacity.
+39|7|62|Preemption and recovery|Swapping transfers cache state while recomputation rebuilds it. Both free capacity for other requests and add work that belongs in latency accounting.
+39|7|66|The serving engine and cache manager|The scheduler, block manager, allocators and workers coordinate model execution. Logical request state must stay consistent across cache and model shards.
+40|7|82|Radix prefix caching|Look up a request's token prefix, reuse matched KV, compute the unmatched suffix and insert the result. Reuse requires matching model and context state.
+40|7|86|Constrained decoding with an FSM|The current automaton state determines legal next tokens and a logit mask. Structural legality does not establish factual or task-semantic correctness.
+40|7|96|Prefix-cache lifetime and eviction|The radix tree records shared prefixes and active references. Eviction must not free states that a live request still depends on.
+42|7|123|One memory pool for adapters and KV|S-LoRA shares the base while managing changing adapter and KV demands. Allocation pressure can create transfers and evictions even when weights alone fit.
+42|7|129|Batching heterogeneous adapters|Requests share the base computation while using different adapter paths. Different ranks require kernels that avoid wasteful uniform padding.
+42|7|135|Customized low-rank batch kernels|Separate the shared base matrix operation from adapter-specific multiplications. Shapes and rank diversity determine useful parallel work.
+43|7|146|Time and space partitioning|Time sharing gives each active job the full device intermittently; space sharing gives simultaneous jobs smaller isolated portions. Compare latency, capacity and interference.
+43|7|152|Hardware and software sharing|The lecture contrasts hardware instances with software process sharing. Isolation guarantees and resource flexibility are different tradeoffs, and device support varies.
+44|8|14|Different SuperGLUE task contracts|BoolQ asks yes/no questions; COPA selects a plausible cause or effect. Similar-looking text inputs still require different labels and scoring.
+44|8|15|Context-sensitive word meaning|WiC compares the sense of a target word in two contexts, while MultiRC reasons over candidate answers to a passage. Match metrics to each output contract.
+45|8|26|A worked ROUGE-1 comparison|Count clipped unigram matches, then divide by candidate or reference length for precision and recall. Lexical matches can remain high despite a negation error.
+45|8|27|A worked ROUGE-2 comparison|Form bigrams before counting overlap. Word insertion or reordering changes adjacent-pair matches even when many unigrams survive.
+45|8|28|Longest common subsequence scoring|Trace an order-preserving subsequence with gaps. Recompute the stated precision, recall and harmonic mean rather than relying on a printed intermediate value.
+46|8|34|Reasoning-error categories|Compare factual errors, hallucination, redundancy and repetition. A true but repeated sentence can still reduce reasoning quality.
+46|8|35|Missing steps and logical failures|A chain can omit a necessary inference or contradict its own premises. Evaluate relations between steps rather than fluency alone.
+46|8|40|Semantic reasoning metrics|Similarity-based measures compare reasoning with source information. High overlap is not a substitute for entailment and contradiction checks.
+47|8|44|The TravelPlanner task pipeline|The agent gathers information and constructs a plan under user and commonsense constraints. Producing a plan is only the first stage of success.
+47|8|46|Mandatory planning constraints|Identify environment feasibility, commonsense rules and user hard constraints separately. A single mandatory violation can invalidate the plan.
+47|8|49|Micro and macro aggregation|Micro counts passed constraint checks; macro counts plans passing all checks. Their denominators and sensitivity to concentrated failures differ.
+48|8|53|A serving load-test workload|Fix concurrency, input/output distributions and token counting before interpreting throughput or latency. The load generator affects the arrival process.
+48|8|54|Correctness alongside load|The number-conversion test checks a specific output behavior. Fast token generation alone cannot demonstrate task correctness.
+49|9|19|The reinforcement-learning interaction loop|The policy chooses actions from a state and receives observations and rewards from an environment. For language models, the prefix supplies state and generated tokens supply actions.
+49|9|30|Mapping the RL loop onto generation|Follow the prompt and token history through the policy to generated actions and a reward signal. A learned preference score is a proxy for intended behavior.
+50|9|37|Learning a reward model|Same-prompt response comparisons supervise relative scores. The reward model evaluates responses instead of generating the policy's next token.
+50|9|48|Reward-guided policy improvement|The policy produces a completion, the reward model scores it, and an RL algorithm updates the policy. Keep scoring and generation roles distinct.
+51|9|58|Rollout and optimization phases|First collect completions under the old policy, then optimize using that recorded data. The old rollout distribution supplies PPO's probability-ratio denominator.
+51|9|67|The clipped policy surrogate|Compare the unclipped and clipped advantage-weighted terms. The sign of advantage determines which ratio region loses further improvement incentive.
+51|9|71|Combining policy, value and entropy terms|The overall training objective includes multiple components with explicit coefficients. Distinguish a surrogate maximization convention from an implemented loss-minimization sign.
+52|9|91|Reference-policy KL control|The current policy is compared with a frozen reference and penalized for drift. KL regularization changes incentives but does not certify factuality or human preference.
+52|9|94|Independent evaluation after alignment|Compare the aligned model on held-out tasks and safety or quality measures. The optimized reward score alone cannot verify success.
+53|9|101|Principles as supervision criteria|Explicit principles guide judgments, but conflicting principles need priorities. Their wording and coverage can bias generated feedback.
+53|9|111|Constitutional critique and feedback stages|The supervised stage critiques and revises responses; the preference stage generates judgments and trains a policy. Human-defined principles remain central throughout.
+54|9|118|PPO versus group-relative advantage|Compare the four-model PPO pipeline with GRPO's same-prompt reward group. Removing a separate critic changes memory and baseline estimation, not the need for evaluation.
+54|9|120|The GRPO objective|Group-normalized advantages enter a clipped ratio objective with reference regularization. Keep normalization, policy ratios and KL as separate mathematical components.
+54|9|123|Outcome and process supervision|Outcome rewards attach to final results; process rewards can distinguish intermediate steps. Neither formula alone guarantees accurate reward labels.
+55|10|8|A calculator inside generation|A generated call delegates arithmetic and returns a result to the continuation. Correct arguments and units remain the model and application's responsibility.
+55|10|10|Training a solution verifier|Generate candidate solutions, label their quality and train a verifier. At inference, verifier selection can amplify both useful criteria and verifier shortcuts.
+56|10|16|TALM's iterative self-play algorithm|Generate tool-augmented candidates, filter or evaluate them and fine-tune before another round. Keep trajectory selection independent of final test answers.
+56|10|21|PAL separates expression from execution|The model represents a word problem as a program and an interpreter computes it. Check the program's task interpretation as well as its numerical execution.
+57|10|26|Different tool interfaces|Calculators, retrieval, calendars and other tools return different observation types. Choosing a tool requires matching its contract to the missing information.
+57|10|33|Toolformer usefulness filtering|Compare no-call, call-only and call-with-result future-token losses. The smaller baseline minus the result-conditioned loss isolates the added predictive value of the returned result.
+58|10|36|Application-controlled function calling|Follow user input through declared tools, model-proposed arguments, external execution and returned observations. The model does not execute an unconnected API itself.
+58|10|40|Returning observations before answering|The external result becomes model context for the final response. Validate the response against the actual observation rather than the requested action alone.
+59|10|48|Documentation-assisted API generation|Retrieve relevant API documentation before constructing a call. Interface selection and correct parameterization are different possible failure points.
+59|10|49|AST structure instead of raw strings|Equivalent call formatting can share a syntax-tree structure. Structural matching still requires type and semantic checks and does not prove execution success.
+59|10|50|Different API-call failure modes|A call may hallucinate an interface, use the wrong library or select the right tool. Classify failures before changing retrieval or generation.
+60|10|55|Simulating a tool contract|A description, schema and example calls define the simulated interface. Real services can add version changes, exceptions and rate limits absent from simulation.
+60|10|60|ToolLLM's data and inference pipeline|API collection, instruction generation, solution traces and retrieval build different parts of the system. Evaluate whole multistep task completion on held-out interfaces.
+60|10|65|APIGen's generation and verification pipeline|Candidate calls pass format, execution and semantic checks before acceptance. These stages catch different errors and must preserve query-call-result correspondence.

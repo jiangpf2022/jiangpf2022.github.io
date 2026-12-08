@@ -3,7 +3,7 @@
   const KEY = 'coms-w4111-final-review-v1';
   const $ = (selector) => document.querySelector(selector);
   const escape = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  let data, state, route, searchTimer, toastTimer, examModule, checkpointModule, mistakeModule, schemaModule, writtenModule, evidenceModule, evidence, official;
+  let data, state, route, searchTimer, toastTimer, examModule, checkpointModule, mistakeModule, schemaModule, writtenModule, evidenceModule, evidence;
   let wrongFilter = 'all';
   const drafts = {};
   const drillQuestions = new Map();
@@ -69,7 +69,7 @@
     }
   }
   function sanitizeRoute(value) {
-    const mode = ['study','mistakes','bookmarks','pdf','reader','exam','checkpoint','official'].includes(value.mode) ? value.mode : 'study';
+    const mode = ['study','mistakes','bookmarks','pdf','reader','exam','checkpoint'].includes(value.mode) ? value.mode : 'study';
     const topic = topicById(value.topic) ? value.topic : '001';
     const section = sectionList.some(s=>s.id===value.section) ? value.section : 'all';
     const def = sectionList.find(s=>s.id===section).pages[0];
@@ -95,12 +95,13 @@
     const checkpointWrong=checkpointModule.wrongEntries(state.checkpoints);
     const examWrong=examModule.wrongEntries(state.exams);
     const wrong = mistakes().filter(({q})=>!latest(q.id)?.correct).length+checkpointWrong.filter(x=>!x.entry.history.at(-1)?.correct).length+examWrong.filter(x=>!x.entry.corrected).length;
+    const checkpointTotal=checkpointModule.list().reduce((n,c)=>n+c.questions.length,0);
     $('#stats').innerHTML = [
       [read,'/ 104','已读知识点',read/104],
       [answered,'/ 312','知识点随堂题已答',answered/312],
-      [checkpointAnswered,'/ 350','课后测验已答',checkpointAnswered/350],
+      [checkpointAnswered,'/ '+checkpointTotal,'课后测验已答',checkpointAnswered/checkpointTotal],
       [wrong,'题','待复习错题',null]
-    ].map(([n,unit,label,p])=>`<div class="stat"><strong>${n}</strong><small>${unit}</small><label>${label}</label>${p!==null?`<div class="track" role="progressbar" aria-label="${label}" aria-valuenow="${n}" aria-valuemin="0" aria-valuemax="${label==='已读知识点'?104:label==='课后测验已答'?350:312}"><i style="width:${p*100}%"></i></div>`:''}</div>`).join('');
+    ].map(([n,unit,label,p])=>`<div class="stat"><strong>${n}</strong><small>${unit}</small><label>${label}</label>${p!==null?`<div class="track" role="progressbar" aria-label="${label}" aria-valuenow="${n}" aria-valuemin="0" aria-valuemax="${label==='已读知识点'?104:label==='课后测验已答'?checkpointTotal:312}"><i style="width:${p*100}%"></i></div>`:''}</div>`).join('');
     $('#mistake-count').textContent = mistakes().length+checkpointWrong.length+examWrong.length;
   }
   function topicLink(t) {
@@ -144,7 +145,7 @@
   function renderStudy() {
     const t=topicById(route.topic), index=data.topics.indexOf(t), l=data.lessons.find(l=>l.id===t.lesson);
     const submitted=t.questions.filter(q=>latest(q.id)).length;
-    $('#view').innerHTML=`<article class="topic-card"><header class="topic-header"><div class="breadcrumb"><span>LESSON ${String(t.lesson).padStart(2,'0')} · 知识点 ${t.id} / 104</span><button class="subtle ${state.bookmarks[t.id]?'bookmark-active':''}" data-bookmark="${t.id}" aria-pressed="${!!state.bookmarks[t.id]}">${state.bookmarks[t.id]?'已标记 ★':'标记复习 ☆'}</button></div><h2 lang="en">${escape(t.title)}</h2><div class="reference"><span>${escape(t.reference)} · ${escape(l.title)}</span><a href="#mode=pdf&page=${t.page}&section=all" data-page="${t.page}">PDF 第 ${t.page} 页（含答案）</a></div></header><div class="topic-body"><div class="notes" lang="en">${evidenceModule.notesMarkup(evidence,t.id,mistakeRecords())}${officialTopicLinks(t.id)}<p class="help">试卷判断题按可识别的小题累计；旧版只保存整题历史的部分从现存错项起计。书面题按整题自评关联解释。</p></div><section class="quiz-area"><div class="section-heading"><h3>检查一下，你学会了吗？</h3><span>单选题 · 本知识点已提交 ${submitted} / 3 题</span></div>${t.questions.map(renderQuestion).join('')}</section>${noteField(`topic-${t.id}`)}</div><footer class="topic-footer"><button data-topic="${data.topics[index-1]?.id||t.id}" ${index===0?'disabled':''}>上一个知识点</button><div class="right"><button data-read="${t.id}" aria-pressed="${!!state.read[t.id]}">${state.read[t.id]?'✓ 已读（点击取消）':'标记已读'}</button>${index<103?`<button class="primary" data-next="${t.id}">标记已读并继续</button>`:'<button class="primary" data-view="mistakes">回看错题记录</button>'}</div></footer></article>`;
+    $('#view').innerHTML=`<article class="topic-card"><header class="topic-header"><div class="breadcrumb"><span>LESSON ${String(t.lesson).padStart(2,'0')} · 知识点 ${t.id} / 104</span><button class="subtle ${state.bookmarks[t.id]?'bookmark-active':''}" data-bookmark="${t.id}" aria-pressed="${!!state.bookmarks[t.id]}">${state.bookmarks[t.id]?'已标记 ★':'标记复习 ☆'}</button></div><h2 lang="en">${escape(t.title)}</h2><div class="reference"><span>${escape(t.reference)} · ${escape(l.title)}</span><a href="#mode=pdf&page=${t.page}&section=all" data-page="${t.page}">PDF 第 ${t.page} 页（含答案）</a></div></header><div class="topic-body"><div class="notes" lang="en">${evidenceModule.notesMarkup(evidence,t.id,mistakeRecords())}<p class="help">试卷判断题按可识别的小题累计；旧版只保存整题历史的部分从现存错项起计。书面题按整题自评关联解释。</p></div><section class="quiz-area"><div class="section-heading"><h3>检查一下，你学会了吗？</h3><span>单选题 · 本知识点已提交 ${submitted} / 3 题</span></div>${t.questions.map(renderQuestion).join('')}</section>${noteField(`topic-${t.id}`)}</div><footer class="topic-footer"><button data-topic="${data.topics[index-1]?.id||t.id}" ${index===0?'disabled':''}>上一个知识点</button><div class="right"><button data-read="${t.id}" aria-pressed="${!!state.read[t.id]}">${state.read[t.id]?'✓ 已读（点击取消）':'标记已读'}</button>${index<103?`<button class="primary" data-next="${t.id}">标记已读并继续</button>`:'<button class="primary" data-view="mistakes">回看错题记录</button>'}</div></footer></article>`;
     if(!data.topics[index+1]||data.topics[index+1].lesson!==t.lesson){
       const next=$('#view [data-next]');
       if(next)next.textContent='标记已读并开始本课测验';
@@ -189,10 +190,6 @@
     const solutionPages=s.pages.filter(n=>solutionPage(s,n));
     $('#view').innerHTML=`<article class="reader-card"><header class="reader-header"><div class="breadcrumb"><span>${escape(s.title)}</span><span>已读原文 ${Object.values(state.pages).filter(Boolean).length} / 150 页</span></div><h2>${s.kind==='all'?`完整原文 · 第 ${page} 页`:escape(s.title)} ${isSolution?'· 参考解答':''}</h2><p class="help">${s.kind==='mock'||s.kind==='original'?'可以在下方保存每道题的作答，主动打开参考解答后自行核对。':'保留 PDF 全部内容、表格、公式和附录。'} ${s.kind==='all'?'原始 PDF 含答案；逐题练习请切换「逐点学习」。':''}</p><div class="reader-controls"><button data-reader-step="-1" ${idx<=0?'disabled':''}>上一页</button><label for="page-select">PDF 页码</label><select id="page-select">${s.pages.map(n=>`<option value="${n}" ${n===page?'selected':''}>第 ${n} 页${solutionPage(s,n)?' · 解答':''}</option>`).join('')}</select><button data-reader-step="1" ${idx===s.pages.length-1?'disabled':''}>下一页</button>${solutionPages.length?`<button class="solution-toggle" data-show-solutions="${s.id}">${isSolution?'返回题卷':'我已作答，查看参考解答'}</button>`:''}<a href="./review.pdf#page=${page}" target="_blank" rel="noopener">打开原 PDF</a></div></header><div class="reader-body">${locked?'<div class="empty">参考解答默认收起。完成作答后，点击上方按钮查看。</div>':s.kind==='drill'?renderDrill(s,p):`${pageImage(page)}<details><summary>展开可复制原文</summary><pre class="page-text" lang="en">${escape(p.text)}</pre></details>`}${!isSolution&&questionPages.length?`<section class="mock-answer"><h3>我的试卷作答</h3><p class="help">Q01–Q13 独立保存。SQL、计算过程和推导都可以写在这里；这些题按参考解答自行核对。</p>${Array.from({length:13},(_,i)=>`<details><summary>Q${String(i+1).padStart(2,'0')}${state.notes[`exam-${s.id}-${i+1}`]?' · 已保存作答':''}</summary>${noteField(`exam-${s.id}-${i+1}`,'作答与推导','在这里记录你的解题过程…')}</details>`).join('')}</section>`:''}${noteField(`page-${page}`,'本页复习笔记')}</div><footer class="topic-footer"><span class="reader-page-number">PDF 第 ${page} / 150 页</span><div class="right"><button data-read-page="${page}">${state.pages[page]?'✓ 本页已读（点击取消）':'标记本页已读'}</button><button class="primary" data-reader-next="${page}" ${idx===s.pages.length-1?'disabled':''}>标记已读并继续</button></div></footer></article>`;
   }
-  function officialTopicLinks(id){const units=official.lessons.flatMap(l=>l.units).filter(u=>u.topicIds.includes(id));return units.length?`<section class="official-topic-links"><h3>对应官方练习</h3>${units.map(u=>`<p><a href="${escape(u.url)}" target="_blank" rel="noopener">${escape(u.title)} · dbcourse 课程小节与练习 ↗</a></p>`).join('')}<p class="help">在 dbcourse 登录后练习；官方完成情况保存在原网站。</p></section>`:'';}
-  function renderOfficial(){
-   $('#view').innerHTML=`<article class="list-card"><h2>dbcourse 官方练习索引</h2><p>已整理 Lessons 1–10 的 ${official.lessons.reduce((n,l)=>n+l.units.length,0)} 个小节入口，并把课程 1–10 对应到本系统的 104 个知识点。</p><p><a href="https://dbcourse.app/practice" target="_blank" rel="noopener">打开 Practice 题库 ↗</a> · <a href="https://dbcourse.app/lessons" target="_blank" rel="noopener">打开 Lessons ↗</a></p><p class="review-note">官方题库通过原站登录访问。<a href="https://dbcourse.app/terms" target="_blank" rel="noopener">课程使用条款</a>限制批量抓取及公开再分发，因此这里保留练习入口；你提供的课件练习已在「每课测验」中。</p><p class="help">入口与可见数量核对于 ${official.checkedAt}；解锁状态及题目数量以原站为准，官方进度与本博客分别保存。</p>${official.lessons.map(l=>`<section class="coverage-lecture"><h3>Lesson ${l.lesson} · ${escape(l.title)}</h3><div class="topic-actions">${l.practiceUrl?`<a href="${l.practiceUrl}" target="_blank" rel="noopener">官方 Practice${l.availableCount?' · 当时可见 '+l.availableCount+' 题':''} ↗</a>`:''}${l.checkpointUrl?`<a href="${l.checkpointUrl}" target="_blank" rel="noopener">官方 Checkpoint ↗</a>`:''}${l.lesson>=1&&l.lesson<=10?`<button data-checkpoint-lesson="${l.lesson}">本地课件 Quiz</button>`:''}</div>${l.units.map(u=>`<div class="coverage-row"><a href="${u.url}" target="_blank" rel="noopener">${escape(u.title)} ↗</a><span>${u.topicIds.map(id=>`<button class="small-button" data-topic="${id}">§${id}</button>`).join('')}</span></div>`).join('')}</section>`).join('')}</article>`;
-  }
   function render(persist=true) {
     examModule?.unmount();
     checkpointModule?.unmount();
@@ -203,7 +200,6 @@
     if(route.mode==='study') renderStudy();
     else if(route.mode==='mistakes') renderMistakes();
     else if(route.mode==='bookmarks') renderBookmarks();
-    else if(route.mode==='official') renderOfficial();
     else if(route.mode==='exam')examModule.mount({root:$('#view'),examId:route.exam,records:state.exams,explain,onChange:records=>{state.exams=records;save();renderStats();}});
     else if(route.mode==='checkpoint')checkpointModule.mount({root:$('#view'),lesson:route.lesson,index:route.cpIndex,records:state.checkpoints,read:state.read,explain,topicNotes:id=>evidenceModule.notesMarkup(evidence,id,mistakeRecords()),onChange:records=>{state.checkpoints=records;if(route.lesson&&records[route.lesson])route.cpIndex=records[route.lesson].current;state.last={...route};history.replaceState(null,'',`#${new URLSearchParams(route)}`);save();renderStats();renderDirectory();},onCourse:lesson=>go({mode:'study',topic:data.topics.find(t=>t.lesson===lesson).id,q:''}),onNavigate:lesson=>go({mode:'checkpoint',lesson,cpIndex:'',q:''})});
     else renderReader();
@@ -274,13 +270,13 @@
   async function init() {
     try {
       const response=await fetch('./content.json');if(!response.ok)throw new Error('复习内容暂时无法载入');data=await response.json();
-      examModule=await import('./exam.mjs?v=sentences-20261208');await examModule.initialise();
-      checkpointModule=await import('./checkpoint.mjs?v=sentences-20261208');await checkpointModule.initialise(data);
-      mistakeModule=await import('./mistake-practice.mjs?v=sentences-20261208');
-      schemaModule=await import('./schema.mjs?v=sentences-20261208');
-      writtenModule=await import('../written-parts.mjs?v=sentences-20261208');
-      evidenceModule=await import('../sentence-attention.mjs?v=sentences-20261208');
-      [evidence,official]=await Promise.all(['sentence-evidence.json','official-practice.json'].map(async path=>{const r=await fetch('./'+path+'?v=scope-20261208');if(!r.ok)throw new Error('复习索引加载失败');return r.json();}));
+      examModule=await import('./exam.mjs?v=illustrated-20261208');await examModule.initialise();
+      checkpointModule=await import('./checkpoint.mjs?v=illustrated-20261208');await checkpointModule.initialise(data);
+      mistakeModule=await import('./mistake-practice.mjs?v=illustrated-20261208');
+      schemaModule=await import('./schema.mjs?v=illustrated-20261208');
+      writtenModule=await import('../written-parts.mjs?v=illustrated-20261208');
+      evidenceModule=await import('../sentence-attention.mjs?v=illustrated-20261208');
+      const er=await fetch('./sentence-evidence.json?v=illustrated-20261208');if(!er.ok)throw new Error('复习索引加载失败');evidence=await er.json();
       state=emptyState();
       try { const stored=localStorage.getItem(KEY);if(stored)state=validState(JSON.parse(stored)); } catch {toast('无法读取已保存进度，可尝试导入之前的备份。');}
       route=sanitizeRoute(location.hash.length>1?Object.fromEntries(new URLSearchParams(location.hash.slice(1))):state.last);

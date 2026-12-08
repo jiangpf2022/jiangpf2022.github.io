@@ -4,11 +4,11 @@ import {attentionLevel,sentenceCounts,notesMarkup,explanationLinks,evidenceEntri
 import {freshState,recordAttempt,restoreState,recordWrittenMistake} from '../blog-src/source/review/llm/model.mjs';
 const root=new URL('../blog-src/source/review/',import.meta.url),read=p=>JSON.parse(readFileSync(new URL(p,root),'utf8'));
 assert.deepEqual([0,1,3,4,100].map(attentionLevel),['none','orange','orange','red','red']);
-for(const [course,n] of [['llm',794],['database',815]]){
+for(const [course,n] of [['llm',794],['database',839]]){
  const c=read(course+'/sentence-evidence.json');assert.equal(Object.keys(c.questions).length,n);
  const displayed=new Set();
  for(const [tid,t] of Object.entries(c.topics)){
-  const ids=[...t.blocks.flatMap(b=>b.sentences),...t.additions,...t.detailed];
+  const ids=[...t.readingBlocks.flatMap(b=>b.sentences)];
   for(const id of ids){assert.equal(String(c.sentences[id].topic),tid);displayed.add(id);}
  }
  for(const [id,q] of Object.entries(c.questions)){
@@ -28,8 +28,8 @@ assert.match(support('core:022-2'),/TRUE OR UNKNOWN = TRUE/);assert.match(suppor
 assert.equal(db.questions['core:043-1'].sentences.length,3);
 assert.match(support('core:029-2'),/ROW_NUMBER/);assert.match(support('core:029-2'),/DENSE_RANK/);
 assert.match(support('cp:2:L02-p084'),/surrogate identifier/);assert.doesNotMatch(support('cp:2:L02-p084'),/PRIMARY KEY\(building/);
-assert.match(support('cp:10:L10-p048'),/JSONB 保存解析/);assert.match(support('cp:3:L03-p091'),/WHERE 在聚合前/);
-assert.match(support('exam:mock-1:5'),/闭包/);assert.match(support('exam:mock-1:5'),/BCNF/);
+assert.match(support('cp:10:L10-p048'),/JSONB.*pars/i);assert.match(support('cp:3:L03-p091'),/WHERE.*before.*group/i);
+assert.match(support('exam:mock-1:5'),/closure/i);assert.match(support('exam:mock-1:5'),/BCNF/);
 for(const q of Object.values(db.questions).filter(q=>q.parts)){assert.deepEqual(Object.keys(q.parts),['a','b','c','d','e']);assert.ok(Object.values(q.parts).every(a=>a.length===1));}
 assert.equal(Object.values(db.questions).filter(q=>q.parts).length,24);
 const llm=read('llm/sentence-evidence.json'),content=read('llm/content.json'),bank=read('llm/checkpoints.json'),coverage=read('llm/coverage.json');
@@ -38,9 +38,18 @@ assert.equal(coverage.lectures.length,10);assert.equal(coverage.totalPages,1097)
 for(const l of coverage.lectures){const pages=new Set(l.topics.filter(t=>t.sourceRange).flatMap(t=>Array.from({length:t.sourceRange[1]-t.sourceRange[0]+1},(_,i)=>i+t.sourceRange[0])));assert.equal(pages.size,l.pageCount);for(let p=1;p<=l.pageCount;p++)assert.ok(pages.has(p));}
 const data={...content,questions:[...content.questions,...bank.questions]},state=freshState(),q=data.questions[0];recordAttempt(state,q,[q.answer[0]]);state.read[1]=true;state.notes['topic-1']='existing note';state.view='coverage';
 const restored=restoreState(state,data);assert.deepEqual(restored.attempts[q.id],JSON.parse(JSON.stringify(state.attempts[q.id])));assert.equal(restored.read[1],true);assert.equal(restored.notes['topic-1'],'existing note');assert.equal(restored.view,'coverage');
-const official=read('database/official-practice.json');assert.equal(official.lessons.length,10);assert.deepEqual(official.lessons.map(l=>l.lesson),Array.from({length:10},(_,i)=>i+1));const units=official.lessons.flatMap(l=>l.units);assert.equal(units.length,67);assert.equal(new Set(units.map(u=>u.url)).size,67);assert.equal(new Set(units.flatMap(u=>u.topicIds)).size,104);
-assert.ok(units.every(u=>u.url.startsWith('https://dbcourse.app/lesson/')));assert.ok(!('questions' in official));
-console.log('Sentence review passed: 1,609 question mappings, precise threshold/dedup/subpart counts, static notes, 61 expanded topics, 1,097 source pages and 67 official unit links.');
+const figures=read('llm/figures.json').figures;
+assert.equal(figures.length,152);assert.equal(new Set(figures.map(f=>f.topic)).size,59);
+for(const [tid,t] of Object.entries(llm.topics)){
+ assert.ok(t.introduction.length>180,tid);
+ assert.equal(new Set(t.readingBlocks.flatMap(b=>b.sentences)).size,t.readingBlocks.flatMap(b=>b.sentences).length);
+ assert.ok(t.readingBlocks.flatMap(b=>b.sentences).every(id=>!/[\u4e00-\u9fff]/.test(llm.sentences[id].text)),tid);
+ const html=notesMarkup(llm,tid,[]);assert.doesNotMatch(html,/补充辨析|audited-additions|detailed-notes/);
+ for(const f of t.figures){assert.ok(html.includes(f.path));assert.ok(f.caption.length>80);assert.ok(f.width>=700&&f.height>=150);readFileSync(new URL('llm/'+f.path,root));}
+}
+assert.match(figures.find(f=>f.lesson===8&&f.page===28).caption,/0\.444/);
+const dbCode=readFileSync(new URL('database/review.js',root),'utf8');assert.doesNotMatch(dbCode,/dbcourse\.app|officialTopicLinks|renderOfficial/);
+console.log('Sentence review passed: 1,633 mappings, precise mistake colors, integrated English notes, 61 topic introductions, 152 captioned figures, and 1,097 source pages.');
 
 const partAttempt={history:[{at:'2026-12-08T00:00:00Z'}],wrongCount:0};recordWrittenMistake(partAttempt,0);recordWrittenMistake(partAttempt,0);recordWrittenMistake(partAttempt,2);assert.equal(partAttempt.wrongCount,1);assert.deepEqual(partAttempt.partWrongCounts,{0:1,2:1});
 const written=data.questions.find(q=>q.id==='mock-1-b1');recordAttempt(state,written,['a','b','c','d']);recordWrittenMistake(state.attempts[written.id],2);const partRestored=restoreState(state,data).attempts[written.id];assert.deepEqual(partRestored.partWrongCounts,{2:1});assert.deepEqual(partRestored.history.at(-1).wrongParts,[2]);assert.equal(llm.questions[written.id].parts['2'].length,1);

@@ -1,12 +1,12 @@
 {
   "llm": {
     "questionCount": 794,
-    "additionCount": 257,
+    "additionCount": 256,
     "correctedSourceSentences": 15
   },
   "database": {
-    "questionCount": 815,
-    "additionCount": 282,
+    "questionCount": 839,
+    "additionCount": 306,
     "correctedSourceSentences": 0
   }
 }

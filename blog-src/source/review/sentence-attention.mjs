@@ -23,7 +23,10 @@ export function sentenceMarkup(catalog,id,counts){
 export function notesMarkup(catalog,topicId,entries){
  const topic=catalog.topics[String(topicId)];if(!topic)return '';
  const counts=sentenceCounts(catalog,entries),render=block=>`<${block.kind==='pre'?'pre':'p'}>${block.sentences.map(id=>sentenceMarkup(catalog,id,counts)).join(block.kind==='pre'?'\n':' ')}</${block.kind==='pre'?'pre':'p'}>`;
- return `<div class="sentence-legend"><span class="legend-orange">橙色：关联题错 1–3 次</span><span class="legend-red">红色：关联题错 4 次及以上</span><small>按解释句累计；答对后保留历史次数。</small></div><div class="evidence-notes">${topic.blocks.map(render).join('')}</div>${topic.detailed?.length?`<section class="detailed-notes"><h3>深入理解 · 机制、计算与边界</h3>${topic.detailed.map(id=>`<p>${sentenceMarkup(catalog,id,counts)}</p>`).join('')}</section>`:''}${topic.additions.length?`<section class="audited-additions"><h3>补充辨析</h3><p class="help">本次核对题目解析后补齐的内容。</p>${topic.additions.map(id=>`<p>${sentenceMarkup(catalog,id,counts)}</p>`).join('')}</section>`:''}`;
+ const blocks=topic.readingBlocks??topic.blocks,figures=topic.figures??[];
+ const figure=f=>`<figure class="lecture-figure"><a href="${esc(f.path)}" target="_blank" rel="noopener" aria-label="Enlarge: ${esc(f.title)}"><img src="${esc(f.path)}" width="${f.width}" height="${f.height}" loading="lazy" decoding="async" alt="${esc(f.alt)}"></a><figcaption><strong>${esc(f.title)}</strong><span>${esc(f.caption)}</span><small>${esc(f.source)} · Click to enlarge</small></figcaption></figure>`;
+ const slots=new Map();figures.forEach((f,i)=>{const at=Math.min(blocks.length,Math.max(1,Math.round((i+1)*blocks.length/(figures.length+1))));slots.set(at,[...(slots.get(at)??[]),f]);});
+ return `<div class="sentence-legend"><span class="legend-orange">橙色：关联题错 1–3 次</span><span class="legend-red">红色：关联题错 4 次及以上</span><small>按解释句累计；答对后保留历史次数。</small></div><div class="evidence-notes" lang="en">${topic.introduction?`<p class="topic-introduction">${esc(topic.introduction)}</p>`:''}${blocks.map((b,i)=>render(b)+(slots.get(i+1)??[]).map(figure).join('')).join('')}</div>`;
 }
 export function explanationLinks(catalog,questionId){
  const ids=catalog.questions[questionId]?.sentences??[];

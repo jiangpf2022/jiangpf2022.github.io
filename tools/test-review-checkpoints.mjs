@@ -138,7 +138,7 @@ assert.equal(parseWritten('Attribute f(a) and relation (b) are data.').subparts,
 // Exercise the actual database backup validators with both old strings and new structured strings.
 const savedFetch=globalThis.fetch;
 try{
- globalThis.fetch=async url=>({json:async()=>read('database/'+String(url).replace('./','').split('?')[0])});
+ globalThis.fetch=async url=>({ok:true,json:async()=>read('database/'+String(url).replace('./','').split('?')[0])});
  const cp=await import('../blog-src/source/review/database/checkpoint.mjs');
  const exams=await import('../blog-src/source/review/database/exam.mjs');
  await cp.initialise(read('database/content.json'));await exams.initialise();
@@ -155,3 +155,25 @@ try{
 const sample=bank.questions[0],s=freshState();recordAttempt(s,sample,['Z']);recordAttempt(s,sample,sample.answer);
 const roundtrip=restoreState(s,data);assert.equal(roundtrip.attempts[sample.id].history.length,2);assert.equal(roundtrip.attempts[sample.id].wrongCount,1);assert.equal(roundtrip.attempts[sample.id].correct,true);
 console.log(`Review checkpoint checks passed: 10×30, ${bank.questions.filter(q=>q.multiple).length} multi-select, ${checks.length} independent calculations; all choice combinations, subparts, old-answer migration and state restoration.`);
+
+// Independent gap practice is appended, preserving every source question and old index.
+{
+const {mergeCheckpointBank}=await import('../blog-src/source/review/database/checkpoint.mjs');
+const extra=read('database/checkpoint-additions.json').questions,merged=mergeCheckpointBank(dbCp,extra);
+assert.equal(extra.length,24);assert.equal(merged.flatMap(c=>c.questions).length,374);
+const gapTopics=['044','045','051','060','065','066','070','072','088','089','090','091','092','093','094','095','096','097','098'];
+assert.deepEqual([...new Set(extra.flatMap(q=>q.relatedTopics))].sort(),gapTopics);
+const sourceTexts=new Set(dbCp.flatMap(c=>c.questions.map(q=>q.text.trim())));
+for(const c of merged){assert.ok(c.lesson>=1&&c.lesson<=10);assert.deepEqual(c.questions.slice(0,dbCp.find(x=>x.lesson===c.lesson).questions.length),dbCp.find(x=>x.lesson===c.lesson).questions);}
+for(const q of extra){assert.ok(!sourceTexts.has(q.text.trim()));assert.ok(q.origin==='independent');assert.ok(!/[\u4e00-\u9fff]/.test(q.text+q.solution));assert.ok(q.answers.length&&q.answers.every(a=>Object.hasOwn(q.choices,a)));assert.equal(q.multiple,q.answers.length>1);assert.ok(q.relatedTopics.every(id=>read('database/content.json').topics.some(t=>t.id===id)));}
+assert.throws(()=>mergeCheckpointBank(dbCp,[extra[0],extra[0]]));assert.throws(()=>mergeCheckpointBank(dbCp,[{...extra[0],lesson:11}]));
+const byTitle=title=>extra.find(q=>q.title===title),goldText=title=>{const q=byTitle(title);return q.choices[q.answers[0]];};
+assert.match(goldText('Cached index levels'),new RegExp(String((4-2)+Math.ceil(170/40))));
+assert.match(goldText('Recursive Grace hash join'),new RegExp(String((2*2+1)*(132+528))));
+assert.match(goldText('External-sort boundary'),new RegExp(String(2*90*2)));assert.match(goldText('External-sort boundary'),new RegExp(String(2*100*3)));
+assert.match(goldText('Block nested-loop orientation'),new RegExp(String(100+Math.ceil(100/10)*51)));
+assert.match(goldText('Weighted aggregation'),new RegExp(String((2*80+8*50)/10)));
+assert.match(goldText('CUBE row count'),new RegExp(String(3+2+2+1)));
+console.log('Independent DB practice passed: 24 English questions, 19 gap topics, source-order preservation, unique IDs and verified calculations.');
+
+}
