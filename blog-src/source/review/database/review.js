@@ -259,7 +259,7 @@
   async function init() {
     try {
       const response=await fetch('./content.json');if(!response.ok)throw new Error('复习内容暂时无法载入');data=await response.json();
-      examModule=await import('./exam.mjs');await examModule.initialise();
+      examModule=await import('./exam.mjs?v=mistakes-20261207');await examModule.initialise();
       checkpointModule=await import('./checkpoint.mjs');await checkpointModule.initialise(data);
       mistakeModule=await import('./mistake-practice.mjs');
       state=emptyState();

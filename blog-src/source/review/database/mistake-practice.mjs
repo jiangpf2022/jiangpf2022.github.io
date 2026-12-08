@@ -1,5 +1,5 @@
 import {mistakeQueue,summaryMarkup,mistakeRanking} from '../mistake-tools.mjs';
-import {gradePracticeSQL} from './exam.mjs';
+import {gradePracticeSQL} from './exam.mjs?v=mistakes-20261207';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let controller;
 export function entries(core,state,courses,exams){
