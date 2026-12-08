@@ -25,12 +25,12 @@ recomputes correctness against the checked-in answer key. Import explicitly asks
 before replacing local progress. This tool does not use the existing Supabase
 account or claim cross-device sync; users can export/import JSON backups.
 
-Free-response drills and exams are saved for self-assessment and are not graded.
+Free-response written drills and written exam questions use self-assessment. Choice, True/False and supported SQL work use the grading described below.
 Reference solutions are those provided in the uploaded PDF, not official keys.
 
 ## Lesson checkpoints
 
-All classroom/supplementary exercise pages are retained, including survey items.
+All 341 pages labelled Question are retained, including survey items. The 2026-12-08 audit additionally restored two L06 Practice groups and the L09 worked star-schema exercise that the original heading-based extraction missed.
 L08/L09 worked review problems and four explicitly labelled L07 adaptations are
 also included. The exact physical source-page inventory is asserted by
 `tools/test-database-review.mjs`:
@@ -42,14 +42,16 @@ also included. The exact physical source-page inventory is asserted by
 | L03 | 54 | 69–122 |
 | L04 | 69 | 108–176 |
 | L05 | 61 | 113–173 |
-| L06 | 40 | 122–161 |
+| L06 | 42 | Practice groups 5–15 / 16–19; questions 122–161 |
 | L07 | 4 | Adaptations from examples 16, 26, 33, 43 |
 | L08 | 49 | Worked questions 6/15; exercises 122–168 |
-| L09 | 3 | Worked questions 5/13/22 |
+| L09 | 4 | Worked questions 5/13/22; star-schema example 74–77 |
 | L10 | 14 | 45–58 |
 
-The 350 items contain 250 independently keyed choice questions, 97 written
-questions and three ungraded classroom surveys. The independent keys and 88
+The 353 source/adapted items contain 250 independently keyed choice questions, 100 written
+questions and three ungraded classroom surveys. Another 24 independent English questions
+bring the merged lesson checkpoint bank to 377. Restored Practice/Worked groups append
+after the previous 374-item sequence and retain a separate source ledger. The independent keys and 88
 written reference answers are in `tools/database-checkpoint-keys.json`; the other
 nine written items retain their worked source slides. These are reference
 solutions, not instructor-provided official keys. Every question has a source page
@@ -84,3 +86,5 @@ nonempty positive witness for every task. It also rejects known incorrect COUNT(
 split-object JSON matching, SUM(DISTINCT credits), and incomplete division queries.
 Core, checkpoint and exam mistakes share the mistake view, including corrected
 records. Export/import includes all three learning modes.
+
+Source coverage refers to the supplied PDF handouts. The online dbcourse Practice bank, lesson-unit exercises and official checkpoint quizzes have not been completely imported, so these counts do not establish complete official-bank coverage.

@@ -177,3 +177,19 @@ assert.match(goldText('CUBE row count'),new RegExp(String(3+2+2+1)));
 console.log('Independent DB practice passed: 24 English questions, 19 gap topics, source-order preservation, unique IDs and verified calculations.');
 
 }
+
+{
+ const {mergeCheckpointBank}=await import('../blog-src/source/review/database/checkpoint.mjs');
+ const source=read('database/checkpoint-source-additions.json').questions;
+ const full=mergeCheckpointBank(mergeCheckpointBank(dbCp,read('database/checkpoint-additions.json').questions),source);
+ assert.equal(full.flatMap(c=>c.questions).length,377);assert.equal(source.length,3);
+ for(const c of full){const previous=mergeCheckpointBank(dbCp,read('database/checkpoint-additions.json').questions).find(x=>x.lesson===c.lesson);assert.deepEqual(c.questions.slice(0,previous.questions.length),previous.questions);}
+ assert.deepEqual(source.map(q=>[q.lesson,q.page,q.subparts.length]),[[6,5,3],[6,16,2],[9,74,4]]);
+ for(const q of source){assert.equal(q.kind,'written');assert.equal(q.origin,'source-restored');assert.equal(q.sourceHasSolution,true);assert.ok(q.solution.length>300);assert.ok(q.solutionPages.length);assert.deepEqual(Object.keys(q.principles),q.subparts.map(p=>p.id));for(const p of [q.page,...q.solutionPages])readFileSync(root+`database/lectures/l${String(q.lesson).padStart(2,'0')}-p${String(p).padStart(3,'0')}.jpg`);}
+ // Independently enumerate minimal superkeys for the restored exercises.
+ const attrs=['A','B','C','D','E'],closure=(set,f)=>{const out=new Set(set);let changed;do{changed=false;for(const [lhs,rhs] of f)if([...lhs].every(a=>out.has(a)))for(const a of rhs)if(!out.has(a)){out.add(a);changed=true;}}while(changed);return out;};
+ const keys=f=>Array.from({length:31},(_,i)=>attrs.filter((_,j)=>(i+1)&(1<<j))).filter(s=>closure(s,f).size===5&&s.every((_,j)=>closure(s.filter((_,k)=>k!==j),f).size<5)).map(s=>s.join('')).sort();
+ assert.deepEqual(keys([['A','B'],['BC','E'],['ED','A']]),['ACD','BCD','CDE']);assert.deepEqual(keys([['AB','C'],['C','D'],['D','E'],['E','AB']]),['AB','C','D','E']);
+ assert.equal(closure('BC',[['A','B'],['DE','A']]).has('E'),false,'The displayed decomposition does not preserve BC→E');
+ console.log('Restored source practice passed: 3 exercises / 9 subparts, source images, independent key enumeration and dependency-preservation counterexample.');
+}

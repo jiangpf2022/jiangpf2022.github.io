@@ -59,6 +59,7 @@ const drillSchemas={
 drillSchemas['59-3']=drillSchemas['59-1'];
 
 export function checkpointSchema(q){
+ if(q.schemaId==='course-university')return universitySchema;
  if(q.lesson<=4&&(q.kind==='written'||universitySchema.tables.some(t=>new RegExp('\\b'+t.name+'\\b','i').test(q.text))))return universitySchema;
  if(q.lesson===10&&q.kind==='written')return /course_doc/.test(q.text)?jsonCourse:jsonInstructor;
  return null;

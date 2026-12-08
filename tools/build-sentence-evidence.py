@@ -579,6 +579,10 @@ def database_catalog():
  for q in json.loads((BASE/'database/checkpoint-additions.json').read_text())['questions']:
   key=f"cp:{q['lesson']}:{q['id']}"
   cat.bind(key,[cat.add(q['relatedTopics'][0],q['principle'],'audit-addition',key)],'independently authored gap practice principle')
+ for q in json.loads((BASE/'database/checkpoint-source-additions.json').read_text())['questions']:
+  key=f"cp:{q['lesson']}:{q['id']}";parts={p:[cat.add(t,text,'audit-addition',key)] for p,(t,text) in q['principles'].items()}
+  cat.bind(key,[sid for ids in parts.values() for sid in ids],'restored source Practice/Worked exercise, by subpart')
+  cat.question_map[key]['parts']=parts
  sqlpins={}
  for line in (ROOT/'tools/database-exam-sql-principles.txt').read_text().splitlines():
   if line and not line.startswith('#'):

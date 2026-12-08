@@ -38,3 +38,6 @@ await assert.rejects(()=>db.exec("INSERT INTO section VALUES ('CS101','2','Fall'
 await assert.rejects(()=>db.exec("INSERT INTO teaches VALUES ('i1','CS101','1','Spring',2026);"),/foreign key/i);
 await db.close();
 console.log(`Schema checks passed: 10 university tables / 39 fields; ${codeCount} checkpoint code questions; 36 exam SQL questions; 7 drills; executable composite foreign keys.`);
+const restoredStar=JSON.parse(readFileSync(new URL('checkpoint-source-additions.json',root),'utf8')).questions.find(q=>q.id==='L09-star-worked');
+assert.equal(checkpointSchema(restoredStar),universitySchema);
+assert.match(schemaMarkup(checkpointSchema(restoredStar),{text:restoredStar.text}),/takes/);

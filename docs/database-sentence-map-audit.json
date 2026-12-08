@@ -7963,6 +7963,78 @@
     ]
   },
   {
+    "question": "cp:6:L06-practice-1",
+    "basis": "restored source Practice/Worked exercise, by subpart",
+    "support": [
+      {
+        "topic": "051",
+        "text": "To enumerate all candidate keys, include every attribute absent from all FD right-hand sides, extend that mandatory core, and discard nonminimal supersets only after checking closures.",
+        "origin": "audit-addition",
+        "sourceQuestion": "cp:6:L06-practice-1"
+      },
+      {
+        "topic": "046",
+        "text": "3NF permits a nontrivial dependency with a nonsuperkey determinant when its right-side attribute is prime; BCNF requires every nontrivial determinant to be a superkey. A partial dependency violates 2NF only when the dependent attribute is non-prime.",
+        "origin": "audit-addition",
+        "sourceQuestion": "cp:6:L06-practice-1"
+      },
+      {
+        "topic": "051",
+        "text": "A BCNF decomposition must test projected FDs from the full original closure, prove each binary split lossless through its intersection, and test dependency preservation using the union of component projections.",
+        "origin": "audit-addition",
+        "sourceQuestion": "cp:6:L06-practice-1"
+      }
+    ]
+  },
+  {
+    "question": "cp:6:L06-practice-2",
+    "basis": "restored source Practice/Worked exercise, by subpart",
+    "support": [
+      {
+        "topic": "043",
+        "text": "When no attribute is mandatory by the missing-right-side test, start key enumeration with singleton closures, retain minimal superkeys, and test combinations of the remaining attributes to prove completeness.",
+        "origin": "audit-addition",
+        "sourceQuestion": "cp:6:L06-practice-2"
+      },
+      {
+        "topic": "047",
+        "text": "A relation satisfies BCNF when every nontrivial FD in a generating cover has a superkey determinant; a cycle of dependencies alone does not imply a violation.",
+        "origin": "audit-addition",
+        "sourceQuestion": "cp:6:L06-practice-2"
+      }
+    ]
+  },
+  {
+    "question": "cp:9:L09-star-worked",
+    "basis": "restored source Practice/Worked exercise, by subpart",
+    "support": [
+      {
+        "topic": "095",
+        "text": "Declare a fact table’s grain before selecting keys: one fact per student per section requires retaining section and term identity or an equivalent surrogate that does not collapse distinct source enrollments.",
+        "origin": "audit-addition",
+        "sourceQuestion": "cp:9:L09-star-worked"
+      },
+      {
+        "topic": "096",
+        "text": "Averages are non-additive measures: retain their additive numerator and an appropriate count, then divide aggregated sums; exclude missing measurements from the denominator unless the task explicitly defines another rule.",
+        "origin": "audit-addition",
+        "sourceQuestion": "cp:9:L09-star-worked"
+      },
+      {
+        "topic": "095",
+        "text": "A star joins a central fact table directly to denormalized dimensions, where descriptive attributes such as a course department’s building can be stored with the course dimension.",
+        "origin": "audit-addition",
+        "sourceQuestion": "cp:9:L09-star-worked"
+      },
+      {
+        "topic": "095",
+        "text": "For enrollment counts by course-department building, a star with building in course_dim needs fact→course_dim, whereas normalized takes→course→department requires two joins.",
+        "origin": "audit-addition",
+        "sourceQuestion": "cp:9:L09-star-worked"
+      }
+    ]
+  },
+  {
     "question": "exam:mock-1:1",
     "basis": "source exam subquestion principle",
     "support": [

@@ -1,0 +1,206 @@
+{
+  "version": 1,
+  "authorship": "Exercises restored from the supplied handouts; progressive solution pages are grouped into one exercise.",
+  "questions": [
+    {
+      "id": "L06-practice-1",
+      "lesson": 6,
+      "page": 5,
+      "title": "Practice 1: Closure, keys and BCNF",
+      "text": "Let R(A,B,C,D,E) have F={A→B, BC→E, ED→A}. Assume R is in 1NF.\n\n(a) Find all candidate keys and identify every prime attribute. Prove that no other minimal keys exist.\n(b) Find the highest normal form and justify why it does or does not satisfy 3NF and BCNF.\n(c) Give a lossless BCNF decomposition. Check dependencies projected onto every final component, and determine whether all original dependencies are preserved.",
+      "context": "Let R(A,B,C,D,E) have F={A→B, BC→E, ED→A}. Assume R is in 1NF.",
+      "subparts": [
+        {
+          "id": "a",
+          "prompt": "Find all candidate keys and identify every prime attribute. Prove that no other minimal keys exist."
+        },
+        {
+          "id": "b",
+          "prompt": "Find the highest normal form and justify why it does or does not satisfy 3NF and BCNF."
+        },
+        {
+          "id": "c",
+          "prompt": "Give a lossless BCNF decomposition. Check dependencies projected onto every final component, and determine whether all original dependencies are preserved."
+        }
+      ],
+      "choices": {},
+      "multiple": false,
+      "kind": "written",
+      "sourceKind": "课件 Practice / worked exercise",
+      "origin": "source-restored",
+      "sourceHasSolution": true,
+      "solutionPages": [
+        7,
+        11,
+        15
+      ],
+      "parameters": [],
+      "answers": null,
+      "answerNote": "",
+      "solution": "(a) C and D are absent from every FD right-hand side and must belong to every key. CD+=CD. Adding A, B or E yields ACD+=BCD+=CDE+=ABCDE. Thus the candidate keys are ACD, BCD and CDE; every attribute is prime. Any other key must contain CD and one of A/B/E, so it cannot be a different minimal key.\n\n(b) A+=AB, BC+=BCE, ED+=ABDE. None is a superkey of R, so the listed nontrivial dependencies violate BCNF. Every right-side attribute is prime, so these dependencies satisfy 3NF; the 3NF test may be checked on a generating cover. Highest normal form: 3NF. A→B is not a 2NF violation because B is prime.\n\n(c) Split on A→B into AB and ACDE. On ACDE, projected FDs include AC→E and ED→A, even though AC→E was not explicitly listed. Split ACDE on ED→A into ADE and CDE. Final components AB, ADE and CDE are in BCNF. The first intersection A determines AB, and the second intersection DE determines ADE, so both splits are lossless. Projected dependencies A→B and DE→A do not imply BC→E: closing BC under their union does not add E. The decomposition loses BC→E. Equivalent correctly checked decompositions are acceptable.",
+      "sourceFile": "l06-storage-and-indexing.pdf",
+      "contextPages": [],
+      "relatedTopics": [
+        "051",
+        "043",
+        "046",
+        "047",
+        "049",
+        "050"
+      ],
+      "principles": {
+        "a": [
+          "051",
+          "To enumerate all candidate keys, include every attribute absent from all FD right-hand sides, extend that mandatory core, and discard nonminimal supersets only after checking closures."
+        ],
+        "b": [
+          "046",
+          "3NF permits a nontrivial dependency with a nonsuperkey determinant when its right-side attribute is prime; BCNF requires every nontrivial determinant to be a superkey. A partial dependency violates 2NF only when the dependent attribute is non-prime."
+        ],
+        "c": [
+          "051",
+          "A BCNF decomposition must test projected FDs from the full original closure, prove each binary split lossless through its intersection, and test dependency preservation using the union of component projections."
+        ]
+      },
+      "sourcePages": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ]
+    },
+    {
+      "id": "L06-practice-2",
+      "lesson": 6,
+      "page": 16,
+      "title": "Practice 2: Does it need a split?",
+      "text": "Let R(A,B,C,D,E) have F={AB→C, C→D, D→E, E→AB}. Assume R is in 1NF.\n\n(a) Find every candidate key and justify completeness.\n(b) Determine the highest normal form. Is any BCNF split required? Explain.",
+      "context": "Let R(A,B,C,D,E) have F={AB→C, C→D, D→E, E→AB}. Assume R is in 1NF.",
+      "subparts": [
+        {
+          "id": "a",
+          "prompt": "Find every candidate key and justify completeness."
+        },
+        {
+          "id": "b",
+          "prompt": "Determine the highest normal form. Is any BCNF split required? Explain."
+        }
+      ],
+      "choices": {},
+      "multiple": false,
+      "kind": "written",
+      "sourceKind": "课件 Practice / worked exercise",
+      "origin": "source-restored",
+      "sourceHasSolution": true,
+      "solutionPages": [
+        19
+      ],
+      "parameters": [],
+      "answers": null,
+      "answerNote": "",
+      "solution": "(a) Following the dependency cycle gives C+=D+=E+=ABCDE. A+=A and B+=B, while AB+=ABCDE. Candidate keys: C, D, E and AB. Any attribute set containing C, D or E cannot be another minimal key unless it is that singleton; among subsets of AB, only AB is a key.\n\n(b) The determinants AB, C, D and E are all superkeys, so every FD in this generating cover satisfies BCNF and R is in BCNF. No split is required. A dependency cycle does not itself indicate a normal-form violation.",
+      "sourceFile": "l06-storage-and-indexing.pdf",
+      "contextPages": [],
+      "relatedTopics": [
+        "051",
+        "043",
+        "047"
+      ],
+      "principles": {
+        "a": [
+          "043",
+          "When no attribute is mandatory by the missing-right-side test, start key enumeration with singleton closures, retain minimal superkeys, and test combinations of the remaining attributes to prove completeness."
+        ],
+        "b": [
+          "047",
+          "A relation satisfies BCNF when every nontrivial FD in a generating cover has a superkey determinant; a cycle of dependencies alone does not imply a violation."
+        ]
+      },
+      "sourcePages": [
+        16,
+        17,
+        18,
+        19
+      ]
+    },
+    {
+      "id": "L09-star-worked",
+      "lesson": 9,
+      "page": 74,
+      "title": "A star for the university",
+      "text": "The registrar wants to reorganize takes, teaches, course, student, instructor and department for enrollment analytics. Design a star schema to answer how enrollments change over time and across course-department buildings. For this exercise, assume exactly one instructor per section and numeric grade-point values for all enrollments being averaged. These assumptions make the lecture example explicit.\n\n(a) State the grain of the fact table and explain how to distinguish different sections and terms for the same student and course.\n(b) Choose stored measures for enrollment totals and average grades, and give the correct aggregation for an average.\n(c) Describe student, instructor, course and term dimensions, including where the department building should be stored.\n(d) For enrollments per course-department building, compare the joins required by the star and by the original normalized schema.",
+      "context": "The registrar wants to reorganize takes, teaches, course, student, instructor and department for enrollment analytics. Design a star schema to answer how enrollments change over time and across course-department buildings. For this exercise, assume exactly one instructor per section and numeric grade-point values for all enrollments being averaged. These assumptions make the lecture example explicit.",
+      "subparts": [
+        {
+          "id": "a",
+          "prompt": "State the grain of the fact table and explain how to distinguish different sections and terms for the same student and course."
+        },
+        {
+          "id": "b",
+          "prompt": "Choose stored measures for enrollment totals and average grades, and give the correct aggregation for an average."
+        },
+        {
+          "id": "c",
+          "prompt": "Describe student, instructor, course and term dimensions, including where the department building should be stored."
+        },
+        {
+          "id": "d",
+          "prompt": "For enrollments per course-department building, compare the joins required by the star and by the original normalized schema."
+        }
+      ],
+      "choices": {},
+      "multiple": false,
+      "kind": "written",
+      "sourceKind": "课件 Practice / worked exercise",
+      "origin": "source-restored",
+      "sourceHasSolution": true,
+      "solutionPages": [
+        71,
+        77,
+        78
+      ],
+      "parameters": [],
+      "answers": null,
+      "answerNote": "",
+      "solution": "(a) One fact row represents one student taking one section, corresponding to a takes row. Preserve the full source identity (student ID, course_id, sec_id, semester, year), or assign a surrogate enrollment key while retaining those identities. Student/course/term dimension keys alone must not merge two distinct sections.\n\n(b) Store enrollment_count=1 and numeric grade_points for each fact. Total enrollments=SUM(enrollment_count); average grade=SUM(grade_points)/SUM(enrollment_count) under the stated all-graded assumption. If ungraded rows are retained, store or derive a separate graded count and use that denominator. Do not average subgroup averages without weights.\n\n(c) Use a student dimension with student identity, name and department; an instructor dimension with instructor identity, name and department; a course dimension with course identity, title, department, department building and credits; and a term dimension with semester and year. Denormalizing descriptive dimension attributes creates the star. Section identity remains available to preserve the fact grain.\n\n(d) The star joins enrollment_fact to course_dim once and groups by its building. The original normalized schema joins takes→course→department, requiring two joins. A snowflake that separates department from course reintroduces the extra dimension join. The course-department building is distinct from a classroom building.",
+      "sourceFile": "l09-recovery-warehouse.pdf",
+      "contextPages": [],
+      "relatedTopics": [
+        "095",
+        "096"
+      ],
+      "principles": {
+        "a": [
+          "095",
+          "Declare a fact table’s grain before selecting keys: one fact per student per section requires retaining section and term identity or an equivalent surrogate that does not collapse distinct source enrollments."
+        ],
+        "b": [
+          "096",
+          "Averages are non-additive measures: retain their additive numerator and an appropriate count, then divide aggregated sums; exclude missing measurements from the denominator unless the task explicitly defines another rule."
+        ],
+        "c": [
+          "095",
+          "A star joins a central fact table directly to denormalized dimensions, where descriptive attributes such as a course department’s building can be stored with the course dimension."
+        ],
+        "d": [
+          "095",
+          "For enrollment counts by course-department building, a star with building in course_dim needs fact→course_dim, whereas normalized takes→course→department requires two joins."
+        ]
+      },
+      "sourcePages": [
+        74,
+        75,
+        76,
+        77
+      ],
+      "schemaId": "course-university"
+    }
+  ]
+}

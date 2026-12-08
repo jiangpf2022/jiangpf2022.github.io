@@ -1,6 +1,6 @@
-import {notesMarkup,evidenceEntries,explanationLinks,focusSentence} from '../sentence-attention.mjs?v=illustrated-20261208';
+import {notesMarkup,evidenceEntries,explanationLinks,focusSentence,installSentencePopovers} from '../sentence-attention.mjs?v=hover-20261208a';
 import {mistakeRanking,mistakeQueue,summaryMarkup} from '../mistake-tools.mjs';
-import {STORAGE_KEY,freshState,grade,isAnswered,recordAttempt,examScore,restoreState,recordWrittenMistake} from './model.mjs?v=illustrated-20261208';
+import {STORAGE_KEY,freshState,grade,isAnswered,recordAttempt,examScore,restoreState,recordWrittenMistake} from './model.mjs?v=hover-20261208a';
 import {writtenMarkup,unpackWritten,writtenDisplay} from '../written-parts.mjs?v=checkpoint-20261207';
 
 const $=s=>document.querySelector(s),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -19,11 +19,12 @@ function stats(){
   $('#stats').innerHTML=[[`${read} / 61`,'知识点已读',read,61],[`${doneCore} / 183`,'配套选择题',doneCore,183],[`${cp.filter(q=>completed(q.id)).length} / 300`,'每课 Checkpoint',cp.filter(q=>completed(q.id)).length,300],[`${doneQuiz} / 122`,'Quiz 原题',doneQuiz,122],[`${exams} / 10`,'试卷已交卷',exams,10]].map(([n,t,a,b])=>`<div class="stat"><strong>${n}</strong><small>${t}</small>${progress(a,b)}</div>`).join('');
   $('#mistake-count').textContent=data.questions.filter(q=>isMistake(q.id)).length;
 }
-function mistakeEntries(){return evidenceEntries(evidence,data.questions.filter(q=>isMistake(q.id)).map(q=>{const a=state.attempts[q.id];return {id:q.id,topicIds:q.topicIds??(q.topic?[q.topic]:[]),wrongCount:Math.max(a.wrongCount??0,a.history.filter(h=>h.correct===false||h.wasWrong).length,1),pending:!mastered(q.id)}; })).map(e=>{
+function mistakeEntries(){return evidenceEntries(evidence,data.questions.filter(q=>isMistake(q.id)).map(q=>{const a=state.attempts[q.id];return {id:q.id,q,topicIds:q.topicIds??(q.topic?[q.topic]:[]),wrongCount:Math.max(a.wrongCount??0,a.history.filter(h=>h.correct===false||h.wasWrong).length,1),pending:!mastered(q.id)}; })).map(e=>{
  const a=state.attempts[e.id],parts=evidence.questions[e.id]?.parts;if(!parts||!a.partWrongCounts)return e;
  const targets={};for(const [p,n]of Object.entries(a.partWrongCounts))for(const id of parts[p]??[])targets[id]=(targets[id]??0)+n;
- return {...e,sentenceWrongCounts:targets};
+ return {...e,sentenceWrongCounts:targets,wrongPartIds:Object.keys(a.partWrongCounts).filter(p=>a.partWrongCounts[p]>0)};
  });}
+document.addEventListener('sentence-mistake-open',event=>{const id=event.detail;if(!data||!questions.has(id)||!isMistake(id))return;state.mistakeSession={ids:[id],index:0,done:{},prepared:{}};delete state.selected.mistakes;prepareMistake();navigate('mistakes');});
 function markWrittenWrong(a,part=null){recordWrittenMistake(a,part);}
 function isMistake(id){const a=state.attempts[id];return Boolean(a?.everNeedsReview||a?.history?.some(h=>h.correct===false)||a?.self===false||a?.selfScores?.some(v=>v!==null&&v<5));}
 function directory(query=''){
@@ -223,9 +224,9 @@ $('#import').addEventListener('change',async e=>{
   try{const file=e.target.files[0];if(!file)return;if(file.size>12*1024*1024)throw new Error('文件过大');const payload=JSON.parse(await file.text());if(payload.course!=='COMS-E6998')throw new Error('这不是 LLM 复习备份');const next=restoreState(payload.state,data);state=next;save();render();toast('已导入复习进度');}catch(error){toast(`导入失败：${error.message}`);}finally{e.target.value='';}
 });
 try{
-  const response=await fetch('./content.json?v=illustrated-20261208');if(!response.ok)throw new Error(`HTTP ${response.status}`);data=await response.json();const bankResponse=await fetch('./checkpoints.json?v=checkpoint-20261207');if(!bankResponse.ok)throw new Error('Checkpoint 题库加载失败');const bank=await bankResponse.json();data.checkpoints=bank.checkpoints;data.questions.push(...bank.questions);questions=new Map(data.questions.map(q=>[q.id,q]));[evidence,coverage]=await Promise.all(['sentence-evidence.json','coverage.json'].map(async path=>{const r=await fetch('./'+path+'?v=illustrated-20261208');if(!r.ok)throw new Error('复习索引加载失败');return r.json();}));
+  const response=await fetch('./content.json?v=hover-20261208a');if(!response.ok)throw new Error(`HTTP ${response.status}`);data=await response.json();const bankResponse=await fetch('./checkpoints.json?v=checkpoint-20261207');if(!bankResponse.ok)throw new Error('Checkpoint 题库加载失败');const bank=await bankResponse.json();data.checkpoints=bank.checkpoints;data.questions.push(...bank.questions);questions=new Map(data.questions.map(q=>[q.id,q]));[evidence,coverage]=await Promise.all(['sentence-evidence.json','coverage.json'].map(async path=>{const r=await fetch('./'+path+'?v=hover-20261208a');if(!r.ok)throw new Error('复习索引加载失败');return r.json();}));
   state=freshState();try{const raw=localStorage.getItem(STORAGE_KEY);if(raw)state=restoreState(JSON.parse(raw),data);}catch{toast('本地记录无法读取；可从备份恢复');}
-  render();setInterval(tick,1000);
+  installSentencePopovers();render();setInterval(tick,1000);
 }catch(error){view.innerHTML=`<div class="empty">复习内容暂时无法载入，请刷新重试。<br><a href="./review.pdf">打开完整 PDF</a><p class="help">${esc(error.message)}</p></div>`;view.setAttribute('aria-busy','false');}
 
 function coverageView(){

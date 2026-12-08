@@ -157,7 +157,7 @@
    if(e.type!=='exam'||e.q.kind!=='tf')return e;
    const s=state.exams[e.exam.id],partCounts=s.mistakes[e.q.id]?.partWrongCounts,targets={};
    for(const st of e.q.statements){const n=partCounts?.[st.id]??(s.submittedAt&&s.answers[e.q.id]?.[st.id]!==e.q.answers[st.id]?1:0);for(const id of evidence.questions[e.id]?.parts?.[st.id]??[])targets[id]=Math.max(targets[id]??0,n);}
-   return {...e,sentenceWrongCounts:targets};
+   return {...e,sentenceWrongCounts:targets,wrongPartIds:e.q.statements.filter(st=>(partCounts?.[st.id]??(s.submittedAt&&s.answers[e.q.id]?.[st.id]!==e.q.answers[st.id]?1:0))>0).map(st=>st.id)};
   });}
   function mistakeRecords(){return mappedMistakes(mistakeModule.entries(data,state,checkpointModule.list(),examModule.list()));}
   function renderMistakes() {
@@ -205,6 +205,7 @@
     else renderReader();
     $('#view').setAttribute('aria-busy','false');
   }
+  document.addEventListener('sentence-mistake-open',event=>{const id=event.detail;if(!data||!mistakeRecords().some(e=>e.id===id))return;state.mistakePractice={ids:[id],index:0,done:{},drafts:{},results:{}};save();go({mode:'mistakes',q:''});});
   document.addEventListener('click',(event)=>{
     if(!data) return;
     const el=event.target.closest('button,a[data-page]'); if(!el||el.disabled) return;
@@ -270,15 +271,16 @@
   async function init() {
     try {
       const response=await fetch('./content.json');if(!response.ok)throw new Error('复习内容暂时无法载入');data=await response.json();
-      examModule=await import('./exam.mjs?v=illustrated-20261208');await examModule.initialise();
-      checkpointModule=await import('./checkpoint.mjs?v=illustrated-20261208');await checkpointModule.initialise(data);
-      mistakeModule=await import('./mistake-practice.mjs?v=illustrated-20261208');
-      schemaModule=await import('./schema.mjs?v=illustrated-20261208');
-      writtenModule=await import('../written-parts.mjs?v=illustrated-20261208');
-      evidenceModule=await import('../sentence-attention.mjs?v=illustrated-20261208');
-      const er=await fetch('./sentence-evidence.json?v=illustrated-20261208');if(!er.ok)throw new Error('复习索引加载失败');evidence=await er.json();
+      examModule=await import('./exam.mjs?v=hover-20261208a');await examModule.initialise();
+      checkpointModule=await import('./checkpoint.mjs?v=hover-20261208a');await checkpointModule.initialise(data);
+      mistakeModule=await import('./mistake-practice.mjs?v=hover-20261208a');
+      schemaModule=await import('./schema.mjs?v=hover-20261208a');
+      writtenModule=await import('../written-parts.mjs?v=hover-20261208a');
+      evidenceModule=await import('../sentence-attention.mjs?v=hover-20261208a');
+      const er=await fetch('./sentence-evidence.json?v=hover-20261208a');if(!er.ok)throw new Error('复习索引加载失败');evidence=await er.json();
       state=emptyState();
       try { const stored=localStorage.getItem(KEY);if(stored)state=validState(JSON.parse(stored)); } catch {toast('无法读取已保存进度，可尝试导入之前的备份。');}
+      evidenceModule.installSentencePopovers();
       route=sanitizeRoute(location.hash.length>1?Object.fromEntries(new URLSearchParams(location.hash.slice(1))):state.last);
       render();
     } catch(error) {$('#view').innerHTML=`<div class="empty"><p>${escape(error.message)}</p><p>请刷新重试，或先<a href="./review.pdf">打开完整 PDF</a>复习。</p></div>`;$('#view').setAttribute('aria-busy','false');}
