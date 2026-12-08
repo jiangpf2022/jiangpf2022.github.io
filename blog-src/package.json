@@ -16,7 +16,8 @@
     "audit:visual-evidence": "node tools/audit-visual-evidence.mjs",
     "test:review-checkpoints": "node ../tools/test-review-checkpoints.mjs",
     "test:sentence-evidence": "node ../tools/test-sentence-evidence.mjs",
-    "test:llm-advanced-drills": "node ../tools/test-llm-advanced-drills.mjs"
+    "test:llm-advanced-drills": "node ../tools/test-llm-advanced-drills.mjs",
+    "test:source-exams": "node ../tools/test-source-exams.mjs"
   },
   "hexo": {
     "version": "7.2.0"

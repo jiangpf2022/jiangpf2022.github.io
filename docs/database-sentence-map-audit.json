@@ -11417,5 +11417,1139 @@
         "sourceQuestion": "sql-exam-audit"
       }
     ]
+  },
+  {
+    "question": "exam:dbcourse-final-online:1",
+    "basis": "reviewed course practice exam principle, by source subpart",
+    "support": [
+      {
+        "topic": "007",
+        "text": "A candidate key must be minimal; adding an attribute to an already unique key produces a nonminimal superkey.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-final-online:1"
+      },
+      {
+        "topic": "014",
+        "text": "The relation for a weak entity includes its owner key together with its discriminator in the primary key.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-final-online:1"
+      },
+      {
+        "topic": "020",
+        "text": "UNION removes duplicate rows across both inputs, whereas UNION ALL preserves their multiplicities.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-final-online:1"
+      },
+      {
+        "topic": "029",
+        "text": "RANK assigns equal ranks to ties and leaves gaps after the tied group.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-final-online:1"
+      },
+      {
+        "topic": "039",
+        "text": "REVOKE CASCADE removes grants that depend solely on the revoked grant chain.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-final-online:1"
+      }
+    ]
+  },
+  {
+    "question": "exam:dbcourse-final-online:2",
+    "basis": "reviewed course practice exam principle, by source subpart",
+    "support": [
+      {
+        "topic": "058",
+        "text": "In a cyclic scan larger than the LRU buffer, each block can be evicted before its next reference.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-final-online:2"
+      },
+      {
+        "topic": "069",
+        "text": "External merge sort creates ceil(b/M) initial runs and reduces the run count by a factor of up to M−1 per merge pass.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-final-online:2"
+      },
+      {
+        "topic": "073",
+        "text": "A selection using only attributes of one join input can be applied to that input before the join.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-final-online:2"
+      },
+      {
+        "topic": "089",
+        "text": "With force, committed updates have already reached disk, so the basic crash-recovery policy does not require REDO for them.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-final-online:2"
+      },
+      {
+        "topic": "101",
+        "text": "JSONB retains the last occurrence of a duplicate object key; ->> extracts that value as text.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-final-online:2"
+      }
+    ]
+  },
+  {
+    "question": "exam:dbcourse-final-online:3",
+    "basis": "reviewed course practice exam principle, by source subpart",
+    "support": [
+      {
+        "topic": "028",
+        "text": "Universal SQL queries can reject an entity with NOT EXISTS of a required item lacking a match; add an EXISTS guard when an empty requirement set must be excluded.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-final-online:3"
+      }
+    ]
+  },
+  {
+    "question": "exam:dbcourse-final-online:4",
+    "basis": "reviewed course practice exam principle, by source subpart",
+    "support": [
+      {
+        "topic": "023",
+        "text": "To find all per-group maxima, first aggregate at the requested grain and then keep every row equal to that group’s maximum, including ties.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-final-online:4"
+      },
+      {
+        "topic": "021",
+        "text": "A join to a relation with a composite key must match every component of that key to avoid combining unrelated rows.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-final-online:4"
+      }
+    ]
+  },
+  {
+    "question": "exam:dbcourse-final-online:5",
+    "basis": "reviewed course practice exam principle, by source subpart",
+    "support": [
+      {
+        "topic": "043",
+        "text": "A candidate key is a minimal set whose attribute closure reaches the whole relation.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-final-online:5"
+      },
+      {
+        "topic": "046",
+        "text": "A partial dependency of a non-prime attribute on a proper subset of a candidate key violates 2NF.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-final-online:5"
+      },
+      {
+        "topic": "046",
+        "text": "Check each proper subset of every candidate key for a dependency to a non-prime attribute.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-final-online:5"
+      },
+      {
+        "topic": "046",
+        "text": "A determinant that is a proper part of a candidate key can violate 2NF when its dependent attribute is non-prime.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-final-online:5"
+      }
+    ]
+  },
+  {
+    "question": "exam:dbcourse-final-online:6",
+    "basis": "reviewed course practice exam principle, by source subpart",
+    "support": [
+      {
+        "topic": "050",
+        "text": "A lossless BCNF split uses a violating dependency X→Y to form X∪Y and R−(Y−X); every retained fragment must be checked for BCNF.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-final-online:6"
+      },
+      {
+        "topic": "049",
+        "text": "Dependency preservation requires the union of dependencies projected onto the fragments to imply every original dependency.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-final-online:6"
+      }
+    ]
+  },
+  {
+    "question": "exam:dbcourse-final-online:7",
+    "basis": "reviewed course practice exam principle, by source subpart",
+    "support": [
+      {
+        "topic": "068",
+        "text": "Block nested-loop join costs b_outer + ceil(b_outer/(M−2)) × b_inner when two frames are reserved.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-final-online:7"
+      },
+      {
+        "topic": "068",
+        "text": "Compare complete nested-loop costs in both orientations, including the one-pass cost of the outer relation.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-final-online:7"
+      },
+      {
+        "topic": "068",
+        "text": "Increasing the outer-buffer capacity changes the number of inner scans through a ceiling, not a continuous ratio.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-final-online:7"
+      },
+      {
+        "topic": "068",
+        "text": "A smaller outer one-pass cost can outweigh a larger inner-read cost; compare both terms before explaining the cheaper orientation.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-final-online:7"
+      }
+    ]
+  },
+  {
+    "question": "exam:dbcourse-final-online:8",
+    "basis": "reviewed course practice exam principle, by source subpart",
+    "support": [
+      {
+        "topic": "075",
+        "text": "A non-NULL foreign-key join to a primary key preserves exactly one output match per referencing row.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-final-online:8"
+      },
+      {
+        "topic": "076",
+        "text": "The standard equality-join estimate is n_R n_S / max(V_R,V_S), under uniformity and value-set containment.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-final-online:8"
+      },
+      {
+        "topic": "076",
+        "text": "When the actual overlap has k values and each value is uniform, the join has k × (n_R/V_R) × (n_S/V_S) rows.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-final-online:8"
+      },
+      {
+        "topic": "076",
+        "text": "Uniform frequencies do not imply containment: the smaller distinct-value set may only partly overlap the larger one.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-final-online:8"
+      }
+    ]
+  },
+  {
+    "question": "exam:dbcourse-final-online:9",
+    "basis": "reviewed course practice exam principle, by source subpart",
+    "support": [
+      {
+        "topic": "081",
+        "text": "The precedence graph has one edge per ordered transaction pair with any intertransaction read/write or write/write conflict.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-final-online:9"
+      },
+      {
+        "topic": "081",
+        "text": "A directed cycle in the precedence graph rules out conflict serializability.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-final-online:9"
+      },
+      {
+        "topic": "083",
+        "text": "Recoverability requires the writer to commit before any transaction that read its value commits.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-final-online:9"
+      },
+      {
+        "topic": "083",
+        "text": "Repairing commit order can restore recoverability without removing a cycle among read/write conflicts.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-final-online:9"
+      }
+    ]
+  },
+  {
+    "question": "exam:dbcourse-final-online:10",
+    "basis": "reviewed course practice exam principle, by source subpart",
+    "support": [
+      {
+        "topic": "084",
+        "text": "An exclusive lock request waits for every other transaction holding a shared or exclusive lock on that item.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-final-online:10"
+      },
+      {
+        "topic": "085",
+        "text": "The wait-for graph has an edge from each blocked requester to each incompatible lock holder.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-final-online:10"
+      },
+      {
+        "topic": "085",
+        "text": "All transactions belonging to any directed cycle of the wait-for graph participate in a deadlock.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-final-online:10"
+      },
+      {
+        "topic": "085",
+        "text": "Under wound-wait, an older requester aborts a younger holder; a younger requester waits for an older holder.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-final-online:10"
+      }
+    ]
+  },
+  {
+    "question": "exam:dbcourse-final-online:11",
+    "basis": "reviewed course practice exam principle, by source subpart",
+    "support": [
+      {
+        "topic": "091",
+        "text": "During forward recovery analysis, committed and already-aborted transactions leave the undo-list; only unfinished transactions need UNDO.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-final-online:11"
+      },
+      {
+        "topic": "091",
+        "text": "After a checkpoint that flushed every dirty block, the basic REDO pass starts with update records after the checkpoint.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-final-online:11"
+      },
+      {
+        "topic": "092",
+        "text": "Undoing each logged update writes a compensation record, and completing rollback adds a transaction-abort record.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-final-online:11"
+      },
+      {
+        "topic": "091",
+        "text": "Do not undo a transaction that completed rollback before the crash; its compensation can precede a later committed update to the same item.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-final-online:11"
+      }
+    ]
+  },
+  {
+    "question": "exam:dbcourse-final-online:12",
+    "basis": "reviewed course practice exam principle, by source subpart",
+    "support": [
+      {
+        "topic": "098",
+        "text": "ROLLUP(country,city) returns distinct country-city groups, country subtotals and a grand total.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-final-online:12"
+      },
+      {
+        "topic": "096",
+        "text": "An additive fact measure is summed across all fact rows within the requested dimension group.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-final-online:12"
+      },
+      {
+        "topic": "095",
+        "text": "The grain of a fact table specifies the event or observation represented by one row, such as one hotel on one night.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-final-online:12"
+      },
+      {
+        "topic": "097",
+        "text": "ROLLUP follows the written dimension order; reversing two dimensions changes which subtotal groups appear.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-final-online:12"
+      }
+    ]
+  },
+  {
+    "question": "exam:dbcourse-final-online:13",
+    "basis": "reviewed course practice exam principle, by source subpart",
+    "support": [
+      {
+        "topic": "102",
+        "text": "Expand each JSON array element, filter the element’s category and aggregate across the parent documents at the requested group grain.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-final-online:13"
+      },
+      {
+        "topic": "101",
+        "text": "Use a numeric cast for decimal JSON amounts, and distinguish a missing object key from a present value.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-final-online:13"
+      }
+    ]
+  },
+  {
+    "question": "exam:dbcourse-midterm2-online:1",
+    "basis": "reviewed course practice exam principle, by source subpart",
+    "support": [
+      {
+        "topic": "055",
+        "text": "RAID 5 distributes parity across disks, removing the dedicated parity disk as a write bottleneck.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-midterm2-online:1"
+      }
+    ]
+  },
+  {
+    "question": "exam:dbcourse-midterm2-online:2",
+    "basis": "reviewed course practice exam principle, by source subpart",
+    "support": [
+      {
+        "topic": "068",
+        "text": "Indexed nested-loop join probes an index on the inner relation’s join attribute for every outer tuple.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-midterm2-online:2"
+      }
+    ]
+  },
+  {
+    "question": "exam:dbcourse-midterm2-online:3",
+    "basis": "reviewed course practice exam principle, by source subpart",
+    "support": [
+      {
+        "topic": "064",
+        "text": "For a composite B+ tree index, equality on the leading attribute followed by a range on the next yields a contiguous search interval.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-midterm2-online:3"
+      },
+      {
+        "topic": "083",
+        "text": "Recoverable schedules may contain dirty reads; they constrain the relative commits of the writer and reader.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-midterm2-online:3"
+      },
+      {
+        "topic": "058",
+        "text": "Clock replacement approximates LRU with reference bits and a moving hand, reducing recency-maintenance work.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-midterm2-online:3"
+      },
+      {
+        "topic": "062",
+        "text": "Deleting by clearing bits in a plain Bloom filter can remove evidence for other keys and introduce false negatives.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-midterm2-online:3"
+      }
+    ]
+  },
+  {
+    "question": "exam:dbcourse-midterm2-online:4",
+    "basis": "reviewed course practice exam principle, by source subpart",
+    "support": [
+      {
+        "topic": "060",
+        "text": "An indexed point lookup costs the index height plus the data-block fetches that follow the index traversal.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-midterm2-online:4"
+      },
+      {
+        "topic": "060",
+        "text": "A clustering-index range scan costs the index height plus the number of contiguous data blocks containing matches.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-midterm2-online:4"
+      },
+      {
+        "topic": "067",
+        "text": "For an AND predicate, a selective secondary index can fetch candidates and evaluate the remaining condition on those rows.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-midterm2-online:4"
+      },
+      {
+        "topic": "060",
+        "text": "Under the stated unclustered cost model, fetching n matching tuples costs index height plus n block transfers.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-midterm2-online:4"
+      }
+    ]
+  },
+  {
+    "question": "exam:dbcourse-midterm2-online:5",
+    "basis": "reviewed course practice exam principle, by source subpart",
+    "support": [
+      {
+        "topic": "068",
+        "text": "Tuple nested-loop join costs b_outer + n_outer × b_inner when the outer is scanned one row at a time.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-midterm2-online:5"
+      },
+      {
+        "topic": "068",
+        "text": "Block nested-loop join reserves two frames and rescans the inner once per ceil(b_outer/(M−2)) outer chunks.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-midterm2-online:5"
+      },
+      {
+        "topic": "068",
+        "text": "The whole outer relation fits when its block count is at most M−2.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-midterm2-online:5"
+      },
+      {
+        "topic": "068",
+        "text": "When the outer fits in memory, each input needs only one read, for b_outer+b_inner transfers.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-midterm2-online:5"
+      }
+    ]
+  },
+  {
+    "question": "exam:dbcourse-midterm2-online:6",
+    "basis": "reviewed course practice exam principle, by source subpart",
+    "support": [
+      {
+        "topic": "075",
+        "text": "Independent selectivities multiply; the course range interpolation uses (threshold−minimum)/(maximum−minimum).",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-midterm2-online:6"
+      },
+      {
+        "topic": "076",
+        "text": "For an equality join without a key constraint, the standard estimate divides the product of input sizes by the larger distinct-value count.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-midterm2-online:6"
+      },
+      {
+        "topic": "075",
+        "text": "Under uniformity, equality to one of V distinct values selects n/V rows.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-midterm2-online:6"
+      },
+      {
+        "topic": "076",
+        "text": "A histogram can expose unequal value frequencies that invalidate a uniformity-based equality estimate.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-midterm2-online:6"
+      }
+    ]
+  },
+  {
+    "question": "exam:dbcourse-midterm2-online:7",
+    "basis": "reviewed course practice exam principle, by source subpart",
+    "support": [
+      {
+        "topic": "081",
+        "text": "Conflicting operations belong to different transactions, access the same item and include at least one write.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-midterm2-online:7"
+      },
+      {
+        "topic": "081",
+        "text": "The order of a conflicting pair fixes a precedence edge and constrains every conflict-equivalent serial order.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-midterm2-online:7"
+      },
+      {
+        "topic": "081",
+        "text": "The minimum adjacent swaps to group transactions in a fixed serial order equals the number of cross-transaction inversions to remove.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-midterm2-online:7"
+      },
+      {
+        "topic": "081",
+        "text": "Swapping adjacent non-conflicting operations cannot reverse any conflicting pair.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-midterm2-online:7"
+      }
+    ]
+  },
+  {
+    "question": "exam:dbcourse-midterm2-online:8",
+    "basis": "reviewed course practice exam principle, by source subpart",
+    "support": [
+      {
+        "topic": "084",
+        "text": "Two-phase locking permits no new lock acquisition after the first lock release.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-midterm2-online:8"
+      },
+      {
+        "topic": "084",
+        "text": "Releasing one lock and then acquiring another violates two-phase locking even if every accessed item was locked.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-midterm2-online:8"
+      },
+      {
+        "topic": "082",
+        "text": "A transaction’s lock point is the instant it acquires its final lock.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-midterm2-online:8"
+      },
+      {
+        "topic": "084",
+        "text": "A valid 2PL ordering acquires all needed locks before starting to release them and locks each item before access.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-midterm2-online:8"
+      }
+    ]
+  },
+  {
+    "question": "exam:dbcourse-midterm2-online:9",
+    "basis": "reviewed course practice exam principle, by source subpart",
+    "support": [
+      {
+        "topic": "029",
+        "text": "Find each member’s maximum date over all their loans before testing whether a latest-date loan is still outstanding.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-midterm2-online:9"
+      },
+      {
+        "topic": "006",
+        "text": "Test a missing return date with IS NULL; an ordinary comparison with NULL is never TRUE.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-midterm2-online:9"
+      }
+    ]
+  },
+  {
+    "question": "exam:dbcourse-midterm2-online:10",
+    "basis": "reviewed course practice exam principle, by source subpart",
+    "support": [
+      {
+        "topic": "043",
+        "text": "Every attribute absent from all dependency right sides must occur in every candidate key; compute closures to test the remaining minimal choices.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-midterm2-online:10"
+      },
+      {
+        "topic": "047",
+        "text": "A relation can be in 3NF without BCNF when non-superkey determinants have prime attributes on the right.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-midterm2-online:10"
+      },
+      {
+        "topic": "046",
+        "text": "A prime attribute belongs to at least one candidate key; having only prime attributes makes every single-attribute FD satisfy 3NF.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-midterm2-online:10"
+      },
+      {
+        "topic": "047",
+        "text": "A nontrivial dependency violates BCNF exactly when its determinant is not a superkey.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-midterm2-online:10"
+      }
+    ]
+  },
+  {
+    "question": "exam:dbcourse-midterm2-online:11",
+    "basis": "reviewed course practice exam principle, by source subpart",
+    "support": [
+      {
+        "topic": "045",
+        "text": "A dependency is redundant when the other dependencies imply it; remove it while preserving an equivalent cover.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-midterm2-online:11"
+      },
+      {
+        "topic": "050",
+        "text": "3NF synthesis forms relations from a canonical cover and ensures that a candidate key occurs in a fragment to guarantee losslessness.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-midterm2-online:11"
+      }
+    ]
+  },
+  {
+    "question": "exam:dbcourse-midterm2-online:12",
+    "basis": "reviewed course practice exam principle, by source subpart",
+    "support": [
+      {
+        "topic": "028",
+        "text": "For every book of an author to qualify, reject that author if any book has no matching qualifying loan; different books may use different borrowers.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-midterm2-online:12"
+      },
+      {
+        "topic": "023",
+        "text": "Count base book rows once per author instead of counting repeated loan occurrences.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-midterm2-online:12"
+      }
+    ]
+  },
+  {
+    "question": "exam:dbcourse-midterm2-paper-1:1",
+    "basis": "reviewed course practice exam principle, by source subpart",
+    "support": [
+      {
+        "topic": "086",
+        "text": "READ COMMITTED permits a repeated read of the same row to observe a newer committed value, a non-repeatable read.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-midterm2-paper-1:1"
+      }
+    ]
+  },
+  {
+    "question": "exam:dbcourse-midterm2-paper-1:2",
+    "basis": "reviewed course practice exam principle, by source subpart",
+    "support": [
+      {
+        "topic": "078",
+        "text": "Durability requires a transaction reported as committed to survive a subsequent system failure.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-midterm2-paper-1:2"
+      }
+    ]
+  },
+  {
+    "question": "exam:dbcourse-midterm2-paper-1:3",
+    "basis": "reviewed course practice exam principle, by source subpart",
+    "support": [
+      {
+        "topic": "057",
+        "text": "A slotted page commonly grows the slot array from the front while variable-length records grow from the end.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-midterm2-paper-1:3"
+      },
+      {
+        "topic": "059",
+        "text": "A dense index has an entry for every search-key value, whereas a sparse index can have one entry per data block.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-midterm2-paper-1:3"
+      },
+      {
+        "topic": "073",
+        "text": "Pushing an expensive, weakly selective predicate below a join can increase work compared with evaluating it on the smaller join result.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-midterm2-paper-1:3"
+      },
+      {
+        "topic": "064",
+        "text": "A covering index stores extra columns and can require more maintenance work when those columns change.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-midterm2-paper-1:3"
+      }
+    ]
+  },
+  {
+    "question": "exam:dbcourse-midterm2-paper-1:4",
+    "basis": "reviewed course practice exam principle, by source subpart",
+    "support": [
+      {
+        "topic": "061",
+        "text": "A non-root B+ tree leaf holds at least ceil((n−1)/2) keys and an internal node at least ceil(n/2) pointers.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-midterm2-paper-1:4"
+      },
+      {
+        "topic": "061",
+        "text": "Splitting a B+ tree leaf copies the first key of the new right leaf into the parent as a separator.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-midterm2-paper-1:4"
+      },
+      {
+        "topic": "054",
+        "text": "With three levels, n child pointers per internal node and n−1 keys per leaf give n²(n−1) leaf keys at full capacity.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-midterm2-paper-1:4"
+      }
+    ]
+  },
+  {
+    "question": "exam:dbcourse-midterm2-paper-1:5",
+    "basis": "reviewed course practice exam principle, by source subpart",
+    "support": [
+      {
+        "topic": "069",
+        "text": "When the final merge is streamed into a join, external sorting costs b(2p+1) transfers for p merge passes, omitting the final sorted-file write.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-midterm2-paper-1:5"
+      },
+      {
+        "topic": "070",
+        "text": "A one-round partitioned hash join reads and writes both inputs during partitioning and reads them again for the join, costing 3(b_R+b_S).",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-midterm2-paper-1:5"
+      },
+      {
+        "topic": "077",
+        "text": "An interesting output order can make merge join cheaper overall by eliminating a later sort.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-midterm2-paper-1:5"
+      }
+    ]
+  },
+  {
+    "question": "exam:dbcourse-midterm2-paper-1:6",
+    "basis": "reviewed course practice exam principle, by source subpart",
+    "support": [
+      {
+        "topic": "075",
+        "text": "A uniform equality selection keeps 1/V of a relation, and a foreign-key join retains the same fraction of referencing rows.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-midterm2-paper-1:6"
+      },
+      {
+        "topic": "077",
+        "text": "Compare join orders using their intermediate-result sizes; omit the identical final result when it is common to every plan.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-midterm2-paper-1:6"
+      },
+      {
+        "topic": "077",
+        "text": "A bushy plan can join two intermediate results, while a left-deep plan requires the right input of every join to be a base relation.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-midterm2-paper-1:6"
+      }
+    ]
+  },
+  {
+    "question": "exam:dbcourse-midterm2-paper-1:7",
+    "basis": "reviewed course practice exam principle, by source subpart",
+    "support": [
+      {
+        "topic": "081",
+        "text": "Write/write conflicts on the same item create precedence edges even when every write is blind.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-midterm2-paper-1:7"
+      },
+      {
+        "topic": "081",
+        "text": "Opposing precedence edges form a cycle and disprove conflict serializability.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-midterm2-paper-1:7"
+      },
+      {
+        "topic": "082",
+        "text": "For schedules containing only blind writes, view equivalence requires matching final writers, allowing some schedules with conflict cycles.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-midterm2-paper-1:7"
+      }
+    ]
+  },
+  {
+    "question": "exam:dbcourse-midterm2-paper-1:8",
+    "basis": "reviewed course practice exam principle, by source subpart",
+    "support": [
+      {
+        "topic": "084",
+        "text": "A shared-lock request waits for an incompatible exclusive-lock holder.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-midterm2-paper-1:8"
+      },
+      {
+        "topic": "085",
+        "text": "A wait-for chain without a directed cycle is not a deadlock; its unblocked end can finish first.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-midterm2-paper-1:8"
+      },
+      {
+        "topic": "085",
+        "text": "Under wound-wait, a younger transaction requesting a lock from an older holder waits instead of aborting the holder.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-midterm2-paper-1:8"
+      }
+    ]
+  },
+  {
+    "question": "exam:dbcourse-midterm2-paper-1:9",
+    "basis": "reviewed course practice exam principle, by source subpart",
+    "support": [
+      {
+        "topic": "029",
+        "text": "LAG(order_date) partitioned by customer and ordered by date yields the preceding order date, with NULL for the first order.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-midterm2-paper-1:9"
+      }
+    ]
+  },
+  {
+    "question": "exam:dbcourse-midterm2-paper-1:10",
+    "basis": "reviewed course practice exam principle, by source subpart",
+    "support": [
+      {
+        "topic": "043",
+        "text": "Attributes absent from all FD right sides must be in every key; their combined closure can establish the unique candidate key.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-midterm2-paper-1:10"
+      },
+      {
+        "topic": "046",
+        "text": "A partial dependency from part of a composite key to a non-prime attribute prevents 2NF.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-midterm2-paper-1:10"
+      },
+      {
+        "topic": "046",
+        "text": "To justify failure of 2NF, identify both the proper key subset and its non-prime dependent attribute.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-midterm2-paper-1:10"
+      }
+    ]
+  },
+  {
+    "question": "exam:dbcourse-midterm2-paper-1:11",
+    "basis": "reviewed course practice exam principle, by source subpart",
+    "support": [
+      {
+        "topic": "050",
+        "text": "A lossless BCNF decomposition separates each non-superkey determinant with its dependents and retains a fragment containing the original key.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-midterm2-paper-1:11"
+      },
+      {
+        "topic": "049",
+        "text": "A decomposition can preserve every original dependency yet fail BCNF inside one or more fragments.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-midterm2-paper-1:11"
+      }
+    ]
+  },
+  {
+    "question": "exam:dbcourse-midterm2-paper-1:12",
+    "basis": "reviewed course practice exam principle, by source subpart",
+    "support": [
+      {
+        "topic": "025",
+        "text": "Exclude customers with any forbidden-category purchase using an antijoin or NOT EXISTS correlated across all their orders.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-midterm2-paper-1:12"
+      },
+      {
+        "topic": "023",
+        "text": "Count distinct product identifiers per customer, keeping different customer identifiers separate even when names are equal.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-midterm2-paper-1:12"
+      }
+    ]
+  },
+  {
+    "question": "exam:dbcourse-midterm2-paper-2:1",
+    "basis": "reviewed course practice exam principle, by source subpart",
+    "support": [
+      {
+        "topic": "085",
+        "text": "Under wait-die, an older requester waits for a younger holder, while a younger requester aborts rather than waiting for an older one.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-midterm2-paper-2:1"
+      }
+    ]
+  },
+  {
+    "question": "exam:dbcourse-midterm2-paper-2:2",
+    "basis": "reviewed course practice exam principle, by source subpart",
+    "support": [
+      {
+        "topic": "070",
+        "text": "Hash skew sends all rows with a frequent join key to one partition, which may overflow available build memory.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-midterm2-paper-2:2"
+      }
+    ]
+  },
+  {
+    "question": "exam:dbcourse-midterm2-paper-2:3",
+    "basis": "reviewed course practice exam principle, by source subpart",
+    "support": [
+      {
+        "topic": "053",
+        "text": "Wear leveling distributes writes across flash cells to avoid exhausting a small set of cells early.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-midterm2-paper-2:3"
+      },
+      {
+        "topic": "087",
+        "text": "PostgreSQL SERIALIZABLE may abort a transaction for a serialization failure, including at commit, so applications must retry.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-midterm2-paper-2:3"
+      },
+      {
+        "topic": "086",
+        "text": "Snapshot isolation reads a consistent committed snapshot from the start of the transaction.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-midterm2-paper-2:3"
+      },
+      {
+        "topic": "071",
+        "text": "A demand-driven iterator pipeline obtains the next output row by recursively asking its input operator for the next row.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-midterm2-paper-2:3"
+      }
+    ]
+  },
+  {
+    "question": "exam:dbcourse-midterm2-paper-2:4",
+    "basis": "reviewed course practice exam principle, by source subpart",
+    "support": [
+      {
+        "topic": "062",
+        "text": "A static hash index chains overflow blocks when more entries hash to a bucket than its primary block can hold.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-midterm2-paper-2:4"
+      },
+      {
+        "topic": "062",
+        "text": "A lookup follows only its hashed bucket’s overflow chain, stopping when the key is found or the chain ends.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-midterm2-paper-2:4"
+      },
+      {
+        "topic": "062",
+        "text": "With evenly distributed keys, avoiding overflow requires at least ceil(key_count/bucket_capacity) buckets.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-midterm2-paper-2:4"
+      }
+    ]
+  },
+  {
+    "question": "exam:dbcourse-midterm2-paper-2:5",
+    "basis": "reviewed course practice exam principle, by source subpart",
+    "support": [
+      {
+        "topic": "070",
+        "text": "A one-round partitioned hash join costs three transfers per block across both inputs.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-midterm2-paper-2:5"
+      },
+      {
+        "topic": "070",
+        "text": "If a build partition does not fit in memory, another partitioning round adds a read and write for each repartitioned block.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-midterm2-paper-2:5"
+      },
+      {
+        "topic": "070",
+        "text": "With roughly M−1 partitions and about M build frames, a one-round hash join can handle a build input on the order of M² blocks under uniformity.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-midterm2-paper-2:5"
+      }
+    ]
+  },
+  {
+    "question": "exam:dbcourse-midterm2-paper-2:6",
+    "basis": "reviewed course practice exam principle, by source subpart",
+    "support": [
+      {
+        "topic": "075",
+        "text": "A uniform equality selection on one of V values returns about n/V rows.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-midterm2-paper-2:6"
+      },
+      {
+        "topic": "023",
+        "text": "Grouping by a single non-NULL attribute produces one group per distinct value present.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-midterm2-paper-2:6"
+      },
+      {
+        "topic": "077",
+        "text": "The optimizer should retain an interesting order when its higher join cost avoids an even larger final-sort cost.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-midterm2-paper-2:6"
+      }
+    ]
+  },
+  {
+    "question": "exam:dbcourse-midterm2-paper-2:7",
+    "basis": "reviewed course practice exam principle, by source subpart",
+    "support": [
+      {
+        "topic": "083",
+        "text": "A read is dirty when its source write belongs to a transaction that has not yet committed.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-midterm2-paper-2:7"
+      },
+      {
+        "topic": "083",
+        "text": "Dirty reads can still be recoverable when every reader commits after the transaction it read from.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-midterm2-paper-2:7"
+      },
+      {
+        "topic": "083",
+        "text": "Aborting a writer forces transactions that consumed its uncommitted data to abort recursively, causing cascading rollback.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-midterm2-paper-2:7"
+      }
+    ]
+  },
+  {
+    "question": "exam:dbcourse-midterm2-paper-2:8",
+    "basis": "reviewed course practice exam principle, by source subpart",
+    "support": [
+      {
+        "topic": "080",
+        "text": "An interleaved read can combine one updated value with another old value and observe an inconsistent aggregate.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-midterm2-paper-2:8"
+      },
+      {
+        "topic": "084",
+        "text": "Holding an exclusive lock until transaction end blocks a later shared read of the uncommitted value.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-midterm2-paper-2:8"
+      },
+      {
+        "topic": "084",
+        "text": "Strict locking makes the reader observe the completed transfer and preserves the aggregate in the corresponding serial order.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-midterm2-paper-2:8"
+      }
+    ]
+  },
+  {
+    "question": "exam:dbcourse-midterm2-paper-2:9",
+    "basis": "reviewed course practice exam principle, by source subpart",
+    "support": [
+      {
+        "topic": "021",
+        "text": "Find reciprocal routes by matching origin to the other flight’s destination and destination to its origin, then order the two codes and remove duplicates.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-midterm2-paper-2:9"
+      }
+    ]
+  },
+  {
+    "question": "exam:dbcourse-midterm2-paper-2:10",
+    "basis": "reviewed course practice exam principle, by source subpart",
+    "support": [
+      {
+        "topic": "043",
+        "text": "For an assignment relation, combine the identifiers of the assigned entities and check closure to establish the candidate key.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-midterm2-paper-2:10"
+      },
+      {
+        "topic": "046",
+        "text": "A non-prime attribute depending on either component of a composite key creates a partial dependency and prevents 2NF.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-midterm2-paper-2:10"
+      },
+      {
+        "topic": "046",
+        "text": "A determinant that is only part of a candidate key cannot determine a non-prime attribute in 2NF.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-midterm2-paper-2:10"
+      }
+    ]
+  },
+  {
+    "question": "exam:dbcourse-midterm2-paper-2:11",
+    "basis": "reviewed course practice exam principle, by source subpart",
+    "support": [
+      {
+        "topic": "043",
+        "text": "Find a candidate key by including every attribute absent from FD right sides and closing it under the dependencies.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-midterm2-paper-2:11"
+      },
+      {
+        "topic": "049",
+        "text": "A binary decomposition is lossless when the shared attributes determine all attributes of at least one side; apply this criterion at each join.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-midterm2-paper-2:11"
+      },
+      {
+        "topic": "049",
+        "text": "Check dependency preservation using projected dependencies; shared attributes that guarantee losslessness do not automatically preserve every FD.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-midterm2-paper-2:11"
+      }
+    ]
+  },
+  {
+    "question": "exam:dbcourse-midterm2-paper-2:12",
+    "basis": "reviewed course practice exam principle, by source subpart",
+    "support": [
+      {
+        "topic": "028",
+        "text": "A nonempty universal query needs an EXISTS guard as well as NOT EXISTS of a booked passenger lacking a reverse-flight booking.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-midterm2-paper-2:12"
+      },
+      {
+        "topic": "006",
+        "text": "Exclude NULL and equal endpoints explicitly when opposite-direction flights require two distinct known airports.",
+        "origin": "audit-addition",
+        "sourceQuestion": "exam:dbcourse-midterm2-paper-2:12"
+      }
+    ]
   }
 ]

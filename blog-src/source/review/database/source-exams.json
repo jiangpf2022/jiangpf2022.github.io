@@ -1,0 +1,2070 @@
+{
+  "version": 1,
+  "exams": [
+    {
+      "id": "dbcourse-final-online",
+      "title": "Final · Electronic · Hotel Chain",
+      "family": "hotel",
+      "minutes": 120,
+      "notice": "13 questions · 54 points · 120 minutes. Questions are transcribed from the online practice; solutions are independently worked study references.",
+      "source": "dbcourse · Practice Final · online",
+      "solutionSource": "Independently worked reference solutions, not an official electronic-paper answer key.",
+      "schema": "hotel(hotel_id*,name,city,country); room(hotel_id*,room_no*,room_type,rate); guest(guest_id*,name,country); stay(stay_id*,guest_id,hotel_id,room_no,check_in,nights); folio(folio_id*,bill JSONB). room.hotel_id references hotel; stay.guest_id references guest; stay.(hotel_id,room_no) references the composite room key. All ordinary SQL columns are non-NULL. JSON keys may be absent. Q8 and Q12 use their own explicitly stated statistics/tables.",
+      "questions": [
+        {
+          "id": 1,
+          "title": "True or False",
+          "text": "Mark every statement True or False.",
+          "solution": "(a) False: a candidate key is minimal; either unique attribute suffices. (b) False: include hotel_id and room_no. (c) True: UNION removes duplicates. (d) False: RANK gives 1,1,3. (e) False, assuming the stated grant chain is the only source of access: CASCADE removes the dependent grant.",
+          "kind": "tf",
+          "points": 5,
+          "statements": [
+            {
+              "id": "a",
+              "text": "In guest(guest_id,email,name), no two guests share a guest_id and no two share an email. {guest_id,email} is a candidate key."
+            },
+            {
+              "id": "b",
+              "text": "room is a weak entity set identified through hotel, with room_no as discriminator. room has room_no alone as its primary key."
+            },
+            {
+              "id": "c",
+              "text": "hotel.city contains Lisbon, Lisbon, Porto; office.city contains Porto, Porto, Oslo. SELECT city FROM hotel UNION SELECT city FROM office returns 3 rows."
+            },
+            {
+              "id": "d",
+              "text": "For rates 215,215,175 euros, rank() OVER (ORDER BY rate DESC) returns 1,1,2."
+            },
+            {
+              "id": "e",
+              "text": "The owner grants SELECT on room to ana WITH GRANT OPTION; ana grants it to ben. After REVOKE SELECT ON room FROM ana CASCADE, ben can still read room."
+            }
+          ],
+          "answers": {
+            "a": false,
+            "b": false,
+            "c": true,
+            "d": false,
+            "e": false
+          },
+          "topic": "007",
+          "principles": {
+            "a": [
+              "007",
+              "A candidate key must be minimal; adding an attribute to an already unique key produces a nonminimal superkey."
+            ],
+            "b": [
+              "014",
+              "The relation for a weak entity includes its owner key together with its discriminator in the primary key."
+            ],
+            "c": [
+              "020",
+              "UNION removes duplicate rows across both inputs, whereas UNION ALL preserves their multiplicities."
+            ],
+            "d": [
+              "029",
+              "RANK assigns equal ranks to ties and leaves gaps after the tied group."
+            ],
+            "e": [
+              "039",
+              "REVOKE CASCADE removes grants that depend solely on the revoked grant chain."
+            ]
+          }
+        },
+        {
+          "id": 2,
+          "title": "True or False",
+          "text": "Mark every statement True or False.",
+          "solution": "(a) True: reuse distance 39 exceeds capacity 30. (b) True: ceil(2300/21)=110 initial runs; fan-in 20 gives 110→6→1. (c) True: the selection depends on only one input. (d) True for the stated basic force policy. (e) False: JSONB retains the last duplicate key, returning text 5.",
+          "kind": "tf",
+          "points": 5,
+          "statements": [
+            {
+              "id": "a",
+              "text": "A file of 40 blocks is scanned cyclically and the buffer has 30 frames. Under LRU, every read after the first pass is a miss."
+            },
+            {
+              "id": "b",
+              "text": "External sort-merge sorts 2,300 blocks with M=21. After initial runs, it needs exactly two merge passes."
+            },
+            {
+              "id": "c",
+              "text": "For a condition theta using only hotel attributes absent from room: sigma[theta](hotel NATURAL JOIN room) = sigma[theta](hotel) NATURAL JOIN room."
+            },
+            {
+              "id": "d",
+              "text": "Under force, every block changed by a transaction is written before commit. No committed update needs REDO after a crash."
+            },
+            {
+              "id": "e",
+              "text": "SELECT '{\"floor\":3,\"floor\":5}'::jsonb ->> 'floor' returns 3."
+            }
+          ],
+          "answers": {
+            "a": true,
+            "b": true,
+            "c": true,
+            "d": true,
+            "e": false
+          },
+          "topic": "058",
+          "principles": {
+            "a": [
+              "058",
+              "In a cyclic scan larger than the LRU buffer, each block can be evicted before its next reference."
+            ],
+            "b": [
+              "069",
+              "External merge sort creates ceil(b/M) initial runs and reduces the run count by a factor of up to M−1 per merge pass."
+            ],
+            "c": [
+              "073",
+              "A selection using only attributes of one join input can be applied to that input before the join."
+            ],
+            "d": [
+              "089",
+              "With force, committed updates have already reached disk, so the basic crash-recovery policy does not require REDO for them."
+            ],
+            "e": [
+              "101",
+              "JSONB retains the last occurrence of a duplicate object key; ->> extracts that value as text."
+            ]
+          }
+        },
+        {
+          "id": 3,
+          "title": "Every hotel in the home country",
+          "text": "Find guests who have stayed at every hotel of the chain in their own country. Stays in other countries neither help nor hurt. Exclude a guest whose country has no chain hotel. Return guest_id and name, each guest once.",
+          "solution": "SELECT g.guest_id,g.name FROM guest g WHERE EXISTS (SELECT 1 FROM hotel h WHERE h.country=g.country) AND NOT EXISTS (SELECT 1 FROM hotel h WHERE h.country=g.country AND NOT EXISTS (SELECT 1 FROM stay s WHERE s.guest_id=g.guest_id AND s.hotel_id=h.hotel_id))\n\nGuard against vacuous truth with EXISTS; double NOT EXISTS expresses every required hotel without duplicating guests.",
+          "kind": "sql",
+          "points": 4,
+          "referenceSql": "SELECT g.guest_id,g.name FROM guest g WHERE EXISTS (SELECT 1 FROM hotel h WHERE h.country=g.country) AND NOT EXISTS (SELECT 1 FROM hotel h WHERE h.country=g.country AND NOT EXISTS (SELECT 1 FROM stay s WHERE s.guest_id=g.guest_id AND s.hotel_id=h.hotel_id))",
+          "topic": "028",
+          "principles": {
+            "0": [
+              "028",
+              "Universal SQL queries can reject an entity with NOT EXISTS of a required item lacking a match; add an EXISTS guard when an empty requirement set must be excluded."
+            ]
+          }
+        },
+        {
+          "id": 4,
+          "title": "Top revenue room types",
+          "text": "For each hotel, return every room type tied for the most revenue: sum(nights × room rate) over its stays. Return hotel_id, room_type and that total, in that order. Exclude hotels without stays.",
+          "solution": "WITH revenue AS (SELECT s.hotel_id,r.room_type,sum(s.nights*r.rate) AS total FROM stay s JOIN room r ON r.hotel_id=s.hotel_id AND r.room_no=s.room_no GROUP BY s.hotel_id,r.room_type) SELECT hotel_id,room_type,total FROM revenue x WHERE total=(SELECT max(y.total) FROM revenue y WHERE y.hotel_id=x.hotel_id)\n\nJoin room on BOTH key columns; aggregate within hotel and type, then keep every maximum tie.",
+          "kind": "sql",
+          "points": 4,
+          "referenceSql": "WITH revenue AS (SELECT s.hotel_id,r.room_type,sum(s.nights*r.rate) AS total FROM stay s JOIN room r ON r.hotel_id=s.hotel_id AND r.room_no=s.room_no GROUP BY s.hotel_id,r.room_type) SELECT hotel_id,room_type,total FROM revenue x WHERE total=(SELECT max(y.total) FROM revenue y WHERE y.hotel_id=x.hotel_id)",
+          "topic": "023",
+          "principles": {
+            "0": [
+              "023",
+              "To find all per-group maxima, first aggregate at the requested grain and then keep every row equal to that group’s maximum, including ties."
+            ],
+            "1": [
+              "021",
+              "A join to a relation with a composite key must match every component of that key to avoid combining unrelated rows."
+            ]
+          }
+        },
+        {
+          "id": 5,
+          "title": "Candidate keys and partial dependencies",
+          "text": "S(V,W,X,Y,Z) has VW → XYZ, X → V, W → Z, and only their implications.",
+          "solution": "VW and WX are the minimal keys. W is a proper subset of either key and determines non-prime Z, violating 2NF; the strongest form is 1NF. X→V has a prime right side and is not the partial non-prime dependency at issue.",
+          "kind": "composite",
+          "points": 4,
+          "subparts": [
+            {
+              "id": "a",
+              "prompt": "Which is the complete list of candidate keys?",
+              "answer": "D",
+              "type": "choice",
+              "choices": {
+                "A": "{V,W}, {W,X} and {V,X}",
+                "B": "{V,W} only",
+                "C": "{W} alone",
+                "D": "{V,W} and {W,X}"
+              }
+            },
+            {
+              "id": "b",
+              "prompt": "What is the strongest normal form?",
+              "answer": "C",
+              "type": "choice",
+              "choices": {
+                "A": "3NF",
+                "B": "BCNF",
+                "C": "1NF",
+                "D": "2NF"
+              }
+            },
+            {
+              "id": "c",
+              "prompt": "Which given dependency violates 2NF?",
+              "answer": "A",
+              "type": "choice",
+              "choices": {
+                "A": "W → Z",
+                "B": "VW → XYZ",
+                "C": "None of the three",
+                "D": "X → V"
+              }
+            },
+            {
+              "id": "d",
+              "prompt": "Why does that dependency violate 2NF?",
+              "answer": "A",
+              "type": "choice",
+              "choices": {
+                "A": "Part of a key determines a non-prime attribute",
+                "B": "Its left side fails to be a superkey",
+                "C": "A non-prime attribute depends on a non-prime one",
+                "D": "Its right side belongs to no candidate key"
+              }
+            }
+          ],
+          "topic": "043",
+          "context": "S(V,W,X,Y,Z) has VW → XYZ, X → V, W → Z, and only their implications.",
+          "principles": {
+            "a": [
+              "043",
+              "A candidate key is a minimal set whose attribute closure reaches the whole relation."
+            ],
+            "b": [
+              "046",
+              "A partial dependency of a non-prime attribute on a proper subset of a candidate key violates 2NF."
+            ],
+            "c": [
+              "046",
+              "Check each proper subset of every candidate key for a dependency to a non-prime attribute."
+            ],
+            "d": [
+              "046",
+              "A determinant that is a proper part of a candidate key can violate 2NF when its dependent attribute is non-prime."
+            ]
+          }
+        },
+        {
+          "id": 6,
+          "title": "Dependency-preserving BCNF",
+          "text": "roster(room_no,floor,supervisor,supervisor_phone,cleaner_id,shift) records one row per cleaner assigned to a room. FDs:\nroom_no → floor\nfloor → supervisor\nsupervisor → supervisor_phone\n(room_no,cleaner_id) → shift\nDecompose into BCNF with a lossless join, keeping each given dependency checkable within one fragment.",
+          "solution": "One solution: (room_no,floor); (floor,supervisor); (supervisor,supervisor_phone); (room_no,cleaner_id,shift). Each determinant is a key of its fragment. Split supervisor→supervisor_phone first, then floor→supervisor, then room_no→floor: each intersection determines one side, proving losslessness. Every original FD is contained in a fragment.",
+          "kind": "written",
+          "points": 4,
+          "topic": "050",
+          "principles": {
+            "0": [
+              "050",
+              "A lossless BCNF split uses a violating dependency X→Y to form X∪Y and R−(Y−X); every retained fragment must be checked for BCNF."
+            ],
+            "1": [
+              "049",
+              "Dependency preservation requires the union of dependencies projected onto the fragments to imply every original dependency."
+            ]
+          }
+        },
+        {
+          "id": 7,
+          "title": "Block nested-loop cost",
+          "text": "guest: 24,480 rows in 1,224 blocks; stay: 211,500 rows in 14,100 blocks. Join on guest_id, without an index. Count block reads with an empty initial buffer; omit result writes. Of M frames, M−2 hold the outer, one the inner and one the output.",
+          "solution": "Use b_outer + ceil(b_outer/(M−2)) × b_inner. (a) 1224 + 23×14100 = 325524. (b) 14100 + 262×1224 = 334788. (c) 1224 + 12×14100 = 170424. (d) The guest-outer plan actually reads its inner for MORE transfers (324300 vs 320688); its smaller outer one-pass cost makes the total lower.",
+          "kind": "composite",
+          "points": 4,
+          "subparts": [
+            {
+              "id": "a",
+              "prompt": "With M=56 and guest outside, how many block transfers?",
+              "answer": "325524",
+              "type": "number"
+            },
+            {
+              "id": "b",
+              "prompt": "With M=56 and stay outside, how many block transfers?",
+              "answer": "334788",
+              "type": "number"
+            },
+            {
+              "id": "c",
+              "prompt": "With M doubled to 112 and guest outside, how many block transfers?",
+              "answer": "170424",
+              "type": "number"
+            },
+            {
+              "id": "d",
+              "prompt": "Why is guest outside cheaper at M=56?",
+              "answer": "B",
+              "type": "choice",
+              "choices": {
+                "A": "It spends fewer transfers reading the inner relation",
+                "B": "Its one pass over the outer relation is shorter",
+                "C": "guest rows take less room than stay rows",
+                "D": "Only the outer relation is read from disk"
+              }
+            }
+          ],
+          "topic": "068",
+          "context": "guest: 24,480 rows in 1,224 blocks; stay: 211,500 rows in 14,100 blocks. Join on guest_id, without an index. Count block reads with an empty initial buffer; omit result writes. Of M frames, M−2 hold the outer, one the inner and one the output.",
+          "principles": {
+            "a": [
+              "068",
+              "Block nested-loop join costs b_outer + ceil(b_outer/(M−2)) × b_inner when two frames are reserved."
+            ],
+            "b": [
+              "068",
+              "Compare complete nested-loop costs in both orientations, including the one-pass cost of the outer relation."
+            ],
+            "c": [
+              "068",
+              "Increasing the outer-buffer capacity changes the number of inner scans through a ceiling, not a continuous ratio."
+            ],
+            "d": [
+              "068",
+              "A smaller outer one-pass cost can outweigh a larger inner-read cost; compare both terms before explaining the cheaper orientation."
+            ]
+          }
+        },
+        {
+          "id": 8,
+          "title": "Containment versus uniformity",
+          "text": "guest: 42,500 rows, V(home_city)=1,250. stay: 297,000 rows, V(guest_id)=25,000. hotel: 216 rows, V(city)=54. stay.guest_id is a non-NULL FK to guest.guest_id. The city columns are non-NULL, non-key. These are independent hypothetical statistics; home_city is used only in this question.",
+          "solution": "(a) Every stay matches exactly one guest: 297000. (b) 42500×216/max(1250,54)=7344. (c) 12×(42500/1250)×(216/54)=1632. (d) Containment fails; uniformity is explicitly still true.",
+          "kind": "composite",
+          "points": 4,
+          "subparts": [
+            {
+              "id": "a",
+              "prompt": "Estimate stay JOIN guest on guest_id.",
+              "answer": "297000",
+              "type": "number"
+            },
+            {
+              "id": "b",
+              "prompt": "Use the standard estimate for guest JOIN hotel ON home_city=city.",
+              "answer": "7344",
+              "type": "number"
+            },
+            {
+              "id": "c",
+              "prompt": "Only 12 hotel cities actually occur among guest home cities. Each home city has equal guests and each hotel city equal hotels. Find the true join size.",
+              "answer": "1632",
+              "type": "number"
+            },
+            {
+              "id": "d",
+              "prompt": "Which assumption does that overlap contradict?",
+              "answer": "A",
+              "type": "choice",
+              "choices": {
+                "A": "Every hotel city is some guest's home city",
+                "B": "Every city has the same number of guests",
+                "C": "Every guest has stayed at some hotel",
+                "D": "The cities of the two tables are independent"
+              }
+            }
+          ],
+          "topic": "075",
+          "context": "guest: 42,500 rows, V(home_city)=1,250. stay: 297,000 rows, V(guest_id)=25,000. hotel: 216 rows, V(city)=54. stay.guest_id is a non-NULL FK to guest.guest_id. The city columns are non-NULL, non-key. These are independent hypothetical statistics; home_city is used only in this question.",
+          "principles": {
+            "a": [
+              "075",
+              "A non-NULL foreign-key join to a primary key preserves exactly one output match per referencing row."
+            ],
+            "b": [
+              "076",
+              "The standard equality-join estimate is n_R n_S / max(V_R,V_S), under uniformity and value-set containment."
+            ],
+            "c": [
+              "076",
+              "When the actual overlap has k values and each value is uniform, the join has k × (n_R/V_R) × (n_S/V_S) rows."
+            ],
+            "d": [
+              "076",
+              "Uniform frequencies do not imply containment: the smaller distinct-value set may only partly overlap the larger one."
+            ]
+          }
+        },
+        {
+          "id": 9,
+          "title": "Precedence and recoverability",
+          "text": "r1(P), r1(Q), w1(P), r3(R), r2(P), w2(Q), r3(Q), w1(R), c2, c3, c1",
+          "solution": "Distinct edges: T1→T2 from P/Q, T2→T3 from Q, T3→T1 from R. The cycle rules out conflict serializability. Reads-from requires c1<c2<c3; moving c1 before c2 fixes recoverability without changing the conflict cycle.",
+          "kind": "composite",
+          "points": 4,
+          "subparts": [
+            {
+              "id": "a",
+              "prompt": "How many distinct edges are in the precedence graph?",
+              "answer": "3",
+              "type": "number"
+            },
+            {
+              "id": "b",
+              "prompt": "Is it conflict serializable?",
+              "answer": "C",
+              "type": "choice",
+              "choices": {
+                "A": "Yes: T1,T2,T3",
+                "B": "Yes: T3,T1,T2",
+                "C": "No: T1 → T2 → T3 → T1 is a cycle",
+                "D": "No: T1 and T2 conflict on two items"
+              }
+            },
+            {
+              "id": "c",
+              "prompt": "Is it recoverable?",
+              "answer": "A",
+              "type": "choice",
+              "choices": {
+                "A": "No: T2 reads P from T1 and commits first",
+                "B": "Yes: all transactions commit",
+                "C": "No: T3 reads Q before T2 commits",
+                "D": "No: T1 is the last to commit"
+              }
+            },
+            {
+              "id": "d",
+              "prompt": "Which single commit-order change makes it recoverable?",
+              "answer": "A",
+              "type": "choice",
+              "choices": {
+                "A": "Move c1 immediately before c2",
+                "B": "Move c2 to the end after c1",
+                "C": "Swap c2 and c3",
+                "D": "None, since it is not serializable"
+              }
+            }
+          ],
+          "topic": "081",
+          "context": "r1(P), r1(Q), w1(P), r3(R), r2(P), w2(Q), r3(Q), w1(R), c2, c3, c1",
+          "principles": {
+            "a": [
+              "081",
+              "The precedence graph has one edge per ordered transaction pair with any intertransaction read/write or write/write conflict."
+            ],
+            "b": [
+              "081",
+              "A directed cycle in the precedence graph rules out conflict serializability."
+            ],
+            "c": [
+              "083",
+              "Recoverability requires the writer to commit before any transaction that read its value commits."
+            ],
+            "d": [
+              "083",
+              "Repairing commit order can restore recoverability without removing a cycle among read/write conflicts."
+            ]
+          }
+        },
+        {
+          "id": 10,
+          "title": "Wait-for graph and wound-wait",
+          "text": "Each read needs S and write X. No commits occur during requests; locks are released only on abort; aborted transactions do not restart. T1 is oldest, then T2, then T3.\n1 w1(U); 2 r1(V); 3 r2(V); 4 w3(W); 5 w3(V); 6 r1(W); 7 r2(U).",
+          "solution": "At 5, T3 waits for both S holders T1/T2. Add T1→T3 at 6 and T2→T1 at 7, four edges. Cycles include T1↔T3 and T1→T3→T2→T1. Under wound-wait, younger T3 waits at 5; older T1 wounds T3 at 6; T2 waits for older T1 at 7.",
+          "kind": "composite",
+          "points": 4,
+          "subparts": [
+            {
+              "id": "a",
+              "prompt": "Without prevention, who does request 5 wait for?",
+              "answer": "B",
+              "type": "choice",
+              "choices": {
+                "A": "Neither: granted",
+                "B": "T1 and T2",
+                "C": "Only T1",
+                "D": "Only T2"
+              }
+            },
+            {
+              "id": "b",
+              "prompt": "Without prevention, how many wait-for edges exist after request 7?",
+              "answer": "4",
+              "type": "number"
+            },
+            {
+              "id": "c",
+              "prompt": "Which transactions lie on a cycle?",
+              "answer": "D",
+              "type": "choice",
+              "choices": {
+                "A": "T1 and T3 only",
+                "B": "None",
+                "C": "T1 and T2 only",
+                "D": "All three"
+              }
+            },
+            {
+              "id": "d",
+              "prompt": "Process from the start under wound-wait. What happens?",
+              "answer": "B",
+              "type": "choice",
+              "choices": {
+                "A": "T3 aborts at request 5 and T2 at request 7",
+                "B": "T1 wounds T3 at request 6; only T3 aborts",
+                "C": "T3 wounds T1 and T2 at request 5",
+                "D": "None aborts because T1 is oldest"
+              }
+            }
+          ],
+          "topic": "084",
+          "context": "Each read needs S and write X. No commits occur during requests; locks are released only on abort; aborted transactions do not restart. T1 is oldest, then T2, then T3.\n1 w1(U); 2 r1(V); 3 r2(V); 4 w3(W); 5 w3(V); 6 r1(W); 7 r2(U).",
+          "principles": {
+            "a": [
+              "084",
+              "An exclusive lock request waits for every other transaction holding a shared or exclusive lock on that item."
+            ],
+            "b": [
+              "085",
+              "The wait-for graph has an edge from each blocked requester to each incompatible lock holder."
+            ],
+            "c": [
+              "085",
+              "All transactions belonging to any directed cycle of the wait-for graph participate in a deadlock."
+            ],
+            "d": [
+              "085",
+              "Under wound-wait, an older requester aborts a younger holder; a younger requester waits for an older holder."
+            ]
+          }
+        },
+        {
+          "id": 11,
+          "title": "Checkpoint recovery",
+          "text": "Use the basic scheme: forward REDO from the last checkpoint, then backward UNDO. Every modified block was flushed before the checkpoint. Record 10 is a normal-rollback compensation restoring B to 50. The log is complete:\n1 <T1 start>\n2 <T1,A,20,26>\n3 <T2 start>\n4 <T2,B,50,45>\n5 <T3 start>\n6 <T3,C,8,12>\n7 <T1 commit>\n8 <checkpoint {T2,T3}>\n9 <T3,D,70,64>\n10 <T2,B,50>\n11 <T2 abort>\n12 <T4 start>\n13 <T4,B,50,57>\n14 <T4 commit>\n-- crash",
+          "solution": "REDO starts after checkpoint 8, reapplies 9,10,13, removes already-aborted T2 and committed T4 from the undo-list. Only T3 remains. UNDO restores D=70 and C=8, logging two compensation records plus <T3 abort>, three records. Do not undo T2 again: B remains T4’s committed 57.",
+          "kind": "composite",
+          "points": 4,
+          "subparts": [
+            {
+              "id": "a",
+              "prompt": "After REDO, how many transactions remain on the undo-list?",
+              "answer": "1",
+              "type": "number"
+            },
+            {
+              "id": "b",
+              "prompt": "What is the number of the first update record REDO reapplies?",
+              "answer": "9",
+              "type": "number"
+            },
+            {
+              "id": "c",
+              "prompt": "How many log records does UNDO write?",
+              "answer": "3",
+              "type": "number"
+            },
+            {
+              "id": "d",
+              "prompt": "What is B after recovery?",
+              "answer": "57",
+              "type": "number"
+            }
+          ],
+          "topic": "091",
+          "context": "Use the basic scheme: forward REDO from the last checkpoint, then backward UNDO. Every modified block was flushed before the checkpoint. Record 10 is a normal-rollback compensation restoring B to 50. The log is complete:\n1 <T1 start>\n2 <T1,A,20,26>\n3 <T2 start>\n4 <T2,B,50,45>\n5 <T3 start>\n6 <T3,C,8,12>\n7 <T1 commit>\n8 <checkpoint {T2,T3}>\n9 <T3,D,70,64>\n10 <T2,B,50>\n11 <T2 abort>\n12 <T4 start>\n13 <T4,B,50,57>\n14 <T4 commit>\n-- crash",
+          "principles": {
+            "a": [
+              "091",
+              "During forward recovery analysis, committed and already-aborted transactions leave the undo-list; only unfinished transactions need UNDO."
+            ],
+            "b": [
+              "091",
+              "After a checkpoint that flushed every dirty block, the basic REDO pass starts with update records after the checkpoint."
+            ],
+            "c": [
+              "092",
+              "Undoing each logged update writes a compensation record, and completing rollback adds a transaction-abort record."
+            ],
+            "d": [
+              "091",
+              "Do not undo a transaction that completed rollback before the crash; its compensation can precede a later committed update to the same item."
+            ]
+          }
+        },
+        {
+          "id": 12,
+          "title": "Star schema and ROLLUP",
+          "text": "Both tables are listed in full:\nhotel_dim\nhotel_key  hotel           city     country\n1          Alfama House    Lisbon   Portugal\n2          Belem Gardens   Lisbon   Portugal\n3          Ribeira Inn     Porto    Portugal\n4          Marina Faro     Faro     Portugal\n5          Prado Suites    Madrid   Spain\n6          Gran Via Rooms  Madrid   Spain\n7          Triana Court    Seville  Spain\n\noccupancy_fact\nnight_key  hotel_key  rooms_sold\n20260504   1          31\n20260504   2          18\n20260504   3          25\n20260504   4          12\n20260504   5          40\n20260504   6          22\n20260504   7          27\n20260505   1          29\n20260505   2          20\n20260505   3          23\n20260505   4          14\n20260505   5          38\n20260505   6          19\n20260505   7          30\n\n\nThe chain's analyst runs this query.\n\nSELECT h.country, h.city, sum(f.rooms_sold) AS rooms\nFROM occupancy_fact f\nJOIN hotel_dim h ON h.hotel_key = f.hotel_key\nGROUP BY ROLLUP (h.country, h.city);",
+          "solution": "There are five (country,city) groups, two country subtotals and one grand total: 8. Portugal totals (31+18+25+12)+(29+20+23+14)=172. Fact grain is one hotel on one night. Reversing ROLLUP adds five city subtotals to the five detail groups and grand total: 11.",
+          "kind": "composite",
+          "points": 4,
+          "subparts": [
+            {
+              "id": "a",
+              "prompt": "How many rows does the query return?",
+              "answer": "8",
+              "type": "number"
+            },
+            {
+              "id": "b",
+              "prompt": "What is rooms on the Portugal subtotal row?",
+              "answer": "172",
+              "type": "number"
+            },
+            {
+              "id": "c",
+              "prompt": "What does one fact row stand for?",
+              "answer": "C",
+              "type": "choice",
+              "choices": {
+                "A": "One hotel over both nights",
+                "B": "One city on one night",
+                "C": "One hotel on one night",
+                "D": "One room on one night"
+              }
+            },
+            {
+              "id": "d",
+              "prompt": "Replace ROLLUP(country,city) with ROLLUP(city,country). How many rows now?",
+              "answer": "11",
+              "type": "number"
+            }
+          ],
+          "topic": "098",
+          "context": "Both tables are listed in full:\nhotel_dim\nhotel_key  hotel           city     country\n1          Alfama House    Lisbon   Portugal\n2          Belem Gardens   Lisbon   Portugal\n3          Ribeira Inn     Porto    Portugal\n4          Marina Faro     Faro     Portugal\n5          Prado Suites    Madrid   Spain\n6          Gran Via Rooms  Madrid   Spain\n7          Triana Court    Seville  Spain\n\noccupancy_fact\nnight_key  hotel_key  rooms_sold\n20260504   1          31\n20260504   2          18\n20260504   3          25\n20260504   4          12\n20260504   5          40\n20260504   6          22\n20260504   7          27\n20260505   1          29\n20260505   2          20\n20260505   3          23\n20260505   4          14\n20260505   5          38\n20260505   6          19\n20260505   7          30\n\n\nThe chain's analyst runs this query.\n\nSELECT h.country, h.city, sum(f.rooms_sold) AS rooms\nFROM occupancy_fact f\nJOIN hotel_dim h ON h.hotel_key = f.hotel_key\nGROUP BY ROLLUP (h.country, h.city);",
+          "principles": {
+            "a": [
+              "098",
+              "ROLLUP(country,city) returns distinct country-city groups, country subtotals and a grand total."
+            ],
+            "b": [
+              "096",
+              "An additive fact measure is summed across all fact rows within the requested dimension group."
+            ],
+            "c": [
+              "095",
+              "The grain of a fact table specifies the event or observation represented by one row, such as one hotel on one night."
+            ],
+            "d": [
+              "097",
+              "ROLLUP follows the written dimension order; reversing two dimensions changes which subtotal groups appear."
+            ]
+          }
+        },
+        {
+          "id": 13,
+          "title": "Minibar totals in JSON arrays",
+          "text": "folio(folio_id*,bill JSONB) stores one stay bill per document. Example:\n{\n  \"guest\": \"Ines Duarte\",\n  \"hotel\": \"Triana Court\",\n  \"nights\": 3,\n  \"charges\": [\n    {\n      \"type\": \"minibar\",\n      \"amount\": 12.5\n    },\n    {\n      \"type\": \"spa\",\n      \"amount\": 60\n    },\n    {\n      \"type\": \"minibar\",\n      \"amount\": 7\n    }\n  ]\n}\nSome documents have no charges key; when present it is an array, possibly empty, with type and numeric amount on every entry. Some documents have no hotel key.\nFor each hotel named in the folios, return hotel and the total amount of every minibar charge over all its folios. Amounts may have cents. Exclude folios without a hotel key and hotels without any minibar charge.",
+          "solution": "SELECT f.bill->>'hotel' AS hotel,sum((c.item->>'amount')::numeric) AS total FROM folio f CROSS JOIN LATERAL jsonb_array_elements(coalesce(f.bill->'charges','[]'::jsonb)) c(item) WHERE f.bill ? 'hotel' AND c.item->>'type'='minibar' GROUP BY f.bill->>'hotel'\n\nExpand every array element, filter its type, cast amount to numeric to preserve cents, and group over all folios. Missing or empty arrays produce no charge rows.",
+          "kind": "sql",
+          "points": 4,
+          "referenceSql": "SELECT f.bill->>'hotel' AS hotel,sum((c.item->>'amount')::numeric) AS total FROM folio f CROSS JOIN LATERAL jsonb_array_elements(coalesce(f.bill->'charges','[]'::jsonb)) c(item) WHERE f.bill ? 'hotel' AND c.item->>'type'='minibar' GROUP BY f.bill->>'hotel'",
+          "topic": "102",
+          "principles": {
+            "0": [
+              "102",
+              "Expand each JSON array element, filter the element’s category and aggregate across the parent documents at the requested group grain."
+            ],
+            "1": [
+              "101",
+              "Use a numeric cast for decimal JSON amounts, and distinguish a missing object key from a present value."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "dbcourse-midterm2-online",
+      "title": "Midterm 2 · Electronic · Library",
+      "family": "library",
+      "minutes": 60,
+      "notice": "Questions 1–11: 40 points in 60 minutes. Question 12: 4 additional points, untimed; do it separately. The clock is advisory and does not lock your answers.",
+      "source": "dbcourse · Practice Midterm 2 · online",
+      "solutionSource": "Independently worked explanations; SQL references checked against the answers revealed in the course review UI.",
+      "schema": "The online SQL schema is member(member_id*,name,city,joined), book(book_id*,title,genre,author), loan(loan_id*,member_id,book_id,out_date,returned_date). This executable SQL schema is separate from the hypothetical index/statistics relations in Q4–Q6.",
+      "questions": [
+        {
+          "id": 1,
+          "title": "RAID 5",
+          "text": "RAID 5 spreads its parity blocks across all of the disks, where an older design kept them on one disk. What does that gain?",
+          "solution": "B. Distributing parity removes the single parity-disk write bottleneck; it does not eliminate parity capacity or tolerate two disk failures.",
+          "kind": "choice",
+          "points": 2,
+          "choices": {
+            "A": "Parity blocks no longer take up any capacity",
+            "B": "No single disk is a bottleneck for writes",
+            "C": "The array can now survive two disk failures",
+            "D": "A read no longer needs a seek on any disk"
+          },
+          "answers": [
+            "B"
+          ],
+          "topic": "055",
+          "principles": {
+            "answer": [
+              "055",
+              "RAID 5 distributes parity across disks, removing the dedicated parity disk as a write bottleneck."
+            ]
+          }
+        },
+        {
+          "id": 2,
+          "title": "Indexed nested-loop join",
+          "text": "An indexed nested-loop join computes member JOIN loan on member_id, with member as the outer relation. Which index does it need?",
+          "solution": "B. Each outer member probes the inner loan relation on loan.member_id.",
+          "kind": "choice",
+          "points": 2,
+          "choices": {
+            "A": "An index on loan.loan_id",
+            "B": "An index on loan.member_id",
+            "C": "An index on member.member_id",
+            "D": "An index on each of the two"
+          },
+          "answers": [
+            "B"
+          ],
+          "topic": "068",
+          "principles": {
+            "answer": [
+              "068",
+              "Indexed nested-loop join probes an index on the inner relation’s join attribute for every outer tuple."
+            ]
+          }
+        },
+        {
+          "id": 3,
+          "title": "True or False",
+          "text": "Mark every statement True or False.",
+          "solution": "(a) True: equality on the leading key narrows the range. (b) False: recoverability constrains commit order and still permits dirty reads. (c) True: reference bits approximate recency. (d) True: clearing shared bits can create false negatives.",
+          "kind": "tf",
+          "points": 4,
+          "statements": [
+            {
+              "id": "a",
+              "text": "For WHERE a = 1 AND b > 5, an index on (a, b) is a better choice than an index on (b, a)."
+            },
+            {
+              "id": "b",
+              "text": "A schedule that is recoverable contains no dirty reads."
+            },
+            {
+              "id": "c",
+              "text": "The clock replacement policy is an approximation of LRU that is cheaper to maintain."
+            },
+            {
+              "id": "d",
+              "text": "A plain Bloom filter does not support deleting a key."
+            }
+          ],
+          "answers": {
+            "a": true,
+            "b": false,
+            "c": true,
+            "d": true
+          },
+          "topic": "064",
+          "principles": {
+            "a": [
+              "064",
+              "For a composite B+ tree index, equality on the leading attribute followed by a range on the next yields a contiguous search interval."
+            ],
+            "b": [
+              "083",
+              "Recoverable schedules may contain dirty reads; they constrain the relative commits of the writer and reader."
+            ],
+            "c": [
+              "058",
+              "Clock replacement approximates LRU with reference bits and a moving hand, reducing recency-maintenance work."
+            ],
+            "d": [
+              "062",
+              "Deleting by clearing bits in a plain Bloom filter can remove evidence for other keys and introduce false negatives."
+            ]
+          }
+        },
+        {
+          "id": 4,
+          "title": "Index access costs",
+          "text": "The table loan holds 2,560,000 rows in 64,000 blocks, 40 rows to a block, and the file is kept in out_date order. It has three B+ tree indexes: a clustering index of height 4 on out_date, a secondary index of height 4 on the primary key loan_id, and a secondary index of height 3 on member_id. Each level of an index takes one transfer on the way down, and a secondary index then takes one more transfer for every row it fetches.\nParts (c) and (d) concern WHERE member_id = 412 AND out_date >= '2026-01-01'. Member 412 has 30 loan rows; the date condition alone matches 640,000 rows.",
+          "solution": "(a) 4 + 1 = 5. (b) 4 + 72000/40 = 1804. (c) The member_id index fetches only 30 candidate rows. (d) 3 + 30 = 33; check the date predicate on the fetched rows.",
+          "kind": "composite",
+          "points": 4,
+          "subparts": [
+            {
+              "id": "a",
+              "prompt": "What does WHERE loan_id = 88213 cost through its index?",
+              "answer": "5",
+              "type": "number"
+            },
+            {
+              "id": "b",
+              "prompt": "A range on out_date matches 72,000 rows, beginning at the top of a block. What does it cost through the clustering index?",
+              "answer": "1804",
+              "type": "number"
+            },
+            {
+              "id": "c",
+              "prompt": "Which access path should the system use for the query?",
+              "answer": "A",
+              "type": "choice",
+              "choices": {
+                "A": "The index on member_id",
+                "B": "The index on loan_id",
+                "C": "The index on out_date",
+                "D": "A linear scan"
+              }
+            },
+            {
+              "id": "d",
+              "prompt": "What does the query cost through that access path?",
+              "answer": "33",
+              "type": "number"
+            }
+          ],
+          "topic": "060",
+          "context": "The table loan holds 2,560,000 rows in 64,000 blocks, 40 rows to a block, and the file is kept in out_date order. It has three B+ tree indexes: a clustering index of height 4 on out_date, a secondary index of height 4 on the primary key loan_id, and a secondary index of height 3 on member_id. Each level of an index takes one transfer on the way down, and a secondary index then takes one more transfer for every row it fetches.\nParts (c) and (d) concern WHERE member_id = 412 AND out_date >= '2026-01-01'. Member 412 has 30 loan rows; the date condition alone matches 640,000 rows.",
+          "principles": {
+            "a": [
+              "060",
+              "An indexed point lookup costs the index height plus the data-block fetches that follow the index traversal."
+            ],
+            "b": [
+              "060",
+              "A clustering-index range scan costs the index height plus the number of contiguous data blocks containing matches."
+            ],
+            "c": [
+              "067",
+              "For an AND predicate, a selective secondary index can fetch candidates and evaluate the remaining condition on those rows."
+            ],
+            "d": [
+              "060",
+              "Under the stated unclustered cost model, fetching n matching tuples costs index height plus n block transfers."
+            ]
+          }
+        },
+        {
+          "id": 5,
+          "title": "Nested-loop join",
+          "text": "The table member has 52,000 rows in 2,600 blocks, and fine has 21,000 rows in 700 blocks. A join on member_id has no index, and M = 52. Count block transfers; omit writing the result. Reserve two frames, leaving M−2 for the outer input.",
+          "solution": "(a) 700 + 21000 × 2600 = 54600700. (b) 700 + ceil(700/50) × 2600 = 37100. (c) 700 + 2 = 702 frames. (d) Each input is read once: 700 + 2600 = 3300.",
+          "kind": "composite",
+          "points": 4,
+          "subparts": [
+            {
+              "id": "a",
+              "prompt": "Find the cost of a plain nested-loop join reading fine one row at a time as its outer relation.",
+              "answer": "54600700",
+              "type": "number"
+            },
+            {
+              "id": "b",
+              "prompt": "Find the cost of a block nested-loop join with fine outside.",
+              "answer": "37100",
+              "type": "number"
+            },
+            {
+              "id": "c",
+              "prompt": "How large must M be for all of fine to fit in the outer-input frames?",
+              "answer": "702",
+              "type": "number"
+            },
+            {
+              "id": "d",
+              "prompt": "Find the join's cost at that size.",
+              "answer": "3300",
+              "type": "number"
+            }
+          ],
+          "topic": "068",
+          "context": "The table member has 52,000 rows in 2,600 blocks, and fine has 21,000 rows in 700 blocks. A join on member_id has no index, and M = 52. Count block transfers; omit writing the result. Reserve two frames, leaving M−2 for the outer input.",
+          "principles": {
+            "a": [
+              "068",
+              "Tuple nested-loop join costs b_outer + n_outer × b_inner when the outer is scanned one row at a time."
+            ],
+            "b": [
+              "068",
+              "Block nested-loop join reserves two frames and rescans the inner once per ceil(b_outer/(M−2)) outer chunks."
+            ],
+            "c": [
+              "068",
+              "The whole outer relation fits when its block count is at most M−2."
+            ],
+            "d": [
+              "068",
+              "When the outer fits in memory, each input needs only one read, for b_outer+b_inner transfers."
+            ]
+          }
+        },
+        {
+          "id": 6,
+          "title": "Cardinality estimates",
+          "text": "Use the standard estimates.\nbook: 63,000 rows; V(genre)=35; V(author_id)=9,000; copies ranges from 1 to 41.\naward: 2,700 rows; V(author_id)=1,500.",
+          "solution": "(a) The course range interpolation gives (11−1)/(41−1) × 63000/35 = 450. (b) 63000 × 2700 / max(9000,1500) = 18900. (c) 63000/35 = 1800. (d) Uniformity across genres fails.",
+          "kind": "composite",
+          "points": 4,
+          "subparts": [
+            {
+              "id": "a",
+              "prompt": "Estimate sigma[copies <= 11 AND genre = 'Fiction'](book), taking the conditions to be independent.",
+              "answer": "450",
+              "type": "number"
+            },
+            {
+              "id": "b",
+              "prompt": "book and award are joined on author_id, a key of neither. Estimate the join size.",
+              "answer": "18900",
+              "type": "number"
+            },
+            {
+              "id": "c",
+              "prompt": "What does V(genre,book) alone estimate for sigma[genre = 'Fiction'](book)?",
+              "answer": "1800",
+              "type": "number"
+            },
+            {
+              "id": "d",
+              "prompt": "A histogram shows Fiction is 20% of books (12,600 rows). Which assumption made (c) wrong?",
+              "answer": "A",
+              "type": "choice",
+              "choices": {
+                "A": "Every genre is the same size",
+                "B": "Every book has exactly one genre",
+                "C": "The table has no duplicate rows",
+                "D": "The row count is out of date"
+              }
+            }
+          ],
+          "topic": "075",
+          "context": "Use the standard estimates.\nbook: 63,000 rows; V(genre)=35; V(author_id)=9,000; copies ranges from 1 to 41.\naward: 2,700 rows; V(author_id)=1,500.",
+          "principles": {
+            "a": [
+              "075",
+              "Independent selectivities multiply; the course range interpolation uses (threshold−minimum)/(maximum−minimum)."
+            ],
+            "b": [
+              "076",
+              "For an equality join without a key constraint, the standard estimate divides the product of input sizes by the larger distinct-value count."
+            ],
+            "c": [
+              "075",
+              "Under uniformity, equality to one of V distinct values selects n/V rows."
+            ],
+            "d": [
+              "076",
+              "A histogram can expose unequal value frequencies that invalidate a uniformity-based equality estimate."
+            ]
+          }
+        },
+        {
+          "id": 7,
+          "title": "Conflicts and adjacent swaps",
+          "text": "Two transactions run in this schedule:\nr2(P), r1(Q), w2(P), w1(Q), r2(Q)",
+          "solution": "Only w1(Q) before r2(Q) is an intertransaction conflict, forcing T1 before T2. Moving the two T1 operations ahead of the preceding T2 operations takes 1 + 2 = 3 adjacent swaps. A conflicting pair cannot be reversed.",
+          "kind": "composite",
+          "points": 4,
+          "subparts": [
+            {
+              "id": "a",
+              "prompt": "Which is the one pair of conflicting operations?",
+              "answer": "C",
+              "type": "choice",
+              "choices": {
+                "A": "w2(P) and w1(Q)",
+                "B": "r2(P) and w2(P)",
+                "C": "w1(Q) and r2(Q)",
+                "D": "r1(Q) and r2(Q)"
+              }
+            },
+            {
+              "id": "b",
+              "prompt": "Which transaction does that pair put first in any equivalent serial schedule?",
+              "answer": "A",
+              "type": "choice",
+              "choices": {
+                "A": "T1",
+                "B": "Either one",
+                "C": "Neither, as none is equivalent",
+                "D": "T2"
+              }
+            },
+            {
+              "id": "c",
+              "prompt": "What is the fewest swaps of neighboring non-conflicting operations that produce a serial schedule?",
+              "answer": "3",
+              "type": "number"
+            },
+            {
+              "id": "d",
+              "prompt": "Why can no such series of swaps reach the other serial schedule?",
+              "answer": "C",
+              "type": "choice",
+              "choices": {
+                "A": "No swap moves a write past a read",
+                "B": "T2 has more operations than T1",
+                "C": "No swap reverses a conflicting pair",
+                "D": "No swap crosses a commit"
+              }
+            }
+          ],
+          "topic": "081",
+          "context": "Two transactions run in this schedule:\nr2(P), r1(Q), w2(P), w1(Q), r2(Q)",
+          "principles": {
+            "a": [
+              "081",
+              "Conflicting operations belong to different transactions, access the same item and include at least one write."
+            ],
+            "b": [
+              "081",
+              "The order of a conflicting pair fixes a precedence edge and constrains every conflict-equivalent serial order."
+            ],
+            "c": [
+              "081",
+              "The minimum adjacent swaps to group transactions in a fixed serial order equals the number of cross-transaction inversions to remove."
+            ],
+            "d": [
+              "081",
+              "Swapping adjacent non-conflicting operations cannot reverse any conflicting pair."
+            ]
+          }
+        },
+        {
+          "id": 8,
+          "title": "Two-phase locking",
+          "text": "T1: lock-S(P), read(P), lock-X(Q), unlock(P), write(Q), commit, unlock(Q)\nT2: lock-X(P), write(P), unlock(P), lock-S(Q), read(Q), commit, unlock(Q)",
+          "solution": "(a) T1 acquires no lock after its first unlock. (b) T2 violates 2PL by acquiring Q after releasing P. (c) The last acquisition is lock-X(Q). (d) Acquire S(Q) before releasing X(P), and lock each item before use.",
+          "kind": "composite",
+          "points": 4,
+          "subparts": [
+            {
+              "id": "a",
+              "prompt": "Does T1 follow two-phase locking?",
+              "answer": "C",
+              "type": "choice",
+              "choices": {
+                "A": "Yes, because it commits before its last unlock",
+                "B": "No, it writes Q after it unlocks P",
+                "C": "Yes, no lock follows an unlock",
+                "D": "No, it mixes shared and exclusive locks"
+              }
+            },
+            {
+              "id": "b",
+              "prompt": "Does T2 follow two-phase locking?",
+              "answer": "A",
+              "type": "choice",
+              "choices": {
+                "A": "No, it locks Q after it unlocks P",
+                "B": "No, it reads Q after it unlocks P",
+                "C": "Yes, it unlocks only after writing",
+                "D": "Yes, each item is locked once"
+              }
+            },
+            {
+              "id": "c",
+              "prompt": "Which step is the lock point of T1?",
+              "answer": "A",
+              "type": "choice",
+              "choices": {
+                "A": "lock-X(Q)",
+                "B": "unlock(P)",
+                "C": "commit",
+                "D": "lock-S(P)"
+              }
+            },
+            {
+              "id": "d",
+              "prompt": "Which ordering of T2 follows two-phase locking?",
+              "answer": "C",
+              "type": "choice",
+              "choices": {
+                "A": "lock-X(P), unlock(P), write(P), lock-S(Q), read(Q), commit, unlock(Q)",
+                "B": "lock-X(P), write(P), unlock(P), lock-S(Q), read(Q), commit, unlock(Q)",
+                "C": "lock-X(P), write(P), lock-S(Q), unlock(P), read(Q), commit, unlock(Q)",
+                "D": "lock-X(P), write(P), unlock(P), read(Q), lock-S(Q), commit, unlock(Q)"
+              }
+            }
+          ],
+          "topic": "084",
+          "context": "T1: lock-S(P), read(P), lock-X(Q), unlock(P), write(Q), commit, unlock(Q)\nT2: lock-X(P), write(P), unlock(P), lock-S(Q), read(Q), commit, unlock(Q)",
+          "principles": {
+            "a": [
+              "084",
+              "Two-phase locking permits no new lock acquisition after the first lock release."
+            ],
+            "b": [
+              "084",
+              "Releasing one lock and then acquiring another violates two-phase locking even if every accessed item was locked."
+            ],
+            "c": [
+              "082",
+              "A transaction’s lock point is the instant it acquires its final lock."
+            ],
+            "d": [
+              "084",
+              "A valid 2PL ordering acquires all needed locks before starting to release them and locks each item before access."
+            ]
+          }
+        },
+        {
+          "id": 9,
+          "title": "Most recent outstanding loan",
+          "text": "Return the member_id and name of every member whose most recent loan has not been returned.",
+          "solution": "SELECT m.member_id,m.name FROM member m JOIN loan l ON l.member_id=m.member_id WHERE l.returned_date IS NULL AND l.out_date=(SELECT max(x.out_date) FROM loan x WHERE x.member_id=m.member_id)\n\nFind the latest date over ALL loans for that member, then test whether that loan is outstanding. Testing only outstanding loans inside max() answers a different question. The official reference is a join, so retain its multiplicity when several latest loans tie.",
+          "kind": "sql",
+          "points": 4,
+          "referenceSql": "SELECT m.member_id,m.name FROM member m JOIN loan l ON l.member_id=m.member_id WHERE l.returned_date IS NULL AND l.out_date=(SELECT max(x.out_date) FROM loan x WHERE x.member_id=m.member_id)",
+          "topic": "029",
+          "principles": {
+            "0": [
+              "029",
+              "Find each member’s maximum date over all their loans before testing whether a latest-date loan is still outstanding."
+            ],
+            "1": [
+              "006",
+              "Test a missing return date with IS NULL; an ordinary comparison with NULL is never TRUE."
+            ]
+          }
+        },
+        {
+          "id": 10,
+          "title": "Keys and normal forms",
+          "text": "R(P,Q,S,T) has dependencies PQ → S, S → T, T → P.",
+          "solution": "Q must be in every key; PQ, QS and QT each close to the whole relation and are minimal. Every attribute is prime, giving 3NF. S and T are not superkeys, so S→T and T→P violate BCNF.",
+          "kind": "composite",
+          "points": 4,
+          "subparts": [
+            {
+              "id": "a",
+              "prompt": "Which list gives exactly the candidate keys?",
+              "answer": "C",
+              "type": "choice",
+              "choices": {
+                "A": "{P,Q}, {Q,S}, {Q,T}, {S,T}",
+                "B": "{Q}",
+                "C": "{P,Q}, {Q,S}, {Q,T}",
+                "D": "{P,Q}, {Q,S}"
+              }
+            },
+            {
+              "id": "b",
+              "prompt": "What is the highest normal form?",
+              "answer": "B",
+              "type": "choice",
+              "choices": {
+                "A": "1NF",
+                "B": "3NF",
+                "C": "BCNF",
+                "D": "2NF"
+              }
+            },
+            {
+              "id": "c",
+              "prompt": "What makes that form hold?",
+              "answer": "B",
+              "type": "choice",
+              "choices": {
+                "A": "Every left side is a superkey",
+                "B": "Every attribute is prime",
+                "C": "R has more than one key",
+                "D": "R has no transitive dependency"
+              }
+            },
+            {
+              "id": "d",
+              "prompt": "How many of the three given dependencies violate BCNF?",
+              "answer": "2",
+              "type": "number"
+            }
+          ],
+          "topic": "043",
+          "context": "R(P,Q,S,T) has dependencies PQ → S, S → T, T → P.",
+          "principles": {
+            "a": [
+              "043",
+              "Every attribute absent from all dependency right sides must occur in every candidate key; compute closures to test the remaining minimal choices."
+            ],
+            "b": [
+              "047",
+              "A relation can be in 3NF without BCNF when non-superkey determinants have prime attributes on the right."
+            ],
+            "c": [
+              "046",
+              "A prime attribute belongs to at least one candidate key; having only prime attributes makes every single-attribute FD satisfy 3NF."
+            ],
+            "d": [
+              "047",
+              "A nontrivial dependency violates BCNF exactly when its determinant is not a superkey."
+            ]
+          }
+        },
+        {
+          "id": 11,
+          "title": "Canonical cover and 3NF synthesis",
+          "text": "holding(book_id,title,author_id,author_name,publisher,pub_city) has FDs:\nbook_id → title, author_id, author_name, publisher\nauthor_id → author_name\npublisher → pub_city\nFind a canonical cover and use it to synthesize a lossless 3NF schema.",
+          "solution": "Remove book_id → author_name because book_id → author_id → author_name already implies it. A canonical cover is book_id → title,author_id,publisher; author_id → author_name; publisher → pub_city. Synthesize (book_id,title,author_id,publisher), (author_id,author_name), (publisher,pub_city). The first fragment contains the key book_id, making the synthesis lossless.",
+          "kind": "written",
+          "points": 4,
+          "subparts": [
+            {
+              "id": "a",
+              "prompt": "Give a canonical cover, showing the redundant dependency you remove."
+            },
+            {
+              "id": "b",
+              "prompt": "Give the 3NF fragments, one per line, and justify losslessness."
+            }
+          ],
+          "topic": "045",
+          "context": "holding(book_id,title,author_id,author_name,publisher,pub_city) has FDs:\nbook_id → title, author_id, author_name, publisher\nauthor_id → author_name\npublisher → pub_city\nFind a canonical cover and use it to synthesize a lossless 3NF schema.",
+          "principles": {
+            "a": [
+              "045",
+              "A dependency is redundant when the other dependencies imply it; remove it while preserving an equivalent cover."
+            ],
+            "b": [
+              "050",
+              "3NF synthesis forms relations from a canonical cover and ensures that a candidate key occurs in a fragment to guarantee losslessness."
+            ]
+          }
+        },
+        {
+          "id": 12,
+          "title": "All books borrowed in New York",
+          "text": "Find the authors all of whose books have been borrowed at least once by members whose city is 'New York'. Return author and the number of books by that author in the library, one row per author. Different books by the same author may have been borrowed by different members. A loan counts whether or not the book has come back, and a book borrowed more than once counts as one book.",
+          "solution": "SELECT b.author,count(*) AS books FROM book b WHERE NOT EXISTS (SELECT 1 FROM book b2 WHERE b2.author=b.author AND NOT EXISTS (SELECT 1 FROM loan l JOIN member m ON m.member_id=l.member_id WHERE l.book_id=b2.book_id AND m.city='New York')) GROUP BY b.author\n\nThe double NOT EXISTS rejects an author if any of their books has no qualifying New York loan. Count the base book rows, not repeated loan rows.",
+          "kind": "sql",
+          "points": 4,
+          "referenceSql": "SELECT b.author,count(*) AS books FROM book b WHERE NOT EXISTS (SELECT 1 FROM book b2 WHERE b2.author=b.author AND NOT EXISTS (SELECT 1 FROM loan l JOIN member m ON m.member_id=l.member_id WHERE l.book_id=b2.book_id AND m.city='New York')) GROUP BY b.author",
+          "supplementary": true,
+          "topic": "028",
+          "principles": {
+            "0": [
+              "028",
+              "For every book of an author to qualify, reject that author if any book has no matching qualifying loan; different books may use different borrowers."
+            ],
+            "1": [
+              "023",
+              "Count base book rows once per author instead of counting repeated loan occurrences."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "dbcourse-midterm2-paper-1",
+      "title": "Midterm 2 · Paper 1 · Online Store",
+      "family": "store",
+      "minutes": 60,
+      "notice": "Questions 1–11: 40 points in 60 minutes. Question 12: 4 additional points, untimed; do it separately. The clock is advisory and does not lock your answers.",
+      "source": "dbcourse · Practice Midterm 2 · paper version 1",
+      "solutionSource": "Official paper answer key; SQL is checked against independently constructed practice datasets.",
+      "questionPdf": "./papers/midterm2-paper-1-questions.pdf",
+      "answerPdf": "./papers/midterm2-paper-1-answers.pdf",
+      "questions": [
+        {
+          "id": 1,
+          "title": "Isolation anomaly",
+          "text": "A transaction reads the price of a product twice.\nBetween the two reads, another transaction\nchanges the price and commits, so the first transaction sees two committed values. What is this\nanomaly called?",
+          "solution": "• A: A non-repeatable read\nWhy the others are wrong:\n• B: A lost update needs two writes, and the first transaction only reads.\n• C: Both values here were committed. A dirty read sees a value that was not.\n• D: A phantom is a new row in a repeated query. Here one row changed.\nA non-repeatable read happens when one transaction reads the same row twice and gets two\ndifferent values, each of them committed. READ COMMITTED allows this anomaly, and REPEATABLE\nREAD prevents it.",
+          "kind": "choice",
+          "points": 2,
+          "choices": {
+            "A": "A non-repeatable read",
+            "B": "A lost update",
+            "C": "A dirty read",
+            "D": "A phantom read"
+          },
+          "answers": [
+            "A"
+          ],
+          "topic": "086",
+          "principles": {
+            "answer": [
+              "086",
+              "READ COMMITTED permits a repeated read of the same row to observe a newer committed value, a non-repeatable read."
+            ]
+          }
+        },
+        {
+          "id": 2,
+          "title": "Durability",
+          "text": "A payment app tells a customer that an order went through, and a power failure a moment later\nloses the order. Which of the ACID properties failed?",
+          "solution": "• A: Durability\nWhy the others are wrong:\n• B: Atomicity concerns a transaction that stops halfway. This one was reported as finished.\n• C: No other transaction is involved.\n• D: Nothing here broke a rule about the data. A finished order vanished.\nDurability promises that a committed transaction survives failure, and an order that was reported\nas done and then lost breaks that promise.",
+          "kind": "choice",
+          "points": 2,
+          "choices": {
+            "A": "Durability",
+            "B": "Atomicity",
+            "C": "Isolation",
+            "D": "Consistency"
+          },
+          "answers": [
+            "A"
+          ],
+          "topic": "078",
+          "principles": {
+            "answer": [
+              "078",
+              "Durability requires a transaction reported as committed to survive a subsequent system failure."
+            ]
+          }
+        },
+        {
+          "id": 3,
+          "title": "True or False",
+          "text": "Write True or False for each statement.\n(a)\nIn a slotted page, records are stored from the front of the block, right after the\nheader.\n(b)\nA dense index holds one entry per block of the file.\n(c)\nPushing a selection below a join can make a plan slower.\n(d)\nA covering index costs no more to maintain than a narrower index on the same\nsearch key.",
+          "solution": "• (a) False: Records are stored from the end of the block backwards, and the slot array grows\nfrom the front to meet them.\n• (b) False: A dense index holds one entry per search-key value. One entry per block is a\nsparse index.\n• (c) True: A selection that is slow to compute and removes few rows may be better run on\nthe few rows that a join leaves.\n• (d) False: A covering index is wider, and every write that touches its columns has to maintain\nit.\n\nEach statement is worth 1 point on its own.",
+          "kind": "tf",
+          "points": 4,
+          "statements": [
+            {
+              "id": "a",
+              "text": "In a slotted page, records are stored from the front of the block, right after the header."
+            },
+            {
+              "id": "b",
+              "text": "A dense index holds one entry per block of the file."
+            },
+            {
+              "id": "c",
+              "text": "Pushing a selection below a join can make a plan slower."
+            },
+            {
+              "id": "d",
+              "text": "A covering index costs no more to maintain than a narrower index on the same search key."
+            }
+          ],
+          "answers": {
+            "a": false,
+            "b": false,
+            "c": true,
+            "d": false
+          },
+          "topic": "057",
+          "principles": {
+            "a": [
+              "057",
+              "A slotted page commonly grows the slot array from the front while variable-length records grow from the end."
+            ],
+            "b": [
+              "059",
+              "A dense index has an entry for every search-key value, whereas a sparse index can have one entry per data block."
+            ],
+            "c": [
+              "073",
+              "Pushing an expensive, weakly selective predicate below a join can increase work compared with evaluating it on the smaller join result."
+            ],
+            "d": [
+              "064",
+              "A covering index stores extra columns and can require more maintenance work when those columns change."
+            ]
+          }
+        },
+        {
+          "id": 4,
+          "title": "B+ tree",
+          "text": "Here is a B+ tree with n = 5: each node has room for five pointers, and each leaf has room for\nfour keys. Its three levels are shown from the top, and the leaves are linked in key order.\nroot:\n[ 40 ]\nmiddle:\n[ 15 | 28 ]\n[ 60 | 75 | 88 ]\nleaves:\n[ 3, 7, 11, 14 ] -> [ 15, 19 ] -> [ 28, 33, 36 ] -> [ 40, 47 ]\n-> [ 60, 66, 72 ] -> [ 75, 81 ] -> [ 88, 93, 97 ]\n(a) What is the smallest number of keys a leaf other than the root may hold in this tree, and the\nsmallest number of pointers an internal node other than the root may hold?\n(b) Insert the key 9. A leaf that splits keeps its first three keys and gives the rest to a new leaf,\nand the new leaf’s smallest key goes up as a separator. Give the two leaves that result, and the\nnode above them.\n(c) What is the largest number of keys the leaves of a tree of three levels can hold with n = 5?\nShow your arithmetic.",
+          "solution": "Answer: (a) 2 keys and 3 pointers. (b) Leaves [3, 7, 9] and [11, 14]; the node above is [11 | 15 | 28].\n(c) 100.\n(a) A leaf holds at least ⌈(n−1)/2⌉= 2 keys, and an internal node at least ⌈n/2⌉= 3 pointers. (b)\nThe sorted keys are 3, 7, 9, 11 and 14, so 3, 7 and 9 stay, and 11 and 14 move. 11 is copied into\nthe node above, which held two keys and has room for four, so the split ends there. (c) The root\nhas at most 5 children, each of those has at most 5 children, and each of those 25 leaves holds at\nmost 4 keys: 5 × 5 × 4 = 100.\nMarks: (a) The minimums, 1; (b) The insertion, 2; (c) The capacity, 1.",
+          "kind": "written",
+          "points": 4,
+          "context": "Here is a B+ tree with n = 5: each node has room for five pointers, and each leaf has room for\nfour keys. Its three levels are shown from the top, and the leaves are linked in key order.\nroot:\n[ 40 ]\nmiddle:\n[ 15 | 28 ]\n[ 60 | 75 | 88 ]\nleaves:\n[ 3, 7, 11, 14 ] -> [ 15, 19 ] -> [ 28, 33, 36 ] -> [ 40, 47 ]\n-> [ 60, 66, 72 ] -> [ 75, 81 ] -> [ 88, 93, 97 ]",
+          "subparts": [
+            {
+              "id": "a",
+              "prompt": "What is the smallest number of keys a leaf other than the root may hold in this tree, and the smallest number of pointers an internal node other than the root may hold?"
+            },
+            {
+              "id": "b",
+              "prompt": "Insert the key 9. A leaf that splits keeps its first three keys and gives the rest to a new leaf, and the new leaf’s smallest key goes up as a separator. Give the two leaves that result, and the node above them."
+            },
+            {
+              "id": "c",
+              "prompt": "What is the largest number of keys the leaves of a tree of three levels can hold with n = 5? Show your arithmetic."
+            }
+          ],
+          "topic": "061",
+          "principles": {
+            "a": [
+              "061",
+              "A non-root B+ tree leaf holds at least ceil((n−1)/2) keys and an internal node at least ceil(n/2) pointers."
+            ],
+            "b": [
+              "061",
+              "Splitting a B+ tree leaf copies the first key of the new right leaf into the parent as a separator."
+            ],
+            "c": [
+              "054",
+              "With three levels, n child pointers per internal node and n−1 keys per leaf give n²(n−1) leaf keys at full capacity."
+            ]
+          }
+        },
+        {
+          "id": 5,
+          "title": "Sort-merge and hash join",
+          "text": "A join on product_id runs over order_line, 33,000 blocks long, and product, 600 blocks long.\nBoth tables are unsorted, and M = 31. The join reads each sort’s final merge as it is produced, so\nneither sorted table is written out.\n(a) Find the cost of a sort-merge join.\n(b) Find the cost of a hash join that builds on product, taking one partitioning round.\n(c) The query ends with ORDER BY product_id, and sorting the join’s result would cost 150,000\ntransfers. Which join algorithm gives the cheaper plan now, and what does that plan cost?",
+          "solution": "Answer: (a) 232,800. (b) 100,800. (c) Sort-merge join, at 232,800.\n(a) order_line makes ⌈33,000/31⌉= 1,065 runs. A merge pass combines 30 runs, which leaves 36\nruns, then 2, then one, so there are three merge passes and the sort costs 33,000 × (2 × 3 + 1) =\n231,000. product makes 20 runs, which one pass merges, for 600×3 = 1,800. (b) Partitioning reads\nboth tables and writes them back, and the join reads the partitions once more: 3×33,600 = 100,800.\n(c) A sort-merge join produces its output in product_id order, so it needs no further sort. After\na hash join, the result still has to be sorted, for 100,800 + 150,000 = 250,800 transfers.\nMarks: (a) Sort-merge join, 2; (b) Hash join, 1; (c) With ORDER BY, 1.",
+          "kind": "written",
+          "points": 4,
+          "context": "A join on product_id runs over order_line, 33,000 blocks long, and product, 600 blocks long.\nBoth tables are unsorted, and M = 31. The join reads each sort’s final merge as it is produced, so\nneither sorted table is written out.",
+          "subparts": [
+            {
+              "id": "a",
+              "prompt": "Find the cost of a sort-merge join."
+            },
+            {
+              "id": "b",
+              "prompt": "Find the cost of a hash join that builds on product, taking one partitioning round."
+            },
+            {
+              "id": "c",
+              "prompt": "The query ends with ORDER BY product_id, and sorting the join’s result would cost 150,000 transfers. Which join algorithm gives the cheaper plan now, and what does that plan cost?"
+            }
+          ],
+          "topic": "069",
+          "principles": {
+            "a": [
+              "069",
+              "When the final merge is streamed into a join, external sorting costs b(2p+1) transfers for p merge passes, omitting the final sorted-file write."
+            ],
+            "b": [
+              "070",
+              "A one-round partitioned hash join reads and writes both inputs during partitioning and reads them again for the join, costing 3(b_R+b_S)."
+            ],
+            "c": [
+              "077",
+              "An interesting output order can make merge join cheaper overall by eliminating a later sort."
+            ]
+          }
+        },
+        {
+          "id": 6,
+          "title": "Join estimates and plan search",
+          "text": "A query joins customer, orders, order_line and product on their foreign keys, with a selection\non customer and an equality selection on category in product. Write C, O, L and P for the four\ninputs, after their selections. The optimizer estimates these sizes, and a plan’s cost is taken to be\nthe total number of rows in its intermediate results.\nC join O\n1,500 rows\nC join O join L\n5,400 rows\nL join P\n4,500 rows\nL join P join O\n4,500 rows\n(a) product has 5,400 rows, and V (category, product) = 60. order_line has 270,000 rows, and\nproduct_id in it is a foreign key to product. Show where the estimate of 4,500 for L ▷◁P comes\nfrom.\n(b) Compare the left-deep plans ((C ▷◁O) ▷◁L) ▷◁P and ((L ▷◁P) ▷◁O) ▷◁C. Which is cheaper?\n(c) What is the cost of the plan (C ▷◁O) ▷◁(L ▷◁P)? Why would a search limited to left-deep\nplans never find it?",
+          "solution": "Answer: (a) 90 products, and 270,000 × 90 / 5,400 = 4,500. (b) 6,900 against 9,000, so the first\nplan. (c) 6,000.\n(a) The selection keeps 5,400/60 = 90 products. Each row of order_line references one product,\nso the fraction of rows kept is 90/5,400, which gives 270,000 × 90/5,400 = 4,500 rows. (b) The\nintermediate results of the first plan are C ▷◁O and C ▷◁O ▷◁L, for 6,900 rows. Those of the\nsecond are L ▷◁P and L ▷◁P ▷◁O, for 9,000 rows. The final result is the same in every plan, so it\nis not counted. (c) The plan’s two intermediate results are 1,500 and 4,500 rows, for 6,000, which\nbeats both left-deep plans. Its top join takes L ▷◁P as its right input, and a left-deep plan allows\nonly a stored table there.\nMarks: (a) The estimate, 1; (b) The left-deep plans, 1; (c) The bushy plan, 2.",
+          "kind": "written",
+          "points": 4,
+          "context": "A query joins customer, orders, order_line and product on their foreign keys, with a selection\non customer and an equality selection on category in product. Write C, O, L and P for the four\ninputs, after their selections. The optimizer estimates these sizes, and a plan’s cost is taken to be\nthe total number of rows in its intermediate results.\nC join O\n1,500 rows\nC join O join L\n5,400 rows\nL join P\n4,500 rows\nL join P join O\n4,500 rows",
+          "subparts": [
+            {
+              "id": "a",
+              "prompt": "product has 5,400 rows, and V (category, product) = 60. order_line has 270,000 rows, and product_id in it is a foreign key to product. Show where the estimate of 4,500 for L ▷◁P comes from."
+            },
+            {
+              "id": "b",
+              "prompt": "Compare the left-deep plans ((C ▷◁O) ▷◁L) ▷◁P and ((L ▷◁P) ▷◁O) ▷◁C. Which is cheaper?"
+            },
+            {
+              "id": "c",
+              "prompt": "What is the cost of the plan (C ▷◁O) ▷◁(L ▷◁P)? Why would a search limited to left-deep plans never find it?"
+            }
+          ],
+          "topic": "075",
+          "principles": {
+            "a": [
+              "075",
+              "A uniform equality selection keeps 1/V of a relation, and a foreign-key join retains the same fraction of referencing rows."
+            ],
+            "b": [
+              "077",
+              "Compare join orders using their intermediate-result sizes; omit the identical final result when it is common to every plan."
+            ],
+            "c": [
+              "077",
+              "A bushy plan can join two intermediate results, while a left-deep plan requires the right input of every join to be a base relation."
+            ]
+          }
+        },
+        {
+          "id": 7,
+          "title": "Blind writes and serializability",
+          "text": "In this schedule, every write is a blind write.\nw3(P), w2(P), w2(Q), w3(Q), w1(P), w1(Q), c3, c2, c1\n(a) Give each edge of the precedence graph, with an item behind it.\n(b) Does the graph show that the schedule is conflict serializable? Say why.\n(c) Is the schedule view serializable? If it is, name an equivalent serial order and say why it is\nequivalent.",
+          "solution": "Answer: (a) T3 →T2 on P, T2 →T3 on Q, T3 →T1, and T2 →T1. (b) No. (c) Yes: T3, T2,\nT1, or T2, T3, T1.\n(a) Every pair of writes to one item by different transactions conflicts. On P the order is T3, T2,\nT1, and on Q it is T2, T3, T1. (b) The edges T3 →T2 and T2 →T3 form a cycle. (c) No\ntransaction reads anything, so the only thing to match is which transaction writes each item’s final\nvalue. T1 does so in this schedule and in any serial order that ends with T1.\nMarks: (a) The precedence graph, 2; (b) Conflict serializability, 1; (c) View serializability, 1.",
+          "kind": "written",
+          "points": 4,
+          "context": "In this schedule, every write is a blind write.\nw3(P), w2(P), w2(Q), w3(Q), w1(P), w1(Q), c3, c2, c1",
+          "subparts": [
+            {
+              "id": "a",
+              "prompt": "Give each edge of the precedence graph, with an item behind it."
+            },
+            {
+              "id": "b",
+              "prompt": "Does the graph show that the schedule is conflict serializable? Say why."
+            },
+            {
+              "id": "c",
+              "prompt": "Is the schedule view serializable? If it is, name an equivalent serial order and say why it is equivalent."
+            }
+          ],
+          "topic": "081",
+          "principles": {
+            "a": [
+              "081",
+              "Write/write conflicts on the same item create precedence edges even when every write is blind."
+            ],
+            "b": [
+              "081",
+              "Opposing precedence edges form a cycle and disprove conflict serializability."
+            ],
+            "c": [
+              "082",
+              "For schedules containing only blind writes, view equivalence requires matching final writers, allowing some schedules with conflict cycles."
+            ]
+          }
+        },
+        {
+          "id": 8,
+          "title": "Locking and wound-wait",
+          "text": "This system uses strict two-phase locking. T3 has an exclusive lock on X, and T1 has an exclusive\nlock on Y. T1 now asks to read X, and after that T2 asks to read Y. T3 started first, then T1, then\nT2.\n(a) Does each of the two requests go through? If one waits, name the transaction it waits for.\n(b) Is there a deadlock? If there is not, in what order can the transactions finish?\n(c) Suppose the system uses wound-wait instead. What happens at each of the two requests?",
+          "solution": "Answer: (a) T1 waits for T3, and T2 waits for T1. (b) No: T3, then T1, then T2. (c) Both wait,\nand nothing is aborted.\n(a) A shared lock cannot join an exclusive lock, so each request waits for the transaction that holds\nits item. (b) The waits run T2 →T1 →T3, and T3 waits for nothing, so the graph has no cycle. (c)\nT1 is younger than T3, and T2 is younger than T1, and a younger requester waits under wound-wait.\nMarks: (a) The two requests, 2; (b) Deadlock, 1; (c) Wound-wait, 1.",
+          "kind": "written",
+          "points": 4,
+          "context": "This system uses strict two-phase locking. T3 has an exclusive lock on X, and T1 has an exclusive\nlock on Y. T1 now asks to read X, and after that T2 asks to read Y. T3 started first, then T1, then\nT2.",
+          "subparts": [
+            {
+              "id": "a",
+              "prompt": "Does each of the two requests go through? If one waits, name the transaction it waits for."
+            },
+            {
+              "id": "b",
+              "prompt": "Is there a deadlock? If there is not, in what order can the transactions finish?"
+            },
+            {
+              "id": "c",
+              "prompt": "Suppose the system uses wound-wait instead. What happens at each of the two requests?"
+            }
+          ],
+          "topic": "084",
+          "principles": {
+            "a": [
+              "084",
+              "A shared-lock request waits for an incompatible exclusive-lock holder."
+            ],
+            "b": [
+              "085",
+              "A wait-for chain without a directed cycle is not a deadlock; its unblocked end can finish first."
+            ],
+            "c": [
+              "085",
+              "Under wound-wait, a younger transaction requesting a lock from an older holder waits instead of aborting the holder."
+            ]
+          }
+        },
+        {
+          "id": 9,
+          "title": "SQL query",
+          "text": "For each order, return order_id, customer_id, order_date, and the number of days since that\ncustomer’s previous order. A customer’s first order shows NULL. Use a window function.",
+          "solution": "One correct query:\nSELECT order_id, customer_id, order_date,\norder_date - lag(order_date)\nOVER (PARTITION BY customer_id ORDER BY order_date) AS gap\nFROM orders\nlag reads a value from the row before the current one in the window’s order, so partitioning by\ncustomer and ordering by date gives each order its predecessor. The first row of a partition has no\nrow before it, so lag returns NULL there, and the subtraction stays NULL.\nPartial credit: award the highest line the answer meets.\nPoints\nFor\n4\nThe query is correct: lag over a window partitioned by customer and ordered by date.\n3\nThe window is right, and one detail is off: the subtraction is reversed, or lead is used for\nlag.\n2\nThe window has no PARTITION BY, so the previous row can belong to another customer,\nor it has no ORDER BY, so the previous row means nothing.\n1\nThe query finds each customer’s latest order date with a GROUP BY, but it does not reach\nthe previous order.\n0\nNo part of the method is right.",
+          "kind": "sql",
+          "points": 4,
+          "referenceSql": "SELECT order_id, customer_id, order_date, order_date - lag(order_date) OVER (PARTITION BY customer_id ORDER BY order_date) AS gap FROM orders",
+          "topic": "029",
+          "principles": {
+            "0": [
+              "029",
+              "LAG(order_date) partitioned by customer and ordered by date yields the preceding order date, with NULL for the first order."
+            ]
+          }
+        },
+        {
+          "id": 10,
+          "title": "Highest normal form",
+          "text": "Let R = (V, W, X, Y, Z) with dependencies V W →X, V →Y and X →Z. Find the candidate\nkey of R and its highest normal form, and give a dependency that keeps it out of the next form\nup, saying why.",
+          "solution": "Highest normal form: 1NF\nCandidate keys: {V, W}; prime attributes: {V, W}.\nWhy it is in 1NF: Every attribute is atomic; nothing more is required.\nWhy it is not in 2NF:\n• V →Y: a partial dependency. The left-hand side is a proper subset of the key {V, W}, and\nY is non-prime.\nAnswer: The only candidate key is {V, W}. Highest normal form: 1NF. V →Y violates 2NF.\nV and W appear on no right-hand side, so they are in every key, and {V, W}+ reaches every\nattribute. The only key is {V, W}. Y is not prime and depends on V , a proper subset of the key,\nso R is not in 2NF.\n\nPartial credit: award each part on its own, and add the points.\nPoints\nFor\n1\nThe only candidate key, {V, W}.\n1\nThe highest normal form, 1NF.\n2\nA dependency that violates 2NF, V →Y: a partial dependency, because V is a proper\nsubset of the key and Y is not prime.\nFollow an error through: when the key is wrong, the last part earns its points if the reasoning is\ncorrect for the key given.",
+          "kind": "written",
+          "points": 4,
+          "context": "Let R = (V, W, X, Y, Z) with dependencies V W →X, V →Y and X →Z. Find the candidate\nkey of R and its highest normal form, and give a dependency that keeps it out of the next form\nup, saying why.",
+          "subparts": [
+            {
+              "id": "a",
+              "prompt": "Find all candidate keys, showing closures."
+            },
+            {
+              "id": "b",
+              "prompt": "State the highest normal form."
+            },
+            {
+              "id": "c",
+              "prompt": "Name a dependency that violates the next normal form and explain why."
+            }
+          ],
+          "topic": "043",
+          "principles": {
+            "a": [
+              "043",
+              "Attributes absent from all FD right sides must be in every key; their combined closure can establish the unique candidate key."
+            ],
+            "b": [
+              "046",
+              "A partial dependency from part of a composite key to a non-prime attribute prevents 2NF."
+            ],
+            "c": [
+              "046",
+              "To justify failure of 2NF, identify both the proper key subset and its non-prime dependent attribute."
+            ]
+          }
+        },
+        {
+          "id": 11,
+          "title": "Decomposition",
+          "text": "The relation sale(order_id, product_id, quantity, price, customer_id, customer_name)\nhas these functional dependencies.\n• order_id →customer_id.\n• customer_id →customer_name.\n• product_id →price.\n• order_id, product_id →quantity.\n(a) Give the candidate key of sale, and decompose the relation into BCNF, with one relation on\neach line.\n(b)\nSuppose\nsale\nis\nsplit\ninstead\ninto\n(order_id, customer_id, customer_name)\nand\n(order_id, product_id, quantity, price).\nDoes that split preserve every dependency?\nIs\nit in BCNF? Justify each answer.",
+          "solution": "Any decomposition earns the marks for the decomposition if every fragment is in BCNF and the\njoin is lossless. One correct answer:\n• {customer_id, order_id}\n• {customer_id, customer_name}\n• {price, product_id}\n• {order_id, product_id, quantity}\nCandidate keys: {order_id, product_id}\nAnswer:\n(a) The key is {order_id, product_id}.\n(order_id, customer_id), (customer_id,\ncustomer_name), (product_id, price), (order_id, product_id, quantity). (b) It preserves every\ndependency, and it is not in BCNF.\n(a) order_id and product_id appear on no right-hand side, and together they reach every\nattribute. Each of the other three dependencies has a left side that is not a superkey, and splitting\non each gives four relations. (b) Each dependency fits in one fragment, so none is lost. Neither\nfragment is in BCNF: customer_id →customer_name violates it in the first, and product_id →\nprice in the second.\nPartial credit: award each part on its own, and add the points.\nPoints\nFor\n2\n(a) The key {order_id, product_id}, and a lossless decomposition in BCNF, such\nas (order_id, customer_id), (customer_id, customer_name), (product_id, price),\n(order_id, product_id, quantity).\n2\n(b) It preserves every dependency, since each fits in one fragment. It is not in BCNF,\nnaming a violation in either fragment.\nGive 1 of the 2 in (b) for one correct judgment with its reason.",
+          "kind": "written",
+          "points": 4,
+          "context": "The relation sale(order_id, product_id, quantity, price, customer_id, customer_name)\nhas these functional dependencies.\n• order_id →customer_id.\n• customer_id →customer_name.\n• product_id →price.\n• order_id, product_id →quantity.",
+          "subparts": [
+            {
+              "id": "a",
+              "prompt": "Give the candidate key of sale, and decompose the relation into BCNF, with one relation on each line."
+            },
+            {
+              "id": "b",
+              "prompt": "Suppose sale is split instead into (order_id, customer_id, customer_name) and (order_id, product_id, quantity, price). Does that split preserve every dependency? Is it in BCNF? Justify each answer."
+            }
+          ],
+          "topic": "050",
+          "principles": {
+            "a": [
+              "050",
+              "A lossless BCNF decomposition separates each non-superkey determinant with its dependents and retains a fragment containing the original key."
+            ],
+            "b": [
+              "049",
+              "A decomposition can preserve every original dependency yet fail BCNF inside one or more fragments."
+            ]
+          }
+        },
+        {
+          "id": 12,
+          "title": "Additional SQL practice",
+          "text": "Find customers who have ordered a product in category 'Books' but have never ordered a product\nin category 'Electronics'. For each qualifying customer, report customer_id, name, and the\nnumber of different Books products they have ordered. Count a product once per customer, even\nif it appears in several of their orders. Customers can share a name. A row in order_line counts\nas an order of that product regardless of quantity. A NULL category matches neither Books nor\nElectronics.",
+          "solution": "One correct query:\nSELECT c.customer_id, c.name,\nCOUNT(DISTINCT p.product_id) AS book_products\nFROM customer AS c\nJOIN orders AS o ON o.customer_id = c.customer_id\nJOIN order_line AS ol ON ol.order_id = o.order_id\nJOIN product AS p ON p.product_id = ol.product_id\nWHERE p.category = 'Books'\nAND NOT EXISTS (\nSELECT 1\nFROM orders AS eo\nJOIN order_line AS el ON el.order_id = eo.order_id\nJOIN product AS ep ON ep.product_id = el.product_id\nWHERE eo.customer_id = c.customer_id\nAND ep.category = 'Electronics'\n)\nGROUP BY c.customer_id, c.name\nThe\njoins\nin\nthe\nouter\nquery\nfind\neach\ncustomer’s\nBooks\nproducts.\nCOUNT(DISTINCT\np.product_id) counts a product once even if the customer ordered it several times. The subquery\nchecks all of that customer’s orders for Electronics, including orders other than those in the outer\nquery. NOT EXISTS excludes anyone with such an order. Grouping by customer identifier keeps\ncustomers with the same name separate.\nA customer with no Books order has no outer row.\nCategory comparisons do not match NULL. Equivalent queries using conditional aggregation or\nset operations also earn full credit.\nPartial credit: award each part on its own, and add the points.\nPoints\nFor\n1\nConnect customers to their orders, order lines, and products using the correct keys.\n1\nExclude a customer if any of their orders contains an Electronics product.\n1\nCount distinct Books products per customer, without counting other categories.\n1\nReturn the requested columns, one row per customer identifier, and omit customers with\nno Books order.",
+          "kind": "sql",
+          "points": 4,
+          "supplementary": true,
+          "referenceSql": "SELECT c.customer_id,c.name,count(DISTINCT p.product_id) FROM customer c JOIN orders o ON o.customer_id=c.customer_id JOIN order_line ol ON ol.order_id=o.order_id JOIN product p ON p.product_id=ol.product_id WHERE p.category='Books' AND NOT EXISTS (SELECT 1 FROM orders eo JOIN order_line el ON el.order_id=eo.order_id JOIN product ep ON ep.product_id=el.product_id WHERE eo.customer_id=c.customer_id AND ep.category='Electronics') GROUP BY c.customer_id,c.name",
+          "topic": "025",
+          "principles": {
+            "0": [
+              "025",
+              "Exclude customers with any forbidden-category purchase using an antijoin or NOT EXISTS correlated across all their orders."
+            ],
+            "1": [
+              "023",
+              "Count distinct product identifiers per customer, keeping different customer identifiers separate even when names are equal."
+            ]
+          }
+        }
+      ],
+      "schema": "Paper notation: customer(customer_id*, name, city); product(product_id*, name, category, price); orders(order_id*, customer_id, order_date); order_line(order_id*, product_id*, quantity). Orders have a non-NULL customer and date; all foreign keys are non-NULL. Other types are supplied as practice conventions. For Q9 no customer has two orders on the same date in the grading data; the source does not specify how ties should be broken."
+    },
+    {
+      "id": "dbcourse-midterm2-paper-2",
+      "title": "Midterm 2 · Paper 2 · Airline",
+      "family": "airline",
+      "minutes": 60,
+      "notice": "Questions 1–11: 40 points in 60 minutes. Question 12: 4 additional points, untimed; do it separately. The clock is advisory and does not lock your answers.",
+      "source": "dbcourse · Practice Midterm 2 · paper version 2",
+      "solutionSource": "Official paper answer key; SQL is checked against independently constructed practice datasets.",
+      "questionPdf": "./papers/midterm2-paper-2-questions.pdf",
+      "answerPdf": "./papers/midterm2-paper-2-answers.pdf",
+      "questions": [
+        {
+          "id": 1,
+          "title": "Wait-die",
+          "text": "A system prevents deadlock with wait-die. A transaction asks for a lock held by one that started\nafter it. What happens to the requester?",
+          "solution": "• C: It waits for the holder to release it\nWhy the others are wrong:\n• A: Age is on the requester’s side here, so it keeps its work.\n• B: Nothing needs to be aborted, because a wait in this direction cannot close a cycle.\n• D: Wait-die never forces a holder to give up a lock.\nUnder wait-die, a transaction only ever waits for a younger one, so every chain of waits runs one\nway in age and cannot return to where it started.",
+          "kind": "choice",
+          "points": 2,
+          "choices": {
+            "A": "It is aborted, and restarted later on",
+            "B": "It and the holder are both aborted",
+            "C": "It waits for the holder to release it",
+            "D": "It takes the lock away from the holder"
+          },
+          "answers": [
+            "C"
+          ],
+          "topic": "085",
+          "principles": {
+            "answer": [
+              "085",
+              "Under wait-die, an older requester waits for a younger holder, while a younger requester aborts rather than waiting for an older one."
+            ]
+          }
+        },
+        {
+          "id": 2,
+          "title": "Hash skew",
+          "text": "A hash join builds on booking, partitioning it on flight_id, and one flight has far more bookings\nthan any other. Why is that a problem?",
+          "solution": "• A: Its rows all land in a single, oversized partition\nWhy the others are wrong:\n• B: A hash function maps equal values to one bucket, which is how the join finds matches.\n• C: The partitions other than that one still join as usual.\n• D: Equal values always hash alike, so they all land in one partition.\nThis is skew. Every row with one join value goes to the same partition, which can then be too\nlarge for memory.",
+          "kind": "choice",
+          "points": 2,
+          "choices": {
+            "A": "Its rows all land in a single, oversized partition",
+            "B": "A hash function cannot handle a value that repeats",
+            "C": "A hash join then has to compare every pair of rows",
+            "D": "Its rows are spread over all of the partitions"
+          },
+          "answers": [
+            "A"
+          ],
+          "topic": "070",
+          "principles": {
+            "answer": [
+              "070",
+              "Hash skew sends all rows with a frequent join key to one partition, which may overflow available build memory."
+            ]
+          }
+        },
+        {
+          "id": 3,
+          "title": "True or False",
+          "text": "Write True or False for each statement.\n(a)\nWear leveling spreads a flash device’s writes evenly over its cells.\n(b)\nAt SERIALIZABLE in PostgreSQL, a transaction that reaches its commit is never\naborted.\n(c)\nUnder snapshot isolation, a transaction reads the committed data as it stood\nwhen the transaction began.\n(d)\nIn a demand-driven pipeline, each operator asks its input for the next row.",
+          "solution": "• (a) True: Cells wear out after a limited number of erasures, so the controller spreads the\nwrites.\n• (b) False: PostgreSQL can abort a transaction at commit with a serialization failure, so an\napplication must be ready to retry it.\n• (c) True: That fixed view of the committed data is the snapshot the scheme is named for.\n• (d) True: Rows are pulled up the plan one at a time, much as a Python generator produces\nvalues.\n\nEach statement is worth 1 point on its own.",
+          "kind": "tf",
+          "points": 4,
+          "statements": [
+            {
+              "id": "a",
+              "text": "Wear leveling spreads a flash device’s writes evenly over its cells."
+            },
+            {
+              "id": "b",
+              "text": "At SERIALIZABLE in PostgreSQL, a transaction that reaches its commit is never aborted."
+            },
+            {
+              "id": "c",
+              "text": "Under snapshot isolation, a transaction reads the committed data as it stood when the transaction began."
+            },
+            {
+              "id": "d",
+              "text": "In a demand-driven pipeline, each operator asks its input for the next row."
+            }
+          ],
+          "answers": {
+            "a": true,
+            "b": false,
+            "c": true,
+            "d": true
+          },
+          "topic": "053",
+          "principles": {
+            "a": [
+              "053",
+              "Wear leveling distributes writes across flash cells to avoid exhausting a small set of cells early."
+            ],
+            "b": [
+              "087",
+              "PostgreSQL SERIALIZABLE may abort a transaction for a serialization failure, including at commit, so applications must retry."
+            ],
+            "c": [
+              "086",
+              "Snapshot isolation reads a consistent committed snapshot from the start of the transaction."
+            ],
+            "d": [
+              "071",
+              "A demand-driven iterator pipeline obtains the next output row by recursively asking its input operator for the next row."
+            ]
+          }
+        },
+        {
+          "id": 4,
+          "title": "Static hash index",
+          "text": "A static hash index on passenger_id has 5 buckets, numbered 0 to 4, and uses h(k) = k mod 5.\nEach bucket is one block and holds two entries, and a full bucket chains to overflow blocks of the\nsame size. The keys 17, 32, 41, 7, 22 and 12 are inserted in that order.\n(a) Give the contents of every bucket that is not empty, with its overflow blocks.\n(b) How many blocks does a lookup of 12 read? How many does a lookup of 23 read?\n(c) A new index will hold 40 keys, spread evenly by its hash function, in buckets of the same size.\nHow many buckets does it need so that none overflows?",
+          "solution": "Answer: (a) Bucket 1: 41. Bucket 2: 17, 32, then overflow 7, 22, then overflow 12. (b) 3 and 1. (c)\n20.\n(a) 41 hashes to 1, and the other five keys all hash to 2. The first two fill bucket 2, the next two\nfill one overflow block, and 12 needs a second. (b) 12 hashes to bucket 2 and is in the last block of\nits chain, so all three are read. 23 hashes to bucket 3, which is empty, so one read settles it. (c)\nSpread evenly, 40 keys at two entries to a bucket need 40/2 = 20 buckets.\nMarks: (a) The buckets, 2; (b) The lookups, 1; (c) The size, 1.",
+          "kind": "written",
+          "points": 4,
+          "context": "A static hash index on passenger_id has 5 buckets, numbered 0 to 4, and uses h(k) = k mod 5.\nEach bucket is one block and holds two entries, and a full bucket chains to overflow blocks of the\nsame size. The keys 17, 32, 41, 7, 22 and 12 are inserted in that order.",
+          "subparts": [
+            {
+              "id": "a",
+              "prompt": "Give the contents of every bucket that is not empty, with its overflow blocks."
+            },
+            {
+              "id": "b",
+              "prompt": "How many blocks does a lookup of 12 read? How many does a lookup of 23 read?"
+            },
+            {
+              "id": "c",
+              "prompt": "A new index will hold 40 keys, spread evenly by its hash function, in buckets of the same size. How many buckets does it need so that none overflows?"
+            }
+          ],
+          "topic": "062",
+          "principles": {
+            "a": [
+              "062",
+              "A static hash index chains overflow blocks when more entries hash to a bucket than its primary block can hold."
+            ],
+            "b": [
+              "062",
+              "A lookup follows only its hashed bucket’s overflow chain, stopping when the key is found or the chain ends."
+            ],
+            "c": [
+              "062",
+              "With evenly distributed keys, avoiding overflow requires at least ceil(key_count/bucket_capacity) buckets."
+            ]
+          }
+        },
+        {
+          "id": 5,
+          "title": "Hash join memory",
+          "text": "A hash join on flight_id builds on flight, 1,600 blocks long, and probes with booking, 36,000\nblocks long.\n(a) With M = 61 blocks of memory, a single partitioning round suﬀices. Find the join’s cost.\n(b) With M = 16, one round is not enough. Explain why, and say what the join costs with one\nextra round.\n(c) With M = 61 again, about how many blocks can flight grow to before one round stops being\nenough? Explain in one sentence.",
+          "solution": "Answer: (a) 112,800. (b) 188,000. (c) About 3,700 blocks (3,600 is also accepted).\n(a) Partitioning reads and writes both tables, and the join reads the partitions once more: 3 ×\n37,600 = 112,800. (b) Filling partitions takes one block for each partition and one to read the\ninput, so M = 16 allows 15 partitions of about 107 blocks, too large for 16 blocks of memory. An\nextra round reads and writes the data once more, which adds 2 × 37,600 = 75,200, for 188,000 in\nall. (c) One pass makes at most 60 partitions, and each must fit in about 61 blocks, so the build\ninput can reach about 60 × 61 = 3,660 blocks, roughly M × M.\nMarks: (a) One round, 1; (b) Two rounds, 2; (c) The limit, 1.",
+          "kind": "written",
+          "points": 4,
+          "context": "A hash join on flight_id builds on flight, 1,600 blocks long, and probes with booking, 36,000\nblocks long.",
+          "subparts": [
+            {
+              "id": "a",
+              "prompt": "With M = 61 blocks of memory, a single partitioning round suﬀices. Find the join’s cost."
+            },
+            {
+              "id": "b",
+              "prompt": "With M = 16, one round is not enough. Explain why, and say what the join costs with one extra round."
+            },
+            {
+              "id": "c",
+              "prompt": "With M = 61 again, about how many blocks can flight grow to before one round stops being enough? Explain in one sentence."
+            }
+          ],
+          "topic": "070",
+          "principles": {
+            "a": [
+              "070",
+              "A one-round partitioned hash join costs three transfers per block across both inputs."
+            ],
+            "b": [
+              "070",
+              "If a build partition does not fit in memory, another partitioning round adds a read and write for each repartitioned block."
+            ],
+            "c": [
+              "070",
+              "With roughly M−1 partitions and about M build frames, a one-round hash join can handle a build input on the order of M² blocks under uniformity."
+            ]
+          }
+        },
+        {
+          "id": 6,
+          "title": "Cardinality and interesting orders",
+          "text": "The catalog records these statistics, and booking.passenger_id references passenger.\npassenger\n96,000 rows\nbooking\n720,000 rows\nV(flight_id, booking) = 7,500\nEstimate assuming uniformity.\n(a) How many rows does σflight_id=’SK903’(booking) return?\n(b) How many rows does SELECT flight_id, count(*) FROM booking GROUP BY flight_id\nreturn? Explain in one sentence.\n(c) A query joins booking with passenger and ends with ORDER BY passenger_id. Plan A uses\na hash join and costs 9,000 transfers, and its output is in no particular order. Plan B uses a merge\njoin on passenger_id and costs 9,700. Sorting the join’s result costs 1,600 transfers. Which plan\nshould the optimizer keep, and what term names the property that decides it?",
+          "solution": "Answer: (a) 96. (b) 7,500. (c) Plan B, because of an interesting order.\n(a) 720,000/7,500\n=\n96.\n(b) GROUP BY makes one row for each distinct value,\nand\nV (flight_id, booking) counts those values. (c) Plan A needs a sort, for 9,000 + 1,600 = 10,600\ntransfers, while Plan B’s output is already in order, for 9,700. That is why an optimizer keeps the\ncheapest plan for each interesting order as well as the cheapest plan overall.\nMarks: (a) The selection, 1; (b) The grouping, 1; (c) The plans, 2.",
+          "kind": "written",
+          "points": 4,
+          "context": "The catalog records these statistics, and booking.passenger_id references passenger.\npassenger\n96,000 rows\nbooking\n720,000 rows\nV(flight_id, booking) = 7,500\nEstimate assuming uniformity.",
+          "subparts": [
+            {
+              "id": "a",
+              "prompt": "How many rows does σflight_id=’SK903’(booking) return?"
+            },
+            {
+              "id": "b",
+              "prompt": "How many rows does SELECT flight_id, count(*) FROM booking GROUP BY flight_id return? Explain in one sentence."
+            },
+            {
+              "id": "c",
+              "prompt": "A query joins booking with passenger and ends with ORDER BY passenger_id. Plan A uses a hash join and costs 9,000 transfers, and its output is in no particular order. Plan B uses a merge join on passenger_id and costs 9,700. Sorting the join’s result costs 1,600 transfers. Which plan should the optimizer keep, and what term names the property that decides it?"
+            }
+          ],
+          "topic": "075",
+          "principles": {
+            "a": [
+              "075",
+              "A uniform equality selection on one of V values returns about n/V rows."
+            ],
+            "b": [
+              "023",
+              "Grouping by a single non-NULL attribute produces one group per distinct value present."
+            ],
+            "c": [
+              "077",
+              "The optimizer should retain an interesting order when its higher join cost avoids an even larger final-sort cost."
+            ]
+          }
+        },
+        {
+          "id": 7,
+          "title": "Recoverability and cascading aborts",
+          "text": "Three transactions run in this schedule.\nw3(X), r2(X), w2(Y), r1(Y), c3, c2, c1\n(a) Which reads are dirty reads?\n(b) Is the schedule recoverable? What changes if c2 is moved to just before c3, and why?\n(c) Suppose that T3 aborts in place of c3, with the other operations before it unchanged. Which\ntransactions must also abort, and what is that called?",
+          "solution": "Answer: (a) r2(X) and r1(Y). (b) Recoverable, and moving c2 before c3 makes it unrecoverable.\n(c) T2 and T1: a cascading rollback.\n(a) T2 reads X before T3 has committed, and T1 reads Y before T2 has committed. (b) Each writer\ncommits before the transaction that read from it, so the schedule is recoverable. If T2 commits\nfirst, it has committed a value it read from T3 while T3 could still abort, which would leave T2\nwith no way to undo it. (c) T2 read a value that the abort erases, so it must abort, and T1 read a\nvalue from T2, so it must abort too.\nMarks: (a) Dirty reads, 1; (b) Recoverable, 2; (c) The abort, 1.",
+          "kind": "written",
+          "points": 4,
+          "context": "Three transactions run in this schedule.\nw3(X), r2(X), w2(Y), r1(Y), c3, c2, c1",
+          "subparts": [
+            {
+              "id": "a",
+              "prompt": "Which reads are dirty reads?"
+            },
+            {
+              "id": "b",
+              "prompt": "Is the schedule recoverable? What changes if c2 is moved to just before c3, and why?"
+            },
+            {
+              "id": "c",
+              "prompt": "Suppose that T3 aborts in place of c3, with the other operations before it unchanged. Which transactions must also abort, and what is that called?"
+            }
+          ],
+          "topic": "083",
+          "principles": {
+            "a": [
+              "083",
+              "A read is dirty when its source write belongs to a transaction that has not yet committed."
+            ],
+            "b": [
+              "083",
+              "Dirty reads can still be recoverable when every reader commits after the transaction it read from."
+            ],
+            "c": [
+              "083",
+              "Aborting a writer forces transactions that consumed its uncommitted data to abort recursively, causing cascading rollback."
+            ]
+          }
+        },
+        {
+          "id": 8,
+          "title": "Strict locking",
+          "text": "Two rows of flight_seats hold the seats left on two flights: F has 30, and G has 20. T1 moves 2\nseats from F to G, and T2 adds up F and G. Their operations arrive in the order r1(F), w1(F),\nr2(F), r2(G), r1(G), w1(G).\n(a) With no concurrency control at all, what total does T2 compute? What is the read r2(F)\ncalled?\n(b) Now each transaction locks an item before using it and holds every lock until it ends. Which\noperation is the first that has to wait, and for which transaction?\n(c) With those locks, what total does T2 compute, and which serial order does the result match?",
+          "solution": "Answer: (a) 48, and r2(F) is a dirty read. (b) r2(F) waits for T1. (c) 50: T1, then T2.\n(a) T2 reads F as 28, after T1’s write, and G as 20, before it, for a total of 48, which is 2 seats short.\nT1 has not committed, so r2(F) is a dirty read. (b) T1 holds an exclusive lock on F from its write,\n\nso T2’s read of F waits, and T2’s later steps wait with it. (c) T1 finishes both writes and commits,\nand T2 then reads 28 and 22, for 50.\nMarks: (a) No control, 2; (b) With locks, 1; (c) The result, 1.",
+          "kind": "written",
+          "points": 4,
+          "context": "Two rows of flight_seats hold the seats left on two flights: F has 30, and G has 20. T1 moves 2\nseats from F to G, and T2 adds up F and G. Their operations arrive in the order r1(F), w1(F),\nr2(F), r2(G), r1(G), w1(G).",
+          "subparts": [
+            {
+              "id": "a",
+              "prompt": "With no concurrency control at all, what total does T2 compute? What is the read r2(F) called?"
+            },
+            {
+              "id": "b",
+              "prompt": "Now each transaction locks an item before using it and holds every lock until it ends. Which operation is the first that has to wait, and for which transaction?"
+            },
+            {
+              "id": "c",
+              "prompt": "With those locks, what total does T2 compute, and which serial order does the result match?"
+            }
+          ],
+          "topic": "080",
+          "principles": {
+            "a": [
+              "080",
+              "An interleaved read can combine one updated value with another old value and observe an inconsistent aggregate."
+            ],
+            "b": [
+              "084",
+              "Holding an exclusive lock until transaction end blocks a later shared read of the uncommitted value."
+            ],
+            "c": [
+              "084",
+              "Strict locking makes the reader observe the completed transfer and preserves the aggregate in the corresponding serial order."
+            ]
+          }
+        },
+        {
+          "id": 9,
+          "title": "SQL query",
+          "text": "Return every pair of airports that have at least one flight in each direction between them. List\neach pair once, as two airport codes with the alphabetically earlier code first.",
+          "solution": "One correct query:\nSELECT DISTINCT f.origin, f.destination\nFROM flight f\nJOIN flight g ON f.origin = g.destination AND f.destination = g.origin\nWHERE f.origin < f.destination\nThe query needs two copies of flight, one for each direction.\nThe condition f.origin <\nf.destination puts the earlier code first and keeps one of the two orderings of each pair, and\nDISTINCT removes the repeats that several flights on one route produce.\nAn EXISTS over the\nopposite direction is equally correct.\nPartial credit: award the highest line the answer meets.\nPoints\nFor\n4\nThe query is correct: a self-join of flight or an EXISTS over the opposite direction, with\neach pair listed once.\n3\nThe approach is right, and each pair appears in both orders, or a pair repeats once per\nflight, or the codes are not in the order asked for.\n2\nThe two copies are joined on one column only, so the query finds connections rather than\nroutes in both directions.\n1\nThe query uses one copy of flight and groups by route.\n0\nNo part of the method is right.",
+          "kind": "sql",
+          "points": 4,
+          "referenceSql": "SELECT DISTINCT f.origin,f.destination FROM flight f JOIN flight g ON f.origin=g.destination AND f.destination=g.origin WHERE f.origin<f.destination",
+          "topic": "021",
+          "principles": {
+            "0": [
+              "021",
+              "Find reciprocal routes by matching origin to the other flight’s destination and destination to its origin, then order the two codes and remove duplicates."
+            ]
+          }
+        },
+        {
+          "id": 10,
+          "title": "Highest normal form",
+          "text": "The relation crew_assignment(flight_id, crew_id, crew_name, departs, role) has these\nfunctional dependencies.\n• flight_id →departs.\n• crew_id →crew_name.\n• flight_id, crew_id →role.\nFind the candidate key of crew_assignment and its highest normal form, and give a dependency\nthat keeps it out of the next form up, saying why.",
+          "solution": "Highest normal form: 1NF\nCandidate keys: {crew_id, flight_id}; prime attributes: {crew_id, flight_id}.\nWhy it is in 1NF: Every attribute is atomic; nothing more is required.\nWhy it is not in 2NF (naming any one of these is enough):\n• flight_id →departs: a partial dependency. The left-hand side is a proper subset of the key\n{crew_id, flight_id}, and departs is non-prime.\n• crew_id →crew_name: a partial dependency. The left-hand side is a proper subset of the\nkey {crew_id, flight_id}, and crew_name is non-prime.\nAnswer: The only candidate key is {flight_id, crew_id}. Highest normal form: 1NF. flight_id →\ndeparts violates 2NF.\nflight_id and crew_id appear on no right-hand side, so they are in every key, and together they\nreach every attribute. departs is not prime and depends on flight_id alone, a proper subset of\nthe key, so the relation is not in 2NF. crew_id →crew_name breaks 2NF the same way.\n\nPartial credit: award each part on its own, and add the points.\nPoints\nFor\n1\nThe only candidate key, {flight_id, crew_id}.\n1\nThe highest normal form, 1NF.\n2\nA dependency that violates 2NF, flight_id →departs or crew_id →crew_name: a\npartial dependency, because its left side is a proper subset of the key and its right side is\nnot prime.\nFollow an error through: when the key is wrong, the last part earns its points if the reasoning is\ncorrect for the key given.",
+          "kind": "written",
+          "points": 4,
+          "context": "The relation crew_assignment(flight_id, crew_id, crew_name, departs, role) has these\nfunctional dependencies.\n• flight_id →departs.\n• crew_id →crew_name.\n• flight_id, crew_id →role.\nFind the candidate key of crew_assignment and its highest normal form, and give a dependency\nthat keeps it out of the next form up, saying why.",
+          "subparts": [
+            {
+              "id": "a",
+              "prompt": "Find all candidate keys, showing closures."
+            },
+            {
+              "id": "b",
+              "prompt": "State the highest normal form."
+            },
+            {
+              "id": "c",
+              "prompt": "Name a dependency that violates the next normal form and explain why."
+            }
+          ],
+          "topic": "043",
+          "principles": {
+            "a": [
+              "043",
+              "For an assignment relation, combine the identifiers of the assigned entities and check closure to establish the candidate key."
+            ],
+            "b": [
+              "046",
+              "A non-prime attribute depending on either component of a composite key creates a partial dependency and prevents 2NF."
+            ],
+            "c": [
+              "046",
+              "A determinant that is only part of a candidate key cannot determine a non-prime attribute in 2NF."
+            ]
+          }
+        },
+        {
+          "id": 11,
+          "title": "Decomposition",
+          "text": "Let R = (J, K, L, M, N) with dependencies J →K, K →L and LM →N. A colleague proposes\nthe decomposition R1 = (J, K), R2 = (J, L), R3 = (J, M, N).\n(a) Give the candidate key of R, with the closure that shows it.\n(b) Is the decomposition lossless? Check one join at a time: R1 with R2, then their result with R3.\n(c) Is it dependency preserving? If it is not, name a dependency it loses.",
+          "solution": "Candidate keys: {J, M}\nAnswer: (a) {J, M}. (b) Lossless. (c) Not dependency preserving: K →L and LM →N are lost.\n(a) J and M appear on no right-hand side, so both are in every key, and {J, M}+ = {J, K, L, M, N}.\n(b) R1 and R2 share J, a key of both, and their join shares J with R3, where it determines everything\nin the joined relation. So each step is lossless. (c) K →L and LM →N each span more than one\nfragment, and neither follows from the dependencies that stay inside one fragment.\nPartial credit: award each part on its own, and add the points.\nPoints\nFor\n1\n(a) The key {J, M}, with its closure.\n2\n(b) Lossless, because the shared attribute J determines all of the attributes on one side\nat each step.\n1\n(c) Not preserving: K →L or LM →N is lost.\nGive 1 of the 2 in (b) for the right verdict with a partial reason.",
+          "kind": "written",
+          "points": 4,
+          "context": "Let R = (J, K, L, M, N) with dependencies J →K, K →L and LM →N. A colleague proposes\nthe decomposition R1 = (J, K), R2 = (J, L), R3 = (J, M, N).",
+          "subparts": [
+            {
+              "id": "a",
+              "prompt": "Give the candidate key of R, with the closure that shows it."
+            },
+            {
+              "id": "b",
+              "prompt": "Is the decomposition lossless? Check one join at a time: R1 with R2, then their result with R3."
+            },
+            {
+              "id": "c",
+              "prompt": "Is it dependency preserving? If it is not, name a dependency it loses."
+            }
+          ],
+          "topic": "043",
+          "principles": {
+            "a": [
+              "043",
+              "Find a candidate key by including every attribute absent from FD right sides and closing it under the dependencies."
+            ],
+            "b": [
+              "049",
+              "A binary decomposition is lossless when the shared attributes determine all attributes of at least one side; apply this criterion at each join."
+            ],
+            "c": [
+              "049",
+              "Check dependency preservation using projected dependencies; shared attributes that guarantee losslessness do not automatically preserve every FD."
+            ]
+          }
+        },
+        {
+          "id": 12,
+          "title": "Additional SQL practice",
+          "text": "Find flights that have at least one booking and meet this condition: every passenger booked on\nthe flight also has a booking on a flight in the opposite direction. A flight from airport\nA to airport B has the opposite direction to a flight from B to A. Each passenger’s other booking\nmay be on a different flight; departure times do not matter. Exclude flights whose airport codes are\nequal or whose origin or destination is NULL. Report flight_id, origin, and destination,\nwith each qualifying flight appearing once. A booking counts even when seat or price is NULL.",
+          "solution": "One correct query:\nSELECT f.flight_id, f.origin, f.destination\nFROM flight AS f\nWHERE f.origin <> f.destination\nAND EXISTS (\nSELECT 1 FROM booking AS b\nWHERE b.flight_id = f.flight_id\n)\nAND NOT EXISTS (\nSELECT 1 FROM booking AS b\nWHERE b.flight_id = f.flight_id\nAND NOT EXISTS (\nSELECT 1\nFROM booking AS rb\nJOIN flight AS r ON r.flight_id = rb.flight_id\nWHERE rb.passenger_id = b.passenger_id\nAND r.origin = f.destination\nAND r.destination = f.origin\n)\n)\nf.origin <> f.destination excludes equal codes and NULL codes. The first EXISTS requires\na booking, so an empty flight cannot qualify. The outer NOT EXISTS rejects a flight if it has any\npassenger without a booking in the reverse direction. The inner query checks that passenger and\nboth airport codes; different passengers can use different reverse flights. Reading output rows from\nflight lists each flight once. No condition on seat, price, or departure time is needed. Equivalent\nqueries, including correct counting approaches, earn full credit.\nPartial credit: award each part on its own, and add the points.\nPoints\nFor\n1\nReturn the requested flight columns once per flight; require a booking and two non-NULL,\ndifferent airport codes.\n1\nCheck every passenger booked on the candidate flight, rather than just one passenger.\n1\nRequire a reverse-flight booking by the same passenger being checked.\n1\nMatch both airport codes in reverse order, allowing passengers to use different reverse\nflights.",
+          "kind": "sql",
+          "points": 4,
+          "supplementary": true,
+          "referenceSql": "SELECT f.flight_id,f.origin,f.destination FROM flight f WHERE f.origin IS NOT NULL AND f.destination IS NOT NULL AND f.origin<>f.destination AND EXISTS (SELECT 1 FROM booking b WHERE b.flight_id=f.flight_id) AND NOT EXISTS (SELECT 1 FROM booking b WHERE b.flight_id=f.flight_id AND NOT EXISTS (SELECT 1 FROM booking rb JOIN flight rf ON rf.flight_id=rb.flight_id WHERE rb.passenger_id=b.passenger_id AND rf.origin=f.destination AND rf.destination=f.origin))",
+          "topic": "028",
+          "principles": {
+            "0": [
+              "028",
+              "A nonempty universal query needs an EXISTS guard as well as NOT EXISTS of a booked passenger lacking a reverse-flight booking."
+            ],
+            "1": [
+              "006",
+              "Exclude NULL and equal endpoints explicitly when opposite-direction flights require two distinct known airports."
+            ]
+          }
+        }
+      ],
+      "schema": "airport(code*, city, country); flight(flight_id*, origin, destination, departs, capacity); passenger(passenger_id*, name, country); booking(flight_id*, passenger_id*, seat, price). Apart from keys and name, columns may be NULL. Types are practice conventions; constraints follow the paper."
+    }
+  ]
+}

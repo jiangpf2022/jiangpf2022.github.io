@@ -1,6 +1,8 @@
+import {sourceSchemas,sourceFixtures} from './source-fixtures.mjs?v=papers-20261208b';
 const literal = v => v === null ? 'NULL' : typeof v === 'number' ? String(v) : "'"+String(typeof v==='object'?JSON.stringify(v):v).replaceAll("'","''")+"'";
 const insert = (table,rows) => rows.length ? `INSERT INTO ${table} VALUES ${rows.map(r=>'('+r.map(literal).join(',')+')').join(',')};` : '';
 export const schemas = {
+ ...sourceSchemas,
  university:`CREATE TABLE person(pid int PRIMARY KEY,dept text NOT NULL); CREATE TABLE course(cid int PRIMARY KEY,dept text NOT NULL,credits int NOT NULL); CREATE TABLE attempt(aid int PRIMARY KEY,pid int NOT NULL REFERENCES person,cid int NOT NULL REFERENCES course,ts timestamp NOT NULL,score int); CREATE TABLE prereq(cid int REFERENCES course,pre int REFERENCES course,PRIMARY KEY(cid,pre)); CREATE TABLE record(id int PRIMARY KEY,doc jsonb NOT NULL);`,
  hospital:`CREATE TABLE ward(ward_code text PRIMARY KEY,ward_name text,beds int); CREATE TABLE doctor(doctor_id int PRIMARY KEY,full_name text,specialty text); CREATE TABLE patient(patient_id int PRIMARY KEY,full_name text,birth_date date); CREATE TABLE admission(admission_id int PRIMARY KEY,patient_id int NOT NULL REFERENCES patient,ward_code text NOT NULL REFERENCES ward,admitted_on date NOT NULL,discharged_on date); CREATE TABLE visit(admission_id int REFERENCES admission,doctor_id int REFERENCES doctor,visit_date date,PRIMARY KEY(admission_id,doctor_id,visit_date)); CREATE TABLE patient_chart(patient_id int PRIMARY KEY,chart jsonb NOT NULL);`,
  bike:`CREATE TABLE station(station_id int PRIMARY KEY,station_name text NOT NULL,district text NOT NULL); CREATE TABLE member(member_id int PRIMARY KEY,member_name text NOT NULL,home_district text NOT NULL,joined_on date NOT NULL); CREATE TABLE bike(bike_id int PRIMARY KEY,model text NOT NULL,kind text NOT NULL); CREATE TABLE ride(ride_id int PRIMARY KEY,bike_id int NOT NULL REFERENCES bike,member_id int REFERENCES member,start_station int NOT NULL REFERENCES station,end_station int REFERENCES station,started_at timestamp NOT NULL,ended_at timestamp); CREATE TABLE ride_log(ride_no int PRIMARY KEY,details jsonb NOT NULL);`
@@ -60,6 +62,7 @@ function bike(variant) {
  return insert('station',[[id(1),'Pier','Harbor'],[id(2),'Oak','Uptown'],[id(3),'West','Harbor'],[id(4),'Zero','Empty']])+insert('member',Array.from({length:7},(_,i)=>[id(i+1),`Member ${i+1}`,i%2?'Uptown':'Harbor','2026-01-01']))+insert('bike',[[id(1),'X','electric'],[id(2),'Y','classic']])+insert('ride',rides.map(([r,b,m,s,e,...t])=>[id(r),id(b),m===null?null:id(m),id(s),e===null?null:id(e),...t]))+insert('ride_log',logs.map((d,i)=>[id(i+1),d]));
 }
 export function fixtures(family) {
+ const source=sourceFixtures(family);if(source)return source;
  const make={university,hospital,bike}[family];
  if(!make)throw new Error('Unknown question schema');
  return [{name:'常规数据与重复记录',sql:schemas[family]+make(0)},{name:'边界、NULL 与零匹配',sql:schemas[family]+make(1)},{name:'变化数据与额外记录',sql:schemas[family]+make(2)},{name:'空表',sql:schemas[family]}];

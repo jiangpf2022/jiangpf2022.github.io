@@ -1,6 +1,7 @@
-import {checkpointSchemaMarkup,examSchemaMarkup} from './schema.mjs?v=hover-20261208a';
+import {valuesOf,packObjective,objectiveErrors,objectiveScore,objectiveMarkup} from './exam-objective.mjs?v=papers-20261208b';
+import {checkpointSchemaMarkup,examSchemaMarkup} from './schema.mjs?v=papers-20261208b';
 import {mistakeQueue,summaryMarkup,mistakeRanking} from '../mistake-tools.mjs';
-import {gradePracticeSQL} from './exam.mjs?v=checkpoint-20261207';
+import {gradePracticeSQL} from './exam.mjs?v=papers-20261208b';
 import {writtenMarkup,writtenComplete,packWritten,unpackWritten} from '../written-parts.mjs?v=checkpoint-20261207';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let controller;
@@ -31,7 +32,7 @@ export function mount({root,core,state,courses,exams,onSave,onExit,onTopic,expla
    const a=state.answers[e.q.id];a.history.push({choice:answer[0],correct,at});a.history=a.history.slice(-50);a.reviewing=false;if(!correct){a.wasWrong=true;a.wrongCount=(a.wrongCount||0)+1;}
   }else if(e.type==='cp'){
    const a=state.checkpoints[e.c.lesson].entries[e.q.id];const response=Object.keys(e.q.choices).length?answer:packWritten(unpackWritten(e.q,answer).values,unpackWritten(e.q,answer).legacy);a.history.push({answer:response,correct,at});a.history=a.history.slice(-50);a.draft=response;a.reviewing=false;if(correct===false){a.wasWrong=true;a.wrongCount=(a.wrongCount||0)+1;}
-  }else if(correct!==null){const a=state.exams[e.exam.id].mistakes[e.q.id];a.corrected=correct;a.score=score??(correct?e.q.points:0);a.at=at;if(!correct)a.wrongCount=(a.wrongCount||0)+1;if(e.q.kind==='tf'){a.partWrongCounts??={};for(const st of e.q.statements)if(answer[e.q.statements.indexOf(st)]!==String(e.q.answers[st.id]))a.partWrongCounts[st.id]=(a.partWrongCounts[st.id]??0)+1;}}
+  }else if(correct!==null){const a=state.exams[e.exam.id].mistakes[e.q.id];a.corrected=correct;a.score=score??(correct?e.q.points:0);a.at=at;if(!correct)a.wrongCount=(a.wrongCount||0)+1;if(['tf','choice','composite'].includes(e.q.kind)){const raw=e.q.kind==='tf'?Object.fromEntries(e.q.statements.map((st,i)=>[st.id,answer[i]==='true'])):packObjective(e.q,answer);a.partWrongCounts??={};for(const id of objectiveErrors(e.q,raw))a.partWrongCounts[id]=(a.partWrongCounts[id]??0)+1;}}
   session.results[e.id]={correct,score,at};session.done[e.id]=true;onSave();
  }
  function markWritten(e,correct){
@@ -46,9 +47,10 @@ export function mount({root,core,state,courses,exams,onSave,onExit,onTopic,expla
   const e=current();if(!e){onExit();return;}const q=e.q,result=session.results[e.id],draft=session.drafts[e.id]??[],kind=e.type==='core'?'choice':q.kind;
   const params=e.type==='cp'?state.checkpoints[e.c.lesson]?.parameters??{}:{};
   const replace=t=>String(t??'').replace(/\{\{(\w+)\}\}/g,(_,k)=>params[k]??`{{${k}}}`);
-  const choices=e.type==='core'||e.type==='cp'?q.choices:null;
+  const choices=e.type==='core'||e.type==='cp'||kind==='choice'?q.choices:null;
   let inputs='';
   if(choices&&Object.keys(choices).length)inputs=Object.entries(choices).map(([letter,text])=>`<label class="option"><input type="${q.multiple?'checkbox':'radio'}" name="mp-choice" value="${letter}" ${draft.includes(letter)?'checked':''} ${result?'disabled':''}><span><b>${letter}</b>${esc(replace(text))}</span></label>`).join('');
+  else if(kind==='composite')inputs=objectiveMarkup(q,draft,{prefix:'mp-objective',attrs:i=>`data-mp-field="${i}"`,disabled:Boolean(result)});
   else if(kind==='tf')inputs=q.statements.map((st,i)=>`<fieldset class="tf-statement"><legend>(${st.id}) ${esc(st.text)}</legend>${['true','false'].map(v=>`<label><input type="radio" name="mp-tf-${i}" data-mp-field="${i}" value="${v}" ${draft[i]===v?'checked':''} ${result?'disabled':''}> ${v==='true'?'True':'False'}</label>`).join('')}</fieldset>`).join('');
   else if(kind==='written')inputs=writtenMarkup({...q,subparts:q.subparts?.map(p=>({...p,prompt:replace(p.prompt)}))},draft,{prefix:'mp-text',attrs:i=>`data-mp-written="${i}"`,readonly:Boolean(result)});
   else inputs=`<label for="mp-text">${kind==='sql'?'你的 SQL（PostgreSQL）':'你的解答与推导'}</label><textarea id="mp-text" class="exam-editor" maxlength="60000" ${result?'readonly':''}>${esc(draft[0]??'')}</textarea>`;
@@ -67,11 +69,12 @@ export function mount({root,core,state,courses,exams,onSave,onExit,onTopic,expla
  root.addEventListener('submit',async event=>{
   if(event.target.id!=='mp-form')return;event.preventDefault();const e=current();if(!e||busy||session.results[e.id])return;
   const answer=session.drafts[e.id]??[],q=e.q,kind=e.type==='core'?'choice':q.kind;
-  if(!answer.length||kind==='tf'&&!['a','b','c','d','e'].every((_,i)=>['true','false'].includes(answer[i]))||kind==='written'&&!writtenComplete(q,answer)||kind!=='choice'&&kind!=='tf'&&kind!=='written'&&!answer[0]?.trim()){alert('请完成本题后再提交');return;}
+  if(!answer.length||kind==='tf'&&!q.statements.every((_,i)=>['true','false'].includes(answer[i]))||kind==='composite'&&!q.subparts.every((_,i)=>answer[i]?.trim())||kind==='written'&&!writtenComplete(q,answer)||kind!=='choice'&&kind!=='tf'&&kind!=='written'&&!answer[0]?.trim()){alert('请完成本题后再提交');return;}
   try{
    if(kind==='sql'){busy=true;render();const grade=await gradePracticeSQL(e.exam.id,q.id,answer[0]);if(signal.aborted)return;commit(e,answer,grade.score===grade.total,grade.score);}
+   else if(kind==='composite'){const score=objectiveScore(q,packObjective(q,answer));commit(e,answer,score===q.points,score);}
    else if(kind==='tf'){const score=q.statements.filter((st,i)=>String(q.answers[st.id])===answer[i]).length;commit(e,answer,score===q.points,score);}
-   else if(kind==='choice'){const expected=e.type==='core'?[q.answer]:q.answers;commit(e,answer,JSON.stringify([...answer].sort())===JSON.stringify([...expected].sort()));}
+   else if(kind==='choice'){const expected=e.type==='core'?[q.answer]:q.answers;commit(e,answer,JSON.stringify([...answer].sort())===JSON.stringify([...expected].sort()),e.type==='exam'?objectiveScore(q,answer[0]):null);}
    else commit(e,answer,null);
   }catch(error){alert(error.message);}finally{busy=false;if(!signal.aborted)render();}
  },{signal});

@@ -622,6 +622,12 @@ def database_catalog():
     ids=sqlpins[e['id']+':'+str(q['id'])]
    cat.bind(key,ids,'source exam subquestion principle')
    if q['kind']=='tf':cat.question_map[key]['parts']={st['id']:[sid] for st,sid in zip(q['statements'],ids)}
+ for e in json.loads((BASE/'database/source-exams.json').read_text())['exams']:
+  for q in e['questions']:
+   key=f"exam:{e['id']}:{q['id']}"
+   parts={p:[cat.add(t,text,'audit-addition',key)] for p,(t,text) in q['principles'].items()}
+   cat.bind(key,[sid for ids in parts.values() for sid in ids],'reviewed course practice exam principle, by source subpart')
+   cat.question_map[key]['parts']=parts
  return cat
 
 if __name__=='__main__':

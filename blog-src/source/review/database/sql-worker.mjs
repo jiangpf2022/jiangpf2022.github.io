@@ -1,7 +1,7 @@
 import {PGlite} from './vendor/pglite/index.js';
-import {gradeSql} from './sql-grader.mjs';
+import {gradeSql} from './sql-grader.mjs?v=papers-20261208b';
 const db=new PGlite();
-const examData=fetch('./exams.json').then(r=>r.json());
+const examData=Promise.all(['./exams.json','./source-exams.json?v=papers-20261208b'].map(url=>fetch(url).then(r=>{if(!r.ok)throw new Error('Exam data unavailable');return r.json();}))).then(banks=>({exams:banks.flatMap(b=>b.exams)}));
 self.onmessage=async(event)=>{
  const {id,examId,questionId,sql}=event.data;
  try {

@@ -41,6 +41,7 @@ jobs:
         working-directory: blog-src
         run: |
           npm ci
+          npm run test:source-exams
           npm run test:database-review
           npm run test:llm-review
           npm run test:mistake-practice

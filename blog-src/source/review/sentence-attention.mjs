@@ -21,7 +21,7 @@ export function relatedMistakesMarkup(catalog,sentenceId,stat){
   const parts=catalog.questions[id]?.parts??{},relevant=Object.keys(parts).filter(p=>parts[p].includes(sentenceId)&&(!entry.wrongPartIds||entry.wrongPartIds.includes(p)));
   const selected=q.statements?.filter(s=>relevant.includes(s.id));
   const writtenParts=q.subparts?.filter((p,i)=>relevant.includes(p.id)||relevant.includes(String(i)));
-  const prompt=selected?.length?selected.map(s=>`(${s.id}) ${s.text}`).join('\n'):writtenParts?.length?writtenParts.map(p=>`(${p.id}) ${p.prompt}`).join('\n'):q.prompt??q.text??q.title??id;
+  const prompt=selected?.length?selected.map(s=>`(${s.id}) ${s.text}`).join('\n'):writtenParts?.length?writtenParts.map(p=>`(${p.id}) ${p.prompt}${p.choices?'\n'+Object.entries(p.choices).map(([a,text])=>`${a}. ${text}`).join('\n'):''}`).join('\n'):q.prompt??q.text??q.title??id;
   return `<article class="sentence-mistake-card"><header><strong>${esc(label)}</strong><span>关联错误 ${count} 次 · ${entry.pending===false?'已订正':'待复习'}</span></header>${q.context?`<p class="sentence-mistake-context" lang="en">${esc(q.context)}</p>`:''}<p class="sentence-mistake-prompt" lang="en">${esc(prompt)}</p>${q.choices&&Object.keys(q.choices).length?`<div class="sentence-mistake-options" lang="en">${Object.entries(q.choices).map(([a,v])=>`<p><b>${esc(a)}.</b> ${esc(v)}</p>`).join('')}</div>`:''}${relevant.length?`<small>对应小题：${relevant.map(p=>esc(q.subparts?.[Number(p)]?.id??p)).join('、')}</small>`:''}<button type="button" class="small-button" data-sentence-review-question="${esc(id)}">重做这道错题</button></article>`;
  }).join('')}`;
 }

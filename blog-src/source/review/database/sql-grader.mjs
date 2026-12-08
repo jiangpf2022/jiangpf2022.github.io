@@ -1,4 +1,4 @@
-import {fixtures} from './sql-fixtures.mjs';
+import {fixtures} from './sql-fixtures.mjs?v=papers-20261208b';
 const numeric=new Set([20,21,23,700,701,1700]);
 function canonical(result) {
  const normalize=(v,type)=>v===null?['null']:numeric.has(type)?['number',Number(v).toPrecision(12)]:[typeof v,typeof v==='object'?JSON.stringify(v):v];

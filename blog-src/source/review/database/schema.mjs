@@ -1,4 +1,4 @@
-import {schemas as executableSchemas} from './sql-fixtures.mjs';
+import {schemas as executableSchemas} from './sql-fixtures.mjs?v=papers-20261208b';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const col=(name,type)=>({name,type});
 const fk=(columns,table,target=columns)=>({columns,table,target});
@@ -67,6 +67,7 @@ export function checkpointSchema(q){
 export function examSchema(exam,q){
  if(q.kind!=='sql')return null;
  const base=runtimeSchemas[exam.family];
+ if(exam.id.startsWith('dbcourse-'))return {...base,title:'本卷 '+exam.family+' 数据库',tables:base.tables.filter(t=>q.id===13?t.name==='folio':t.name!=='folio'),notice:'字段与本系统 SQL 评分 DDL 一致。电子卷类型按课程页面；纸质卷未指定的类型作为练习约定。',assumptions:exam.schema,...(q.id===13?{paths:[['bill.hotel','string','hotel name; key may be absent'],['bill.charges','array<object>','may be absent or empty'],['bill.charges[].type','string','charge category'],['bill.charges[].amount','number','euros; may contain cents']]}:{})};
  const jsonTable={university:'record',hospital:'patient_chart',bike:'ride_log'}[exam.family];
  return {...base,tables:base.tables.filter(t=>q.id===13?t.name===jsonTable:t.name!==jsonTable),notice:'字段类型与网页 SQL 评分使用的实际 DDL 一致；题设附加假设和 NULL 规则以本题原文为准。'+(exam.family==='university'?' 这里的 course(cid, dept, credits) 是本卷示例表，与课后测验中的 course(course_id, title, dept_name, credits) 不同。':''),...(q.id===13?{paths:examPaths[exam.family]}:{assumptions:exam.schema})};
 }
