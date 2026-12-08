@@ -2927,13 +2927,14 @@
   },
   "drill-9-3": {
     "topicIds": [
-      13
+      24
     ],
     "topicTagSource": "按题目主题整理的复习标签，非官方分类"
   },
   "drill-9-4": {
     "topicIds": [
-      24
+      25,
+      26
     ],
     "topicTagSource": "按题目主题整理的复习标签，非官方分类"
   },
@@ -2963,13 +2964,13 @@
   },
   "drill-10-4": {
     "topicIds": [
-      52
+      30
     ],
     "topicTagSource": "按题目主题整理的复习标签，非官方分类"
   },
   "drill-10-5": {
     "topicIds": [
-      30
+      53
     ],
     "topicTagSource": "按题目主题整理的复习标签，非官方分类"
   },

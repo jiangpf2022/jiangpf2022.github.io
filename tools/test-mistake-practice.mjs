@@ -18,6 +18,7 @@ session.drafts[session.ids[0]]=['A'];session.results[session.ids[0]]={correct:tr
 assert.deepEqual(validate(session,normalized).drafts[session.ids[0]],['A']);assert.equal(validate({ids:['unknown']},normalized),null);
 const d=JSON.parse(readFileSync(new URL('../blog-src/source/review/llm/content.json',import.meta.url),'utf8')),map=new Map(d.questions.map(q=>[q.id,q]));
 for(const q of d.questions){assert.ok(q.topicIds.length);for(const id of q.topicIds)assert.ok(d.topics.some(t=>t.id===id));}
+assert.deepEqual(map.get('drill-9-3').topicIds,[24]);assert.deepEqual(map.get('drill-9-4').topicIds,[25,26]);assert.deepEqual(map.get('drill-10-4').topicIds,[30]);assert.deepEqual(map.get('drill-10-5').topicIds,[53]);
 const s=freshState(),q=map.get('core-1-1');recordAttempt(s,q,['A']);recordAttempt(s,q,['D']);recordAttempt(s,q,['A']);assert.equal(s.attempts[q.id].wrongCount,2);assert.equal(s.attempts[q.id].history.length,3);
 s.mistakeSession={ids:[q.id],index:0,done:{},prepared:{[q.id]:true}};
 assert.equal(restoreState(JSON.parse(JSON.stringify(s)),d).attempts[q.id].wrongCount,2);
