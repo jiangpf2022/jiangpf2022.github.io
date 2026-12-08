@@ -47,6 +47,7 @@ jobs:
           npm run test:database-schema
           npm run test:review-checkpoints
           npm run test:sentence-evidence
+          npm run test:llm-advanced-drills
           npm run clean
           npm run build
 

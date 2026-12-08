@@ -381,6 +381,22 @@ def llm_catalog():
    ids=map_llm_original(cat,q);basis='original quiz/drill/exam principle'
   cat.bind(key,ids,basis)
   if key in cat.part_maps:cat.question_map[key]['parts']=cat.part_maps[key]
+ # New drills have explicitly authored, reusable minimal principles. Reuse an
+ # existing English anchor on exact text matches; append genuinely missing facts
+ # into the same reading body. Never let lexical matching choose these anchors.
+ english=json.loads((ROOT/'tools/review-note-english.json').read_text())
+ canonical=lambda text:re.sub(r'\s+',' ',text).strip().rstrip('.').casefold()
+ known={(s['topic'],canonical(english.get(sid,s['text']))):sid for sid,s in cat.sentences.items()}
+ def anchor(topic,text,key):
+  lookup=(topic,canonical(text))
+  if lookup not in known:known[lookup]=cat.add(topic,text,'audit-addition',key)
+  return known[lookup]
+ for q in json.loads((BASE/'llm/drill-additions.json').read_text())['questions']:
+  parts={str(i):[anchor(q['topic'],p,q['id']) for p in part['principles']]
+         for i,part in enumerate(q.get('subparts',[]))}
+  ids=[s for ss in parts.values() for s in ss] if parts else [anchor(q['topic'],p,q['id']) for p in q['principles']]
+  cat.bind(q['id'],ids,'explicit advanced-drill minimal principles')
+  if parts:cat.question_map[q['id']]['parts']=parts
  return cat
 
 # Formula/procedure anchors for original numeric and written work; these are reusable

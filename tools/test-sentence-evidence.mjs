@@ -4,7 +4,7 @@ import {attentionLevel,sentenceCounts,notesMarkup,explanationLinks,evidenceEntri
 import {freshState,recordAttempt,restoreState,recordWrittenMistake} from '../blog-src/source/review/llm/model.mjs';
 const root=new URL('../blog-src/source/review/',import.meta.url),read=p=>JSON.parse(readFileSync(new URL(p,root),'utf8'));
 assert.deepEqual([0,1,3,4,100].map(attentionLevel),['none','orange','orange','red','red']);
-for(const [course,n] of [['llm',794],['database',842]]){
+for(const [course,n] of [['llm',894],['database',842]]){
  const c=read(course+'/sentence-evidence.json');assert.equal(Object.keys(c.questions).length,n);
  const displayed=new Set();
  for(const [tid,t] of Object.entries(c.topics)){
@@ -49,7 +49,7 @@ for(const [tid,t] of Object.entries(llm.topics)){
 }
 assert.match(figures.find(f=>f.lesson===8&&f.page===28).caption,/0\.444/);
 const dbCode=readFileSync(new URL('database/review.js',root),'utf8');assert.doesNotMatch(dbCode,/dbcourse\.app|officialTopicLinks|renderOfficial/);
-console.log('Sentence review passed: 1,636 mappings, precise mistake colors, integrated English notes, 61 topic introductions, 152 captioned figures, and 1,097 source pages.');
+console.log('Sentence review passed: 1,736 mappings, precise mistake colors, integrated English notes, 61 topic introductions, 152 captioned figures, and 1,097 source pages.');
 
 const partAttempt={history:[{at:'2026-12-08T00:00:00Z'}],wrongCount:0};recordWrittenMistake(partAttempt,0);recordWrittenMistake(partAttempt,0);recordWrittenMistake(partAttempt,2);assert.equal(partAttempt.wrongCount,1);assert.deepEqual(partAttempt.partWrongCounts,{0:1,2:1});
 const written=data.questions.find(q=>q.id==='mock-1-b1');recordAttempt(state,written,['a','b','c','d']);recordWrittenMistake(state.attempts[written.id],2);const partRestored=restoreState(state,data).attempts[written.id];assert.deepEqual(partRestored.partWrongCounts,{2:1});assert.deepEqual(partRestored.history.at(-1).wrongParts,[2]);assert.equal(llm.questions[written.id].parts['2'].length,1);

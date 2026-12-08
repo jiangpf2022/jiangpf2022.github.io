@@ -1,0 +1,141 @@
+import assert from 'node:assert/strict';
+import {readFileSync,existsSync} from 'node:fs';
+import {mergeAdvancedDrills} from '../blog-src/source/review/llm/advanced-drills.mjs';
+import {freshState,recordAttempt,restoreState,grade,isAnswered,recordWrittenMistake} from '../blog-src/source/review/llm/model.mjs';
+import {writtenMarkup} from '../blog-src/source/review/written-parts.mjs';
+import {evidenceEntries,sentenceCounts} from '../blog-src/source/review/sentence-attention.mjs';
+const root=new URL('../blog-src/source/review/llm/',import.meta.url);
+const read=p=>JSON.parse(readFileSync(new URL(p,root),'utf8'));
+const original=read('content.json'),bank=read('drill-additions.json'),cp=read('checkpoints.json'),evidence=read('sentence-evidence.json');
+const before=JSON.stringify(original),merged=mergeAdvancedDrills(original,bank),data={...merged,questions:[...merged.questions,...cp.questions]};
+assert.equal(JSON.stringify(original),before,'Appending drills must not mutate source questions or groups');
+assert.deepEqual(merged.questions.slice(0,original.questions.length),original.questions);
+assert.deepEqual(merged.drills.slice(0,11),original.drills);
+assert.equal(merged.questions.filter(q=>q.group==='drill').length,149);
+assert.equal(bank.questions.length,100);assert.equal(bank.drills.length,10);
+assert.equal(bank.questions.filter(q=>q.kind==='choice').length,60);
+assert.equal(bank.questions.filter(q=>q.multiple).length,20);
+assert.deepEqual([...'ABCD'].map(k=>bank.questions.filter(q=>q.kind==='choice'&&!q.multiple&&q.answer[0]===k).length),[10,10,10,10]);
+assert.equal(bank.questions.filter(q=>q.kind==='written').length,40);
+assert.equal(new Set(data.questions.map(q=>q.id)).size,data.questions.length);
+assert.equal(new Set(bank.questions.map(q=>q.objective)).size,100);
+assert.deepEqual([...new Set(bank.questions.map(q=>q.topic))].sort((a,b)=>a-b),Array.from({length:60},(_,i)=>i+1).filter(i=>i!==41));
+const normalize=t=>t.toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
+const stems=new Set([...original.questions,...cp.questions].map(q=>normalize(q.context??q.prompt)));
+const map=new Map(bank.questions.map(q=>[q.id,q])),byObjective=new Map(bank.questions.map(q=>[q.objective,q]));
+for(const group of bank.drills){
+ assert.equal(group.id,100+group.lesson);assert.equal(group.questions.length,10);
+ const rows=group.questions.map(id=>map.get(id));
+ assert.equal(rows.filter(q=>q.kind==='choice').length,6);assert.equal(rows.filter(q=>q.kind==='written').length,4);
+ for(const q of rows){
+  assert.equal(q.lesson,group.lesson);assert.equal(original.topics[q.topic-1].lesson,q.lesson);
+  assert.ok(!stems.has(normalize(q.context??q.prompt)),q.id);stems.add(normalize(q.context??q.prompt));
+  assert.ok(existsSync(new URL(q.reference.path,root)));
+  assert.deepEqual(q.reference.pageRange,original.topics[q.topic-1].sourceRange);
+  const prose=[q.prompt,q.rationale,...Object.values(q.choices??{}),...(q.principles??[]),...(q.subparts??[]).flatMap(p=>[p.prompt,p.solution,...p.principles])].join(' ');
+  assert.doesNotMatch(prose,/[\u4e00-\u9fff]|TODO|TBD/);assert.ok(q.rationale.length>80);
+  assert.ok(evidence.questions[q.id].sentences.length>0);
+  if(q.kind==='choice'){
+   assert.equal(Object.keys(q.choices).length,4);assert.equal(new Set(Object.values(q.choices)).size,4);
+   assert.equal(q.multiple,q.answer.length>1);assert.equal(q.answer.length,q.multiple?2:1);
+   for(let mask=0;mask<16;mask++){
+    const selected=[...'ABCD'].filter((_,i)=>mask&(1<<i));
+    assert.equal(grade(q,selected),selected.join('')===q.answer.join(''),q.id);
+   }
+  }else{
+   assert.equal(q.subparts.length,3);assert.deepEqual(q.subparts.map(p=>p.id),['a','b','c']);
+   for(const p of q.subparts)assert.ok(p.prompt.trim()&&p.solution.trim()&&p.principles.length);
+   assert.equal(isAnswered(q,['work a','work b','']),false);
+   assert.equal(isAnswered(q,['work a','work b','work c']),true);
+   const html=writtenMarkup(q,[],{prefix:q.id});
+   assert.equal((html.match(/<textarea/g)??[]).length,3);
+   for(const p of q.subparts)assert.ok(!html.includes(p.solution),'An input renderer must not expose a reference solution');
+   assert.deepEqual(Object.keys(evidence.questions[q.id].parts),['0','1','2']);
+   for(const ids of Object.values(evidence.questions[q.id].parts))assert.equal(ids.length,1,'One precise principle per written subpart');
+  }
+ }
+}
+// Independently recompute numerical cases rather than trusting authoring keys.
+const right=objective=>{const q=byObjective.get(objective);return q.answer.map(k=>q.choices[k]).join(' ');};
+const near=(actual,expected)=>assert.ok(Math.abs(actual-expected)<1e-8,`${actual} != ${expected}`);
+const chosenNumber=(objective,value)=>assert.ok(right(objective).replaceAll(',','').includes(String(value).replaceAll(',','')),objective);
+near(1-54/40,-0.35);assert.match(right('negative-r2-heldout'),/-0\.35/);
+near(18/(18+90),1/6);near((18/20+890/980)/2,0.9040816326530612);assert.match(right('imbalance-metric-tradeoff'),/0\.167.*0\.904/);
+chosenNumber('accumulation-accounting',8*6*4);
+chosenNumber('masked-attention-vector',(2*1+3*4)/(2+3));
+chosenNumber('causal-pair-count',8*9/2);
+chosenNumber('vocabulary-layer-axis',32000);
+chosenNumber('moe-capacity-arithmetic',Math.ceil(1.25*120*2/8));
+assert.ok(0.8*0.8*0.4<0.6*0.5&&Math.cbrt(0.8*0.8*0.4)>Math.sqrt(0.6*0.5));assert.match(right('eos-length-reversal'),/Raw probability favors Y; geometric mean favors X/);
+near(Math.sqrt(.64)/(Math.sqrt(.64)+Math.sqrt(.25)+Math.sqrt(.11)),0.49029747896934683);
+chosenNumber('nucleus-after-temperature',.25/(.55+.25));
+chosenNumber('clarification-value-budget',(10-1)-(.5*10));
+assert.ok(5>2&&5/(Math.SQRT2*5)<1);assert.match(right('cosine-dot-ranking-gap'),/a first.*b first/);
+chosenNumber('mixed-precision-state-sum',3e9*(2+2+4+4+4)/1e9);
+chosenNumber('zero2-explicit-components',8+(8+48)/4);
+chosenNumber('compute-fixed-product',120*4/6);
+chosenNumber('sft-target-mask-count',10);
+chosenNumber('peft-whole-memory',12+.1+.4+8);
+chosenNumber('rectangular-lora-count',8*(1024+4096));
+chosenNumber('batch-decode-capacity',12/.03);
+chosenNumber('online-softmax-numeric',(6/2+5)/(2/2+1));
+chosenNumber('gqa-kv-weight-count',(2*24*8*64*2).toLocaleString('en-US'));
+chosenNumber('multiadapter-memory-count',3/.05);
+chosenNumber('aggregate-benchmark-trap',(85+70)/2);
+chosenNumber('rouge-clipped-multiplicity',(Math.min(3,2)+1)/4);
+chosenNumber('directional-alignment-mean',((1+.6)/2+(1+0)/2)/2);
+chosenNumber('constraint-micro-macro',100*(10+8)/20);
+near(1/(1+Math.exp(-(2-.5))),.8175744761936437);assert.match(right('bradley-terry-shift'),/0\.818/);
+chosenNumber('ppo-positive-upper-clip',Math.min(1.5*2,1.2*2));
+near(1.6-.5*.2,1.5);near(1.8-.5*.8,1.4);assert.match(right('kl-penalty-selection'),/B:1\.5/);
+chosenNumber('tool-unit-conversion',2500/1000);
+assert.deepEqual([.8-.3,.2-.4,-.1-.1].map(v=>v>0),[true,false,false]);assert.match(right('toolformer-usefulness-cost'),/Only the first/);
+// Written numeric reference results are checked against independently calculated values.
+const solution=objective=>byObjective.get(objective).subparts.map(p=>p.solution).join('\n');
+assert.match(solution('asynchronous-version-trace'),/C: 44-41=3/);
+near(2*240*(6-1)/6,400);near(400/12000+10*20e-6,.03353333333333333);assert.match(solution('ring-bandwidth-v-latency'),/33\.533 ms/);
+near(8*(28/60)*1.5,5.6);near((50/28)/2,.8928571428571429);assert.match(solution('quality-matched-training-cost'),/89\.29%/);
+assert.deepEqual([30*12+10,10*12+60],[370,180]);assert.match(solution('decision-threshold-cost'),/180/);
+assert.equal(2*12*1024**2*2/2**20,48);assert.match(solution('attention-scaling-budget'),/192 MiB/);
+assert.deepEqual([16*50+20,2*50+20],[820,120]);assert.match(solution('moe-activated-v-resident'),/820M/);
+assert.deepEqual([.6*.45,.4*.95],[.27,.38]);assert.match(solution('beam-pruning-trace'),/0\.38/);
+assert.deepEqual([Math.floor((1600-300)/280),Math.floor(.07/.02)],[4,3]);assert.match(solution('agent-budget-accounting'),/460/);
+assert.equal((3+5-2)/8,.75);assert.match(solution('hybrid-recall-budget'),/0\.75/);
+assert.equal(1/3+1/5,8/15);assert.match(solution('rrf-explicit-ranking'),/8\/15/);
+assert.equal(1000-180-220,600);assert.match(solution('evidence-window-selection'),/600/);
+assert.equal(96/8+5+6,23);assert.match(solution('fsdp-peak-feasibility'),/23 GiB/);
+assert.equal(6*8e9*90e9/(16*250e12*.4)/3600,750);assert.match(solution('training-budget-utilization'),/750 hours/);
+assert.equal(Math.floor((40-25-3)/1.5),8);assert.match(solution('memory-capacity-batch'),/8 examples/);
+assert.equal(24*2*16*(2048+2048)*2/2**20,6);assert.match(solution('lora-module-budget'),/6 MiB/);
+assert.equal(40*1536*4/1024,240);assert.match(solution('soft-prompt-context-cost'),/240 KiB/);
+assert.equal([17,31,32].reduce((n,k)=>n+Math.ceil(k/16)*16-k,0),16);assert.match(solution('paged-kv-fragmentation'),/unused tails=16/);
+assert.equal((1*0+9*10)/(1+9),9);assert.match(solution('tiled-attention-correctness'),/output is 9/);
+assert.equal(3/5,.6);assert.match(solution('lcs-v-contiguous-overlap'),/0\.6/);
+near(1-Math.max(.05,.15,.8),.2);assert.match(solution('consistency-worst-link'),/0\.20/);
+assert.equal(90/10,9);assert.match(solution('latency-distribution-and-errors'),/9 requests\/s/);
+assert.equal((30-18)/200*100,6);assert.match(solution('paired-evaluation-regressions'),/6 percentage points/);
+const ppo=(r,a)=>Math.min(r*a,Math.max(.8,Math.min(1.2,r))*a);
+assert.deepEqual([ppo(.6,2),ppo(1.4,2),ppo(.6,-2),ppo(1.4,-2)],[1.2,2.4,-1.6,-2.8]);
+assert.match(solution('ppo-four-branch-analysis'),/-2\.8/);
+const rewards=[-1,1,1,3],mean=rewards.reduce((a,b)=>a+b)/4,variance=rewards.reduce((a,b)=>a+(b-mean)**2,0)/4;
+assert.equal(mean,1);assert.equal(variance,2);assert.match(solution('grpo-standardization-values'),/-1\.414/);
+assert.equal(5*4/2,10);assert.match(solution('preference-pairs-and-split'),/10 pairs/);
+near(Math.min(2,1.7)-1.2,.5);assert.match(solution('toolformer-baseline-comparison'),/0\.5/);
+assert.equal(30/50,.6);assert.match(solution('tool-retrieval-v-call-quality'),/60%/);
+// Existing and new answers coexist, survive import, enter mistake practice and
+// retain precise sentence anchors without assigning a legacy answer to part a.
+const state=freshState();state.read[13]=true;state.notes['topic-13']='Keep my original note';state.selected.drill=7;state.positions['drill-7']=4;
+const old=original.questions.find(q=>q.id==='drill-1-1');recordAttempt(state,old,['Legacy work']);state.attempts[old.id].self=true;
+const written=bank.questions.find(q=>q.kind==='written');recordAttempt(state,written,['part a','part b','part c']);recordWrittenMistake(state.attempts[written.id]);state.attempts[written.id].self=false;
+const choice=bank.questions.find(q=>q.kind==='choice'),wrong=[...'ABCD'].find(k=>!choice.answer.includes(k));recordAttempt(state,choice,[wrong]);
+state.mistakeSession={ids:[choice.id,written.id],index:0,done:{},prepared:{}};
+const restored=restoreState(JSON.parse(JSON.stringify(state)),data);
+assert.deepEqual(restored.attempts[old.id],JSON.parse(JSON.stringify(state.attempts[old.id])));
+assert.deepEqual(restored.attempts[written.id].draft,['part a','part b','part c']);
+assert.equal(restored.attempts[written.id].wrongCount,1);assert.equal(restored.attempts[choice.id].wrongCount,1);
+assert.equal(restored.notes['topic-13'],'Keep my original note');assert.equal(restored.positions['drill-7'],4);assert.equal(restored.selected.drill,7);
+assert.deepEqual(restored.mistakeSession.ids,[choice.id,written.id]);
+const entries=evidenceEntries(evidence,[{id:choice.id,q:choice,wrongCount:4,topicIds:[choice.topic],pending:true}]);
+assert.equal(sentenceCounts(evidence,entries).get(evidence.questions[choice.id].sentences[0]).count,4);
+assert.throws(()=>mergeAdvancedDrills(merged,bank),/冲突/);
+console.log('Advanced drills passed: 10 x 10; 60 auto-graded choices including 20 multi; 40 written x 3 parts; 59 supplied-lecture topics; independently recomputed numerical cases; old/new progress and mistake queues preserved.');

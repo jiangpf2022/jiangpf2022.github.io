@@ -9718,5 +9718,1685 @@
         "sourceQuestion": "checkpoint-l10-30"
       }
     ]
+  },
+  {
+    "question": "advanced-drill-l01-01",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 1,
+        "text": "Compare system cost and speed only after enforcing the required model-quality and service constraints.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l01-01"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l01-02",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 2,
+        "text": "Input drift alone does not establish a change in predictive accuracy; evaluate the current target population before deciding on retraining.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l01-02"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l01-03",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 3,
+        "text": "R-squared equals 1 minus RSS/TSS and can be negative when a predictor is worse than the evaluation-set mean baseline.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l01-03"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l01-04",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 4,
+        "text": "Precision conditions on predicted positives, whereas balanced accuracy averages sensitivity and specificity with equal class weight.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l01-04"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l01-05",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 5,
+        "text": "With equal microbatches, effective global batch equals workers times per-worker microbatch size times accumulation steps.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l01-05"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l01-06",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 6,
+        "text": "Pipeline throughput is constrained by stage imbalance and fill/drain bubbles; microbatching improves overlap without guaranteeing balance.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l01-06"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l01-07",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 7,
+        "text": "Version staleness is the server version immediately before an update minus the version used to compute that gradient.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l01-07"
+      },
+      {
+        "topic": 7,
+        "text": "A bounded-staleness policy limits version lag without making asynchronous updates identical to synchronous optimization.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l01-07"
+      },
+      {
+        "topic": 7,
+        "text": "A fully synchronous update aggregates the required gradients for one round and therefore waits for the slowest required worker.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l01-07"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l01-08",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 8,
+        "text": "An ideal ring all-reduce sends 2N(P-1)/P bytes per worker across reduce-scatter and all-gather.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l01-08"
+      },
+      {
+        "topic": 8,
+        "text": "A simple ring time model adds bandwidth time for total per-worker sent payload to 2(P-1) step latencies.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l01-08"
+      },
+      {
+        "topic": 8,
+        "text": "Increasing ring workers shrinks individual chunks but increases step count, while per-worker total payload approaches twice the gradient size.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l01-08"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l01-09",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 9,
+        "text": "GPU rental cost is GPU count times elapsed hours times per-GPU hourly price, evaluated at the required quality.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l01-09"
+      },
+      {
+        "topic": 9,
+        "text": "Strong-scaling efficiency is elapsed-time speedup divided by the resource-count multiplier for the same workload.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l01-09"
+      },
+      {
+        "topic": 9,
+        "text": "An algorithmic scaling comparison needs matched workloads, quality criteria and hardware/software conditions, with variation reported.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l01-09"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l01-10",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 4,
+        "text": "Changing a classifier threshold trades precision against recall; all confusion-matrix cells must use the same evaluation population.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l01-10"
+      },
+      {
+        "topic": 4,
+        "text": "A cost-sensitive threshold comparison weights false negatives and false positives by their specified consequences.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l01-10"
+      },
+      {
+        "topic": 4,
+        "text": "Accuracy and a cost-weighted decision objective can prefer different thresholds when error costs differ.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l01-10"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l02-01",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 10,
+        "text": "Static input embeddings may be cached by token ID, but contextual representations also depend on the surrounding input and model state.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l02-01"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l02-02",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 11,
+        "text": "A masked attention distribution renormalizes over legal keys before weighting values.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l02-02"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l02-03",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 12,
+        "text": "Cross-attention scores have one row per query and one column per source key; multiplying by values preserves the query count.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l02-03"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l02-04",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 13,
+        "text": "A causal mask that includes self-attention permits n(n+1)/2 query-key pairs for a length-n sequence.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l02-04"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l02-05",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 14,
+        "text": "The vocabulary projection maps hidden features to V logits per token; tied input/output embeddings share one V-by-d parameter matrix.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l02-05"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l02-06",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 15,
+        "text": "Top-k MoE makes k assignments per token, and per-expert capacity can overflow under skew even when aggregate capacity is sufficient.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l02-06"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l02-07",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 16,
+        "text": "Objective and attention visibility determine whether a model directly supports bidirectional encoding or autoregressive conditional generation.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l02-07"
+      },
+      {
+        "topic": 16,
+        "text": "Autoregressive training must preserve the inference-time causal information boundary to prevent target leakage.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l02-07"
+      },
+      {
+        "topic": 16,
+        "text": "Architectural suitability does not replace task-specific evaluation of data, adaptation and resource tradeoffs.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l02-07"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l02-08",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 11,
+        "text": "Reciprocally scaling queries and keys by nonzero factors preserves their dot products and therefore attention output when other inputs are fixed.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l02-08"
+      },
+      {
+        "topic": 11,
+        "text": "Softmax is invariant to adding the same finite constant to every legal logit within one row.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l02-08"
+      },
+      {
+        "topic": 11,
+        "text": "Changing values leaves query-key attention probabilities fixed but generally changes the weighted output.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l02-08"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l02-09",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 13,
+        "text": "A materialized attention-score tensor stores B times H times n-squared elements, multiplied by bytes per element.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l02-09"
+      },
+      {
+        "topic": 13,
+        "text": "At fixed batch, heads and head width, doubling self-attention length multiplies materialized scores and score dot-product work by four.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l02-09"
+      },
+      {
+        "topic": 13,
+        "text": "Tiled exact attention can avoid storing the full score matrix while retaining dense quadratic query-key arithmetic.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l02-09"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l02-10",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 15,
+        "text": "MoE resident parameters include all experts, whereas per-token activated parameters include selected experts plus shared components.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l02-10"
+      },
+      {
+        "topic": 15,
+        "text": "Activated parameter count alone does not determine MoE latency because routing, communication and utilization also matter.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l02-10"
+      },
+      {
+        "topic": 15,
+        "text": "Per-expert assignment, queue and execution measurements separate routing imbalance from uniformly slow expert computation.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l02-10"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l03-01",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 17,
+        "text": "Length-normalized sequence scores must include the stated EOS and length convention; their rankings can differ from raw joint probability.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l03-01"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l03-02",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 17,
+        "text": "Applying temperature T to logits produces probabilities proportional to the original probabilities raised to 1/T.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l03-02"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l03-03",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 18,
+        "text": "Task semantics and the requested output-label mapping require separate checks.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l03-03"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l03-04",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 19,
+        "text": "Prompt and demonstration selection can overfit an evaluation set even when model weights remain frozen.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l03-04"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l03-05",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 20,
+        "text": "An agent's assertion is not a tool observation; dependent actions need results grounded in actual executed calls.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l03-05"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l03-06",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 17,
+        "text": "Nucleus sampling retains the specified smallest cumulative-probability prefix and renormalizes the retained probabilities.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l03-06"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l03-07",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 17,
+        "text": "Greedy decoding chooses the largest conditional probability at each step rather than maximizing complete-sequence probability.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l03-07"
+      },
+      {
+        "topic": 17,
+        "text": "Beam search compares retained partial or complete sequences by accumulated scores and can recover a path pruned by greedy decoding.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l03-07"
+      },
+      {
+        "topic": 17,
+        "text": "Finite-width beam search can irreversibly prune a prefix of the globally best complete sequence.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l03-07"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l03-08",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 18,
+        "text": "Conflicting demonstrations and output-contract violations are independent failure modes in prompt specifications.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l03-08"
+      },
+      {
+        "topic": 18,
+        "text": "A structured-output validator checks required fields, allowed values and extra-field policy independently of semantic correctness.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l03-08"
+      },
+      {
+        "topic": 18,
+        "text": "Evaluate semantic correctness, label-map adherence and format validity separately on held-out examples.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l03-08"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l03-09",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 19,
+        "text": "A causal comparison of demonstration count must control label conventions, example selection and decoding conditions.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l03-09"
+      },
+      {
+        "topic": 19,
+        "text": "Demonstration experiments should separate development-based selection from final testing and control variation in example choice.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l03-09"
+      },
+      {
+        "topic": 19,
+        "text": "In-context learning changes behavior through supplied context without optimizer updates to model parameters.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l03-09"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l03-10",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 20,
+        "text": "An agent must reserve final-response resources and take the minimum number of iterations allowed by its independent budgets.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l03-10"
+      },
+      {
+        "topic": 20,
+        "text": "The tightest independent resource constraint determines the executable agent-loop budget.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l03-10"
+      },
+      {
+        "topic": 20,
+        "text": "Agent loops need explicit success and failure/no-progress stopping conditions in addition to resource limits.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l03-10"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l04-01",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 21,
+        "text": "Prompt evaluation should track fixed cases and regressions separately; aggregate improvement need not satisfy a regression constraint.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l04-01"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l04-02",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 22,
+        "text": "The value of clarification is the expected benefit of resolving decision-relevant ambiguity minus the clarification cost.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l04-02"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l04-03",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 23,
+        "text": "Schema validity establishes only encoded structural constraints; semantic agreement with the user request requires additional checks.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l04-03"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l04-04",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 24,
+        "text": "Unnormalized dot product depends on vector magnitude, whereas cosine similarity divides by vector norms and can rank documents differently.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l04-04"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l04-05",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 25,
+        "text": "ANN neighbor recall measures agreement with exact vector search, not automatically the retrieval of task-relevant evidence or correct final answers.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l04-05"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l04-06",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 26,
+        "text": "Rank-only reciprocal-rank fusion is invariant to score transformations that preserve ranks, and missing documents contribute zero for the absent list.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l04-06"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l04-07",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 24,
+        "text": "Deduplicated hybrid evidence recall uses inclusion-exclusion on relevant items shared by retrievers.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l04-07"
+      },
+      {
+        "topic": 24,
+        "text": "A reranker cannot recover evidence outside its candidate set, and context precision and recall use different denominators.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l04-07"
+      },
+      {
+        "topic": 24,
+        "text": "Measure evidence coverage at retrieval, reranking and context-truncation boundaries to localize RAG failures.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l04-07"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l04-08",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 26,
+        "text": "RRF sums one reciprocal-rank contribution per list containing the document, using the stated rank origin and k.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l04-08"
+      },
+      {
+        "topic": 26,
+        "text": "Equal fused ranking scores require an explicit deterministic tie-breaker if a total ordering is needed.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l04-08"
+      },
+      {
+        "topic": 26,
+        "text": "A retrieval fusion score is not a calibrated probability of factual correctness.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l04-08"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l04-09",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 25,
+        "text": "Separate index-construction changes from search-time exploration when attributing ANN recall and latency effects.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l04-09"
+      },
+      {
+        "topic": 25,
+        "text": "An ANN evaluation needs exact-search ground truth under the same metric and separate task-relevance judgments.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l04-09"
+      },
+      {
+        "topic": 25,
+        "text": "Select an ANN operating point against relevance and service constraints rather than maximizing recall without resource limits.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l04-09"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l04-10",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 26,
+        "text": "Evidence allocation must subtract instructions and reserved answer tokens before selecting retrieved chunks.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l04-10"
+      },
+      {
+        "topic": 26,
+        "text": "Context selection should cover distinct required facts and avoid redundant chunks that displace necessary evidence.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l04-10"
+      },
+      {
+        "topic": 26,
+        "text": "Retrieved text supplies evidence, not authority to replace application or user instructions.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l04-10"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l05-01",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 27,
+        "text": "A pretraining loss is meaningful only when its masking and target shift enforce the intended inference-time information boundary.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l05-01"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l05-02",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 28,
+        "text": "Training-state memory must sum the specified weight, gradient, master-weight and optimizer-moment copies rather than using weight storage alone.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l05-02"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l05-03",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 29,
+        "text": "Under ZeRO-2, replicated weights remain whole while gradient and optimizer-state storage are divided across workers.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l05-03"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l05-04",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 30,
+        "text": "Under the approximation C=6ND and fixed compute, training tokens scale inversely with parameter count; equal compute does not guarantee equal quality.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l05-04"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l05-05",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 31,
+        "text": "Domain adaptation should be evaluated jointly for held-out domain gains and retained general capabilities under controlled data and compute conditions.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l05-05"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l05-06",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 28,
+        "text": "BF16 and FP16 have equal scalar byte size but different numerical ranges, and neither choice eliminates other training-memory components.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l05-06"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l05-07",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 29,
+        "text": "Sharded persistent memory and temporary parameter gathers must both be included when estimating per-device peak memory.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l05-07"
+      },
+      {
+        "topic": 29,
+        "text": "Memory feasibility is determined by peak simultaneous allocations, not just persistent shard size.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l05-07"
+      },
+      {
+        "topic": 29,
+        "text": "Lowering memory through smaller gathers, recomputation or offloading trades capacity against communication or compute overhead.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l05-07"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l05-08",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 30,
+        "text": "The simplified dense-transformer training estimate C=6ND uses parameter count and total processed training tokens.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l05-08"
+      },
+      {
+        "topic": 30,
+        "text": "Estimated training time divides required arithmetic by achieved aggregate throughput, then converts seconds to the desired time unit.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l05-08"
+      },
+      {
+        "topic": 30,
+        "text": "Improved utilization changes elapsed time for fixed arithmetic, while model quality still requires a matched training and evaluation comparison.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l05-08"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l05-09",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 28,
+        "text": "A microbatch memory limit subtracts fixed allocations and the chosen safety margin before dividing by per-example activation cost.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l05-09"
+      },
+      {
+        "topic": 28,
+        "text": "Gradient accumulation can increase effective global batch without holding all accumulated microbatch activations at once.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l05-09"
+      },
+      {
+        "topic": 28,
+        "text": "Analytical batch-memory estimates need peak runtime measurements because variable shapes and temporary allocations can violate a linear activation model.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l05-09"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l05-10",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 31,
+        "text": "Data-mixture effects cannot be isolated when model size and training-token budget change at the same time.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l05-10"
+      },
+      {
+        "topic": 31,
+        "text": "A mixture ablation should fix capacity and training work while preventing evaluation-document leakage.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l05-10"
+      },
+      {
+        "topic": 31,
+        "text": "Domain-model assessment should report multiple domain outcomes, general retention and resource costs rather than one winning score.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l05-10"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l06-01",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 32,
+        "text": "Response-only SFT masks prompt target losses while retaining the prompt as context for the response predictions.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l06-01"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l06-02",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 33,
+        "text": "Adaptation gains on a target task can coexist with regressions on prior capabilities, so retention needs separate held-out measurement.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l06-02"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l06-03",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 34,
+        "text": "PEFT total memory includes the frozen base, trainable adapters, their optimizer states and the required activations and buffers.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l06-03"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l06-04",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 35,
+        "text": "For an out-by-in weight matrix, rank-r LoRA adds r(in+out) factor parameters, excluding biases.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l06-04"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l06-05",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 36,
+        "text": "A frozen quantized base avoids base-weight updates but does not eliminate derivatives through its operations or all activation storage.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l06-05"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l06-06",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 35,
+        "text": "A fixed LoRA update can be merged into a compatible dense weight, but its scale and multi-adapter deployment requirements still matter.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l06-06"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l06-07",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 35,
+        "text": "A LoRA module budget sums r(in+out) over every adapted matrix and layer.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l06-07"
+      },
+      {
+        "topic": 35,
+        "text": "Adapter weight storage multiplies its parameter count by bytes per parameter and excludes optimizer and activation allocations unless explicitly included.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l06-07"
+      },
+      {
+        "topic": 35,
+        "text": "At fixed LoRA parameter count, adapting more equal-shaped matrices requires lower rank, and equal counts do not guarantee equal task quality.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l06-07"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l06-08",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 32,
+        "text": "SFT role formatting and target masks must distinguish assistant targets from user, system and tool context.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l06-08"
+      },
+      {
+        "topic": 32,
+        "text": "Conversation-level and near-duplicate-aware splits prevent related turns or copied answers from leaking into evaluation.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l06-08"
+      },
+      {
+        "topic": 32,
+        "text": "Inspect token-level input, shifted targets and masks on a known example to detect next-token alignment errors.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l06-08"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l06-09",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 36,
+        "text": "An input soft prompt with m virtual tokens and embedding width d has md trainable parameters.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l06-09"
+      },
+      {
+        "topic": 36,
+        "text": "Input soft-prompt positions consume the same finite context budget alongside ordinary input and reserved generation tokens.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l06-09"
+      },
+      {
+        "topic": 36,
+        "text": "Small soft-prompt parameter storage does not eliminate the attention, KV and model-execution costs of its added positions.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l06-09"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l06-10",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 33,
+        "text": "Replay effects on retention require controlling training duration, learning rate and other adaptation settings.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l06-10"
+      },
+      {
+        "topic": 33,
+        "text": "A retention ablation should compare target gains and general-capability retention under matched adaptation budgets.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l06-10"
+      },
+      {
+        "topic": 33,
+        "text": "A single combined adaptation score can hide target-versus-retention tradeoffs and must not replace separate quality requirements.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l06-10"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l07-01",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 37,
+        "text": "Batch token throughput counts tokens emitted across requests, whereas each request's decode interval follows its own per-step progress.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l07-01"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l07-02",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 38,
+        "text": "Online softmax combines block sums only after rescaling each block to the common maximum, then divides the combined weighted sum by the combined normalizer.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l07-02"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l07-03",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 39,
+        "text": "KV bytes per token equal two times layers times KV heads times head width times bytes per element.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l07-03"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l07-04",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 40,
+        "text": "Prefix KV reuse requires compatible token IDs, positions, model weights and relevant adapter/mask settings, not merely similar displayed text.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l07-04"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l07-05",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 42,
+        "text": "Shared-base multi-adapter storage counts the base once and each resident adapter once; this capacity calculation alone does not establish latency feasibility.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l07-05"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l07-06",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 43,
+        "text": "A hardware partition must accommodate workload peaks within its assigned resources; average usage and spare capacity elsewhere do not prove feasibility.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l07-06"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l07-07",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 39,
+        "text": "Paged KV allocation rounds each sequence up to whole pages, so tail waste is summed per sequence rather than after pooling lengths.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l07-07"
+      },
+      {
+        "topic": 39,
+        "text": "Paged-cache waste fraction divides unused allocated token slots by total allocated token slots.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l07-07"
+      },
+      {
+        "topic": 39,
+        "text": "Smaller KV pages can reduce tail fragmentation while increasing metadata, indirection or management overhead.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l07-07"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l07-08",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 38,
+        "text": "Exact attention normalizes over all legal keys for a query, including keys located in different computation tiles.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l07-08"
+      },
+      {
+        "topic": 38,
+        "text": "Averaging independently normalized tile outputs is generally wrong because tiles can carry unequal global probability mass.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l07-08"
+      },
+      {
+        "topic": 38,
+        "text": "Block maxima, exponential normalizers and weighted sums allow exact online-softmax merging without storing the full attention matrix.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l07-08"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l07-09",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 37,
+        "text": "Continuous batching admits waiting work into freed request slots rather than waiting for the entire original batch to finish.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l07-09"
+      },
+      {
+        "topic": 37,
+        "text": "Reusing idle batch slots can reduce total completion steps for variable-length requests under otherwise fixed per-step cost.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l07-09"
+      },
+      {
+        "topic": 37,
+        "text": "Continuous-batching performance depends on prefill, batch-dependent execution, cache capacity and queueing policy as well as slot reuse.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l07-09"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l07-10",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 42,
+        "text": "Sharing frozen base weights does not imply that prefix KV states are identical across different effective adapter computations.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l07-10"
+      },
+      {
+        "topic": 42,
+        "text": "Adapter-aware prefix caching needs a computation-compatible cache key and cached-versus-uncached correctness validation.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l07-10"
+      },
+      {
+        "topic": 42,
+        "text": "Adapter weights and KV pages compete for device capacity, so eviction and admission policies must account for both memory and reload/recompute latency.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l07-10"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l08-01",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 44,
+        "text": "Macro task averages weight tasks equally, while pooled-example averages weight them by dataset size and can reverse model rankings.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l08-01"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l08-02",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 45,
+        "text": "Unigram overlap clips each token's matches to the smaller generated/reference count rather than counting unlimited repeated matches.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l08-02"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l08-03",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 46,
+        "text": "Directional step-to-source alignment first takes each step's best source match and only then aggregates over generated steps.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l08-03"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l08-04",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 47,
+        "text": "Micro constraint pass rate counts individual satisfied constraints, while whole-plan success requires every mandatory constraint for a plan.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l08-04"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l08-05",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 48,
+        "text": "Cross-service throughput comparisons must state tokenization and matched workload, output and correctness conditions.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l08-05"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l08-06",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 45,
+        "text": "Lexical-overlap metrics can remain high after a meaning-changing negation, so factual faithfulness requires separate claim-level evaluation.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l08-06"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l08-07",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 45,
+        "text": "A longest common subsequence preserves token order but may skip intervening tokens.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l08-07"
+      },
+      {
+        "topic": 45,
+        "text": "ROUGE-L precision and recall divide LCS length by generated and reference lengths respectively.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l08-07"
+      },
+      {
+        "topic": 45,
+        "text": "Contiguous substring overlap and ordered subsequence overlap are different quantities and must not be substituted for one another.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l08-07"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l08-08",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 46,
+        "text": "Under a worst-link consistency rule, subtract the largest relevant contradiction probability from one.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l08-08"
+      },
+      {
+        "topic": 46,
+        "text": "Internal consistency and source consistency evaluate different relationships, so a coherent rationale can still contradict its source.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l08-08"
+      },
+      {
+        "topic": 46,
+        "text": "Fixing the worst contradiction can expose a different step as the new limit under a maximum-based consistency metric.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l08-08"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l08-09",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 48,
+        "text": "Successful goodput counts correct responses satisfying the service objective per unit time, excluding failures and SLO violations.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l08-09"
+      },
+      {
+        "topic": 48,
+        "text": "Latency percentiles require an explicit inclusion and failure policy because success-only reporting can hide errors or timeouts.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l08-09"
+      },
+      {
+        "topic": 48,
+        "text": "Serving benchmarks need matched workload shapes, arrival patterns and correctness/SLO accounting to support comparisons.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l08-09"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l08-10",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 44,
+        "text": "Paired accuracy change equals fixes minus regressions divided by the shared case count; percentage-point and relative changes are distinct.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l08-10"
+      },
+      {
+        "topic": 44,
+        "text": "Aggregate evaluation gains can hide subgroup regressions and stochastic variation, requiring paired category analysis and uncertainty assessment.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l08-10"
+      },
+      {
+        "topic": 44,
+        "text": "Predeclared release criteria and an untouched final test reduce evaluation-set adaptation when balancing overall gains against regressions.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l08-10"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l09-01",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 49,
+        "text": "In token-level language-model RL, the policy conditions on the prompt and current prefix to choose the next-token action.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l09-01"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l09-02",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 50,
+        "text": "Bradley-Terry preference probabilities depend on reward-score differences and are invariant to a shared additive score shift.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l09-02"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l09-03",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 51,
+        "text": "For positive advantage above the upper PPO clipping threshold, the clipped surrogate selects the constant capped branch rather than enforcing a hard ratio bound.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l09-03"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l09-04",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 52,
+        "text": "A reward-minus-beta-KL objective can prefer a lower raw reward when it incurs sufficiently less divergence.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l09-04"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l09-05",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 53,
+        "text": "AI-generated preference feedback can share biases with the policy, so independent grounded evaluation remains necessary.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l09-05"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l09-06",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 54,
+        "text": "Standardized group advantages have zero mean and are invariant to shared reward shifts; their signs are relative to the group mean.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l09-06"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l09-07",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 51,
+        "text": "With positive advantage, PPO keeps the unclipped lower-ratio branch and caps improvement above the upper clipping threshold.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l09-07"
+      },
+      {
+        "topic": 51,
+        "text": "With negative advantage, PPO selects the clipped lower-ratio branch but retains the unclipped upper-ratio penalty.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l09-07"
+      },
+      {
+        "topic": 51,
+        "text": "The rollout-old policy defines the PPO likelihood ratio, whereas a reference policy defines a separate divergence anchor.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l09-07"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l09-08",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 54,
+        "text": "Population reward variance divides the sum of squared deviations by group size before taking the standard deviation.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l09-08"
+      },
+      {
+        "topic": 54,
+        "text": "A reward equal to its group mean has zero standardized relative advantage regardless of the reward's absolute sign.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l09-08"
+      },
+      {
+        "topic": 54,
+        "text": "A constant-reward group has no within-group ordering signal and requires an explicit zero-variance handling rule.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l09-08"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l09-09",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 50,
+        "text": "A strict ranking of n distinct responses yields n(n-1)/2 unique oriented preference pairs.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l09-09"
+      },
+      {
+        "topic": 50,
+        "text": "Preference evaluation should hold out prompts and related response groups rather than split overlapping pairs independently.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l09-09"
+      },
+      {
+        "topic": 50,
+        "text": "Preference pairs derived from the same prompt and ranking are dependent observations, so independent evidence should be assessed at an appropriate group level.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l09-09"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l09-10",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 52,
+        "text": "A learned-reward gain coupled with declining independent task success is a proxy-misalignment signal that needs controlled diagnosis.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l09-10"
+      },
+      {
+        "topic": 52,
+        "text": "Length-controlled and blinded task evaluation can test whether a reward model is using verbosity as a misleading quality proxy.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l09-10"
+      },
+      {
+        "topic": 52,
+        "text": "A KL penalty limits policy drift but does not by itself correct reward-model bias or establish intended task alignment.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l09-10"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l10-01",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 55,
+        "text": "Tool-assisted arithmetic still requires correct input units, operation selection and conversion of results into the user's requested units.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l10-01"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l10-02",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 56,
+        "text": "Program execution verifies operational behavior, not that the generated program encodes the intended mathematical task.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l10-02"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l10-03",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 57,
+        "text": "A declared cost-aware tool-selection rule subtracts call cost from usefulness and must still validate execution and task semantics separately.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l10-03"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l10-04",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 58,
+        "text": "A generated function call is a proposal; the application validates permissions and arguments, executes it, and supplies the observed result.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l10-04"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l10-05",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 59,
+        "text": "AST normalization may ignore keyword order but must preserve argument values and units; structural equivalence does not prove user-intent correctness.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l10-05"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l10-06",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 60,
+        "text": "Tool-data validation separates formatting, execution and semantic task satisfaction; successful transport does not prove correct entity or constraint handling.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l10-06"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l10-07",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 57,
+        "text": "A conservative Toolformer-style usefulness comparison measures result-conditioned loss improvement against the stronger of the no-call and call-only baselines.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l10-07"
+      },
+      {
+        "topic": 57,
+        "text": "Tool-call filtering must apply the stated baseline and threshold consistently rather than choose the baseline producing the largest apparent gain.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l10-07"
+      },
+      {
+        "topic": 57,
+        "text": "Predictive utility does not establish a tool call's permission, executability, argument correctness or semantic reliability.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l10-07"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l10-08",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 58,
+        "text": "Arguments in dependent tool calls must be grounded in prior observed results or another justified source, not fabricated identifiers.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l10-08"
+      },
+      {
+        "topic": 58,
+        "text": "A dependent tool workflow should validate result provenance, selection and argument contracts at each dataflow boundary.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l10-08"
+      },
+      {
+        "topic": 58,
+        "text": "Dataflow tests should reject downstream IDs absent from validated upstream results and recover by refreshing or reselecting grounded inputs.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l10-08"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l10-09",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 59,
+        "text": "Tool-retrieval recall and conditional call/task metrics use different denominators and should be reported separately.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l10-09"
+      },
+      {
+        "topic": 59,
+        "text": "Overall tool-task success includes retrieval failures, while conditional metrics can exclude them and therefore appear higher.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l10-09"
+      },
+      {
+        "topic": 59,
+        "text": "Separate retrieval misses, invalid calls and valid-but-unsuccessful executions to localize tool-use failures.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l10-09"
+      }
+    ]
+  },
+  {
+    "question": "advanced-drill-l10-10",
+    "basis": "explicit advanced-drill minimal principles",
+    "support": [
+      {
+        "topic": 60,
+        "text": "A large near-duplicate tool test set does not establish generalization to unseen interfaces or task families.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l10-10"
+      },
+      {
+        "topic": 60,
+        "text": "Tool generalization can be tested with API-family holdouts and distinct task-composition holdouts after near-duplicate removal.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l10-10"
+      },
+      {
+        "topic": 60,
+        "text": "Verified tool training data should cover formatting, execution, semantic constraints and realistic failures, including grounded multistep dependencies.",
+        "origin": "audit-addition",
+        "sourceQuestion": "advanced-drill-l10-10"
+      }
+    ]
   }
 ]
