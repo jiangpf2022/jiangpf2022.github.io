@@ -3,6 +3,7 @@ import {mistakeRanking,mistakeQueue,summaryMarkup} from '../mistake-tools.mjs';
 import {STORAGE_KEY,freshState,grade,isAnswered,recordAttempt,examScore,restoreState,recordWrittenMistake} from './model.mjs?v=hover-20261208a';
 import {writtenMarkup,unpackWritten,writtenDisplay} from '../written-parts.mjs?v=checkpoint-20261207';
 import {mergeAdvancedDrills} from './advanced-drills.mjs?v=drills-20261208b';
+import {fieldsMarkup,collectFieldValues,isBooleanField,isBooleanChoice} from './field-inputs.mjs?v=true-false-20261209a';
 
 const $=s=>document.querySelector(s),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let data,state,questions,evidence,coverage,sequence=null,toastTimer,searchTimer,saveFailed=false;
@@ -69,12 +70,12 @@ function promptHTML(q){
 }
 function questionHTML(q, exam=null){
   const ex=exam?state.exams[exam.id]:null,a=(exam?ex?.results?.[q.id]:null)??state.attempts[q.id]??{},submitted=exam?Boolean(ex?.submitted):Boolean(a.submitted),draft=exam?(ex?.drafts[q.id]??[]):(a.draft??[]);
-  const type=q.kind==='choice'?(q.multiple||q.answer.length>1?'多选 · 全选正确才得分':'单选'):q.kind==='fields'?'填空 · 按原题编号填写':'书面作答 · 提交后自评';
+  const type=isBooleanChoice(q)?'判断题 · 选择 True 或 False':q.kind==='choice'?(q.multiple||q.answer.length>1?'多选 · 全选正确才得分':'单选'):q.kind==='fields'?(q.answer.every((_,i)=>isBooleanField(q,i))?'判断题 · 每小题选择 True 或 False':q.answer.some((_,i)=>isBooleanField(q,i))?'填空与判断 · 按原题编号作答':'填空 · 按原题编号填写'):'书面作答 · 提交后自评';
   let input;
   if(q.kind==='choice'){
     const multi=q.multiple||q.answer.length>1;
-    input=`<fieldset class="choice-fieldset"><legend class="visually-hidden">${esc(q.label)} · ${type}</legend><div class="choice-grid readable-options">${Object.keys(q.choices).map(k=>`<label class="option ${draft.includes(k)?'chosen':''} ${submitted&&q.answer.includes(k)?'correct':''} ${submitted&&draft.includes(k)&&!q.answer.includes(k)?'incorrect':''}"><input type="${multi?'checkbox':'radio'}" name="${q.id}" value="${k}" data-q="${q.id}" ${draft.includes(k)?'checked':''} ${submitted?'disabled':''}><b>${k}</b><span class="option-text">${esc(q.choices[k])}</span></label>`).join('')}</div></fieldset>`;
-  }else if(q.kind==='fields')input=`<p class="help">按原题中的 (1)、(2)… 顺序填写。百分数填数值；小数按题目要求取舍；模型版本可写 W99。</p><div class="fields-grid">${q.answer.map((_,i)=>`<label>(${i+1})<input type="text" data-q="${q.id}" data-field="${i}" value="${esc(draft[i]??'')}" autocomplete="off" ${submitted?'disabled':''}></label>`).join('')}</div>`;
+    input=`<fieldset class="choice-fieldset"><legend class="visually-hidden">${esc(q.label)} · ${type}</legend><div class="choice-grid readable-options ${isBooleanChoice(q)?'boolean-options':''}">${Object.keys(q.choices).map(k=>`<label class="option ${draft.includes(k)?'chosen':''} ${submitted&&q.answer.includes(k)?'correct':''} ${submitted&&draft.includes(k)&&!q.answer.includes(k)?'incorrect':''}"><input type="${multi?'checkbox':'radio'}" name="${q.id}" value="${k}" data-q="${q.id}" ${draft.includes(k)?'checked':''} ${submitted?'disabled':''}>${isBooleanChoice(q)?'':`<b>${k}</b>`}<span class="option-text">${esc(q.choices[k])}</span></label>`).join('')}</div></fieldset>`;
+  }else if(q.kind==='fields')input=`<p class="help">按原题编号作答。判断题直接选择 True 或 False；数值题按原题要求取舍。</p>${fieldsMarkup(q,draft,submitted)}`;
   else input=writtenMarkup(q,draft,{prefix:`write-${q.id}`,attrs:i=>`data-q="${q.id}" data-field="${i}"`,readonly:submitted});
   return `<section class="question" data-question="${q.id}"><div class="question-title"><h3>${esc(q.label)}</h3><a href="./review.pdf#page=${q.page}" target="_blank" rel="noopener">${q.group==='checkpoint'||q.origin==='independent-advanced'?'参考知识点':'原文'} p.${q.page}</a></div><p class="help">${type}${q.points?` · ${q.points} 分`:''}</p>${q.group==='checkpoint'||q.origin==='independent-advanced'?`<p class="help">考点：§${q.topic} ${esc(q.reference.topicTitle)} · <a href="./${esc(q.reference.path)}${q.reference.path.endsWith('.pdf')?'#page='+q.reference.pageRange[0]:''}" target="_blank" rel="noopener">原课件 ${q.reference.path.endsWith('.pptx')?'幻灯片':'p.'}${q.reference.pageRange.join('–')}</a></p>`:''}${promptHTML(q)}${input}${!exam?`<div class="question-actions"><button class="${submitted?'':'primary'}" data-submit="${q.id}">${submitted?'重新作答':'提交答案'}</button><span class="help">${submitted?'记录已保存':'提交后才显示解析'}</span></div>`:''}${submitted?feedback(q,a,Boolean(exam)):''}</section>`;
 }
@@ -159,13 +160,14 @@ function persistDraft(target){
   const id=target.dataset.q,q=questions.get(id);if(!q)return;
   const card=target.closest('[data-question]');let values;
   if(q.kind==='choice')values=[...card.querySelectorAll('input[data-q]:checked')].map(x=>x.value);
+  else if(q.kind==='fields')values=collectFieldValues(q,[...card.querySelectorAll('[data-q]')]);
   else {values=[...card.querySelectorAll('[data-q]')].map(x=>x.value);if(q.kind==='written'){const prior=state.view==='exam'&&sequence?.mode==='exam'?state.exams[sequence.g.id].drafts[id]:state.attempts[id]?.draft;const {legacy}=unpackWritten(q,prior);if(legacy)values.push(legacy);}}
   if(state.view==='exam'&&sequence?.mode==='exam'){
     const ex=state.exams[sequence.g.id];if(ex.submitted)return;ex.drafts[id]=values;
     const i=sequence.g.questions.indexOf(id),dot=view.querySelector(`[data-pos="${i}"]`);if(dot){dot.classList.toggle('done',Boolean(isAnswered(q,values)));dot.classList.toggle('drafted',!isAnswered(q,values)&&values.some(Boolean));}
   }else{state.attempts[id]??={history:[]};if(state.attempts[id].submitted)return;state.attempts[id].draft=values;}
   if(state.view==='exam'&&sequence){const e=sequence.g,ex=state.exams[e.id],n=e.questions.filter(id=>isAnswered(questions.get(id),ex.drafts[id]??[])).length;if($('#exam-answered'))$('#exam-answered').textContent=`作答 ${n}/14`;if($('#exam-progress'))$('#exam-progress').innerHTML=progress(n,14);}
-  if(q.kind==='choice')card.querySelectorAll('.option').forEach(l=>l.classList.toggle('chosen',l.querySelector('input').checked));
+  if(q.kind==='choice'||q.kind==='fields')card.querySelectorAll('.option').forEach(l=>l.classList.toggle('chosen',l.querySelector('input').checked));
   save();
 }
 view.addEventListener('input',e=>{
