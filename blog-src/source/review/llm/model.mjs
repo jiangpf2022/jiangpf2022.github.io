@@ -1,3 +1,4 @@
+import {scoreParts} from './course-update.mjs?v=current-20261209';
 import {writtenComplete,writtenArray} from '../written-parts.mjs?v=checkpoint-20261207';
 export const STORAGE_KEY = 'coms-e6998-final-review-v1';
 export function freshState() {
@@ -35,16 +36,16 @@ export function examScore(exam,state,questions) {
   for (const id of exam.questions) {
     const q=questions.get(id),a=state.exams[exam.id]?.results?.[id]??state.attempts[id];
     if(q.kind==='choice'&&a?.correct)auto+=q.points;
-    if(q.kind==='written'&&Array.isArray(a?.selfScores)&&a.selfScores.length===4&&a.selfScores.every(v=>v!==null&&Number.isFinite(v))){
+    if(q.kind==='written'&&Array.isArray(a?.selfScores)&&a.selfScores.length===scoreParts(q).length&&a.selfScores.every((v,i)=>v!==null&&Number.isFinite(v)&&v>=0&&v<=scoreParts(q)[i].points)){
       self+=a.selfScores.reduce((s,v)=>s+v,0);graded++;
     }
   }
-  return {auto,self,graded,total:auto+self,complete:graded===4};
+  return {auto,self,graded,total:auto+self,complete:graded===exam.questions.filter(id=>questions.get(id).kind==='written').length};
 }
 export function restoreState(raw, data) {
   if(!raw||raw.version!==1||typeof raw!=='object')throw new Error('备份版本不兼容');
   const s=freshState(), ids=new Set(data.questions.map(q=>q.id));
-  if(['study','checkpoint','quiz','drill','exam','mistakes','bookmarks','coverage','pdf'].includes(raw.view))s.view=raw.view;
+  if(['study','checkpoint','quiz','drill','exam','mistakes','bookmarks','coverage','pdf','homework','guide'].includes(raw.view))s.view=raw.view;
   s.topic=Number.isInteger(raw.topic)&&raw.topic>=1&&raw.topic<=61?raw.topic:1;
   s.page=Number.isInteger(raw.page)&&raw.page>=1&&raw.page<=309?raw.page:1;
   for(const key of ['selected','positions'])if(raw[key]&&typeof raw[key]==='object'){
@@ -62,9 +63,9 @@ export function restoreState(raw, data) {
     const latest=history.at(-1);
     s.attempts[id]={draft,submitted:Boolean(a.submitted&&latest),correct:latest?.correct??null,history,self:typeof a.self==='boolean'?a.self:null,wrongCount:Math.max(Number.isSafeInteger(a.wrongCount)&&a.wrongCount>=0?a.wrongCount:0,history.filter(h=>h.correct===false||h.wasWrong).length,q.kind==='written'&&a.everNeedsReview?1:0),everNeedsReview:Boolean(a.everNeedsReview||history.some(h=>h.correct===false)||a.self===false)};
     if(q.kind==='written'&&a.partWrongCounts&&typeof a.partWrongCounts==='object')s.attempts[id].partWrongCounts=Object.fromEntries(Object.entries(a.partWrongCounts).filter(([k,n])=>/^[0-3]$/.test(k)&&Number.isSafeInteger(n)&&n>=0));
-    if(q.kind==='written'&&Array.isArray(a.selfScores)&&a.selfScores.length===4)s.attempts[id].selfScores=a.selfScores.map(v=>v!==null&&Number.isFinite(v)&&v>=0&&v<=5?v:null);
+    if(q.kind==='written'&&Array.isArray(a.selfScores)&&a.selfScores.length===scoreParts(q).length)s.attempts[id].selfScores=a.selfScores.map((v,i)=>v!==null&&Number.isFinite(v)&&v>=0&&v<=scoreParts(q)[i].points?v:null);
   }
-  if(raw.exams&&typeof raw.exams==='object')for(const e of data.exams){
+  if(raw.exams&&typeof raw.exams==='object')for(const e of [...data.exams,...(data.retiredExams??[])]){
     const a=raw.exams[e.id];if(!a||typeof a!=='object')continue;
     const drafts={};for(const id of e.questions)if(Array.isArray(a.drafts?.[id]))drafts[id]=data.questions.find(q=>q.id===id)?.kind==='written'?writtenArray(data.questions.find(q=>q.id===id),a.drafts[id].slice(0,30).map(x=>String(x).slice(0,30000))):a.drafts[id].slice(0,30).map(x=>String(x).slice(0,30000));
     const results=a.results?restoreState({version:1,attempts:a.results},data).attempts:undefined;

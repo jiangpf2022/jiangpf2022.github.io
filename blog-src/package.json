@@ -19,7 +19,8 @@
     "test:llm-advanced-drills": "node ../tools/test-llm-advanced-drills.mjs",
     "test:source-exams": "node ../tools/test-source-exams.mjs",
     "test:bilingual-notes": "node ../tools/test-bilingual-notes.mjs",
-    "test:review-scope": "node ../tools/test-review-scope.mjs"
+    "test:review-scope": "node ../tools/test-review-scope.mjs",
+    "test:llm-current-review": "node ../tools/test-llm-current-review.mjs"
   },
   "hexo": {
     "version": "7.2.0"

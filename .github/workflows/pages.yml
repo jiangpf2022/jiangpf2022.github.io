@@ -51,6 +51,7 @@ jobs:
           npm run test:review-checkpoints
           npm run test:sentence-evidence
           npm run test:llm-advanced-drills
+          npm run test:llm-current-review
           npm run clean
           npm run build
 

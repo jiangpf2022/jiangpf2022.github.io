@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="COMS E6998 LLM 期末复习：309 页图解讲义、61 个知识点、Quiz 1–5、300 道每课测验、149 道专项练习、十套计时模拟卷、错题与学习进度。">
+  <meta name="description" content="COMS E6998 LLM 期末复习：309 页图解讲义、61 个知识点、Quiz 1–5、300 道每课测验、149 道专项练习、十套新结构模拟卷与五次作业复习、错题与学习进度。">
   <title>LLM 期末复习 · Gavin0576's Blog</title>
   <link rel="stylesheet" href="../database/review.css">
   <link rel="stylesheet" href="../database/exam.css">
-  <link rel="stylesheet" href="./llm.css?v=true-false-20261209a">
+  <link rel="stylesheet" href="./llm.css?v=current-20261209">
   <link rel="stylesheet" href="../mistakes.css">
   <link rel="stylesheet" href="../written-parts.css?v=hover-20261208a">
   <link rel="stylesheet" href="../sentence-attention.css?v=bilingual-20261208a">
@@ -25,17 +25,17 @@
       <div class="sidebar-footer">LECTURES 01–10 + QUIZ 补充<br>保留原图、公式与英文题目</div>
     </aside>
     <main id="content" tabindex="-1">
-      <section class="hero"><div class="eyebrow">你的 LLM 期末复习空间</div><h1>从原理到系统，一步一步掌握。</h1><p>读图解、做题、查解析，再把薄弱环节练一遍。</p><div class="hero-bottom"><span>309 页 · 61 个知识点 · 300 道每课测验 · 149 道专项练习 · 5 份 Quiz · 10 套模拟卷</span><span id="save-status" role="status">进度保存在当前浏览器</span></div></section>
+      <section class="hero"><div class="eyebrow">你的 LLM 期末复习空间</div><h1>从原理到系统，一步一步掌握。</h1><p>读图解、做题、查解析，再把薄弱环节练一遍。</p><div class="hero-bottom"><span>309 页 · 61 个知识点 · 300 道每课测验 · 149 道专项练习 · 5 份 Quiz · 5 次作业 · 10 套新结构模拟卷</span><span id="save-status" role="status">进度保存在当前浏览器</span></div></section>
       <section id="stats" class="stats" aria-label="复习进度"></section>
       <div class="toolbar"><div class="tabs" aria-label="复习模式">
-        <button data-view="study">逐点学习</button><button data-view="checkpoint">每课测验</button><button data-view="quiz">Quiz 1–5</button><button data-view="drill">专项练习</button><button data-view="exam">试卷模式</button><button data-view="mistakes">错题 <span id="mistake-count">0</span></button><button data-view="bookmarks">我的标记</button><button data-view="coverage">课件覆盖</button><button data-view="pdf">整本讲义</button>
+        <button data-view="study">逐点学习</button><button data-view="checkpoint">每课测验</button><button data-view="quiz">Quiz 1–5</button><button data-view="homework">Homework 1–5</button><button data-view="guide">考纲与 Cheatsheet</button><button data-view="drill">专项练习</button><button data-view="exam">试卷模式</button><button data-view="mistakes">错题 <span id="mistake-count">0</span></button><button data-view="bookmarks">我的标记</button><button data-view="coverage">课件覆盖</button><button data-view="pdf">整本讲义</button>
       </div><details class="backup"><summary>进度备份</summary><div><p>本机自动保存。换设备前请导出备份，再在另一台设备导入。</p><button id="export">导出进度</button><label class="file-button">导入进度<input id="import" type="file" accept="application/json,.json"></label></div></details></div>
       <div id="view" aria-busy="true"><div class="empty">正在载入图解、原题和试卷…</div></div>
-      <footer class="page-footer">原题与参考答案保留自你提供的复习讲义；300 道每课 Checkpoint 和 100 道新增专项题为独立编写的进阶练习。模拟卷为讲义中的训练卷，题型和分值以讲义为准。<br>选择、多选和原题填空自动校验；书面推导与系统设计题需提交后对照参考解自评。<br>进度仅保存在当前浏览器，清除浏览器数据会清除本地记录。请定期导出备份。</footer>
+      <footer class="page-footer">原题与参考答案保留自你提供的复习讲义；300 道每课 Checkpoint 和 100 道新增专项题为独立编写的进阶练习。十套模拟卷均按最新指南重编为 20 道选择题 + 9 道简答题；120 分钟为本站练习设置。作业原题来自五份原始作业，复习参考解独立整理。<br>选择、多选和原题填空自动校验；书面推导与系统设计题需提交后对照参考解自评。<br>进度仅保存在当前浏览器，清除浏览器数据会清除本地记录。请定期导出备份。</footer>
     </main>
   </div>
   <div id="toast" class="toast" role="status" hidden></div>
   <noscript>请启用 JavaScript 使用复习工具，或<a href="./review.pdf">阅读完整 PDF</a>。</noscript>
-  <script type="module" src="./app.mjs?v=true-false-20261209a"></script>
+  <script type="module" src="./app.mjs?v=current-20261209"></script>
 </body>
 </html>
