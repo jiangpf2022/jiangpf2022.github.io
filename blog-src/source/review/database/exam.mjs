@@ -1,5 +1,5 @@
 import {isObjective,valuesOf,packObjective,objectiveErrors,objectiveScore,objectiveComplete,objectiveMarkup} from './exam-objective.mjs?v=papers-20261208b';
-import {examSchemaMarkup} from './schema.mjs?v=papers-20261208b';
+import {examSchemaMarkup} from './schema.mjs?v=compact-schema-20261209a';
 import {writtenMarkup,writtenComplete,packWritten,unpackWritten} from '../written-parts.mjs?v=checkpoint-20261207';
 import {fixtures} from './sql-fixtures.mjs?v=papers-20261208b';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

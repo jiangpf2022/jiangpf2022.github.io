@@ -1,4 +1,4 @@
-import {checkpointSchemaMarkup} from './schema.mjs?v=hover-20261208a';
+import {checkpointSchemaMarkup} from './schema.mjs?v=compact-schema-20261209a';
 import {writtenMarkup,writtenComplete,packWritten,unpackWritten} from '../written-parts.mjs?v=checkpoint-20261207';
 import {requiredCourses,checkpointPosition,REQUIRED_SCOPE} from './review-scope.mjs?v=required-20261209a';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

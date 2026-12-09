@@ -273,10 +273,10 @@
     try {
       const response=await fetch('./content.json');if(!response.ok)throw new Error('复习内容暂时无法载入');sourceData=await response.json();
       scopeModule=await import('./review-scope.mjs?v=required-20261209a');data=scopeModule.requiredContent(sourceData);
-      examModule=await import('./exam.mjs?v=papers-20261208b');await examModule.initialise();
-      checkpointModule=await import('./checkpoint.mjs?v=required-20261209a');await checkpointModule.initialise(data);
-      mistakeModule=await import('./mistake-practice.mjs?v=papers-20261208b');
-      schemaModule=await import('./schema.mjs?v=papers-20261208b');
+      examModule=await import('./exam.mjs?v=compact-schema-20261209a');await examModule.initialise();
+      checkpointModule=await import('./checkpoint.mjs?v=compact-schema-20261209a');await checkpointModule.initialise(data);
+      mistakeModule=await import('./mistake-practice.mjs?v=compact-schema-20261209a');
+      schemaModule=await import('./schema.mjs?v=compact-schema-20261209a');
       writtenModule=await import('../written-parts.mjs?v=papers-20261208b');
       evidenceModule=await import('../sentence-attention.mjs?v=bilingual-20261208a');
       const er=await fetch('./sentence-evidence.json?v=papers-20261208b');if(!er.ok)throw new Error('复习索引加载失败');evidence=scopeModule.requiredEvidence(await er.json(),data);
