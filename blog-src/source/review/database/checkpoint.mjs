@@ -1,21 +1,22 @@
 import {checkpointSchemaMarkup} from './schema.mjs?v=hover-20261208a';
 import {writtenMarkup,writtenComplete,packWritten,unpackWritten} from '../written-parts.mjs?v=checkpoint-20261207';
+import {requiredCourses,checkpointPosition,REQUIRED_SCOPE} from './review-scope.mjs?v=required-20261209a';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let courses=[],core,controller;
+let courses=[],sourceCourses=[],core,controller;
 export function mergeCheckpointBank(original, additions){
  const ids=new Set(original.flatMap(c=>c.questions.map(q=>q.id)));
  for(const q of additions){if(ids.has(q.id)||!original.some(c=>c.lesson===q.lesson)||q.lesson<1||q.lesson>10)throw new Error('Invalid independent checkpoint question: '+q.id);ids.add(q.id);}
  return original.map(c=>({...c,questions:[...c.questions,...additions.filter(q=>q.lesson===c.lesson)]}));
 }
-export async function initialise(content){core=content;const [bank,extra,restored]=await Promise.all(['checkpoints.json','checkpoint-additions.json','checkpoint-source-additions.json'].map(async p=>{const r=await fetch('./'+p+'?v=hover-20261208a');if(!r.ok)throw new Error('Checkpoint bank unavailable');return r.json();}));courses=mergeCheckpointBank(mergeCheckpointBank(bank.checkpoints,extra.questions),restored.questions);return courses;}
+export async function initialise(content){core=content;const [bank,extra,restored]=await Promise.all(['checkpoints.json','checkpoint-additions.json','checkpoint-source-additions.json'].map(async p=>{const r=await fetch('./'+p+'?v=hover-20261208a');if(!r.ok)throw new Error('Checkpoint bank unavailable');return r.json();}));sourceCourses=mergeCheckpointBank(mergeCheckpointBank(bank.checkpoints,extra.questions),restored.questions);courses=requiredCourses(sourceCourses,core);return courses;}
 export const list=()=>courses;
 export function unmount(){controller?.abort();}
-const fresh=()=>({current:0,parameters:{},entries:{}});
+const fresh=()=>({current:0,requiredScope:REQUIRED_SCOPE,parameters:{},entries:{}});
 export function validateRecords(input){
  const out={};
- for(const c of courses){
+ for(const c of sourceCourses){
   const s=input?.[c.lesson];if(!s||typeof s!=='object')continue;const dest=fresh();
-  if(Number.isInteger(s.current))dest.current=Math.max(0,Math.min(c.questions.length-1,s.current));
+  dest.current=checkpointPosition(courses.find(active=>active.lesson===c.lesson),c,s);
   for(const k of c.parameters)if(typeof s.parameters?.[k]==='string'&&s.parameters[k].length<=100)dest.parameters[k]=s.parameters[k];
   for(const q of c.questions){
    const v=s.entries?.[q.id];if(!v||!Array.isArray(v.history))continue;
@@ -37,7 +38,7 @@ export function mount({root,lesson,index,records,read,onChange,onCourse,onNaviga
  const c=courses.find(c=>c.lesson===Number(lesson));
  const save=()=>onChange(records);
  if(!c){
-  root.innerHTML=`<section class="list-card"><h2>每课 Checkpoint Quiz</h2><p class="help">复习完整节课后统一做题。353 道课件练习与例题自测（含 3 道不计分问卷），保留原文和图表；另有 24 道英文原创练习，补齐 19 个知识点。274 道选择题按独立参考答案自动判分，自由作答题对照参考解答自行核对。</p><div class="checkpoint-grid">${courses.map(c=>{
+  root.innerHTML=`<section class="list-card"><h2>每课 Checkpoint Quiz</h2><p class="help">复习完整节课后统一做题。${courses.flatMap(c=>c.questions).filter(q=>q.origin!=='independent').length} 道课件练习与例题自测（含 3 道不计分问卷），保留原文和图表；另有 ${courses.flatMap(c=>c.questions).filter(q=>q.origin==='independent').length} 道英文原创练习。${courses.flatMap(c=>c.questions).filter(q=>q.kind==='choice').length} 道选择题按独立参考答案自动判分，自由作答题对照参考解答自行核对。</p><div class="checkpoint-grid">${courses.map(c=>{
    const ts=core.topics.filter(t=>t.lesson===c.lesson),readN=ts.filter(t=>read[t.id]).length,s=records[c.lesson],n=c.questions.filter(q=>s?.entries[q.id]?.history.length).length;
    return `<article class="checkpoint-tile"><span class="badge">LESSON ${String(c.lesson).padStart(2,'0')}</span><h3>${esc(c.title)}</h3><p>知识点已读 ${readN} / ${ts.length} · Quiz 已答 ${n} / ${c.questions.length}</p><button class="primary" data-open-checkpoint="${c.lesson}">${n?'继续本课测验':'开始本课测验'}</button><p>${c.questions.length} 题 · ${c.questions.filter(q=>q.kind==='choice').length} 道自动判分选择题${c.lesson===7?' · 课件例题改编自测':''}</p></article>`;
   }).join('')}</div></section>`;

@@ -7,7 +7,7 @@ tags:
   - Final Review
   - Practice
 cover: "/images/coms-w4111-introduction-to-databases.jpg"
-excerpt: "Review all 150 pages of the COMS W4111 final handbook, study 104 topics, answer 312 multiple-choice questions, and keep your progress and mistake history."
+excerpt: "Review all 150 pages of the COMS W4111 final handbook, study 103 required topics, answer 309 multiple-choice questions, and keep your progress and mistake history."
 comments: false
 ---
 
@@ -17,9 +17,9 @@ comments: false
 
 完整上传的复习手册已经整理成可以逐点学习、作答和记录进度的复习空间：
 
-- **104 个知识点**，覆盖 Lessons 1–10，保留英文笔记、公式、例子和课件出处。
-- **312 道选择题**，选好后点击「提交答案」，才显示对错与原文解析。
-- **每课 Checkpoint Quiz**，完整覆盖 341 道课堂和补充题、5 道课件复习例题，以及明确标注的 4 道 L07 例题自测，共 350 题。其中 3 道问卷保留但不计分；250 道选择题按独立参考答案自动判分，自由作答提供参考解答或课件原有推导供自查。
+- **103 个知识点**，覆盖 Lessons 1–10，保留英文笔记、公式、例子和课件出处。
+- **309 道选择题**，选好后点击「提交答案」，才显示对错与原文解析。
+- **每课 Checkpoint Quiz**，当前纳入复习的共 373 题：349 道课件练习与例题自测（含 3 道不计分问卷），以及 24 道英文原创练习。已移除 Optional 的函数、存储过程和触发器题目；270 道选择题按独立参考答案自动判分，自由作答提供参考解答或课件原有推导供自查。
 - **独立试卷模式**，10 套模拟试卷和 2 套原始试卷均有 Q1–Q13 编辑区、顶部作答进度、120 分钟计时与交卷后解析。
 - **SQL 运行评分**，36 道试卷 SQL/JSONB 查询题各用 4 组测试数据比较查询结果，接受等价写法。判断题及 SQL 共自动评分 22 分，其余 32 分在交卷后对照参考解答自行评分。
 - **错题记录**，保存每次作答、错误次数和最近结果；重做答对后会标记「已纠正」。

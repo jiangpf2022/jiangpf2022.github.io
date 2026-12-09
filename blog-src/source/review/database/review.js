@@ -3,7 +3,7 @@
   const KEY = 'coms-w4111-final-review-v1';
   const $ = (selector) => document.querySelector(selector);
   const escape = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  let data, state, route, searchTimer, toastTimer, examModule, checkpointModule, mistakeModule, schemaModule, writtenModule, evidenceModule, evidence;
+  let data, sourceData, scopeModule, state, route, searchTimer, toastTimer, examModule, checkpointModule, mistakeModule, schemaModule, writtenModule, evidenceModule, evidence;
   let wrongFilter = 'all';
   const drafts = {};
   const drillQuestions = new Map();
@@ -30,7 +30,7 @@
     for (const field of ['answers','read','bookmarks','notes','pages','written']) {
       if (input[field] !== undefined && !object(input[field])) throw new Error('备份内容不正确');
     }
-    for (const topic of data.topics) {
+    for (const topic of sourceData.topics) {
       if (input.read?.[topic.id] === true) result.read[topic.id] = true;
       if (input.bookmarks?.[topic.id] === true) result.bookmarks[topic.id] = true;
       for (const q of topic.questions) {
@@ -54,7 +54,7 @@
     result.exams=examModule.validateRecords(input.exams);
     result.checkpoints=checkpointModule.validateRecords(input.checkpoints);
     result.mistakePractice=mistakeModule.validate(input.mistakePractice,mistakeModule.entries(data,result,checkpointModule.list(),examModule.list()));
-    if (object(input.last)) result.last = sanitizeRoute(input.last);
+    if (object(input.last)) {result.last = sanitizeRoute(input.last);if(input.last.mode==='checkpoint'&&result.checkpoints[result.last.lesson])result.last.cpIndex=result.checkpoints[result.last.lesson].current;}
     if (Number.isInteger(input.lastPage) && input.lastPage>=1 && input.lastPage<=150) result.lastPage = input.lastPage;
     return result;
   }
@@ -70,7 +70,7 @@
   }
   function sanitizeRoute(value) {
     const mode = ['study','mistakes','bookmarks','pdf','reader','exam','checkpoint'].includes(value.mode) ? value.mode : 'study';
-    const topic = topicById(value.topic) ? value.topic : '001';
+    const topic = topicById(value.topic) ? value.topic : sourceData.topics.some(t=>t.id===value.topic)?data.topics.find(t=>t.id>value.topic)?.id||'001':'001';
     const section = sectionList.some(s=>s.id===value.section) ? value.section : 'all';
     const def = sectionList.find(s=>s.id===section).pages[0];
     const page = Math.max(1,Math.min(150,parseInt(value.page,10)||def));
@@ -89,19 +89,18 @@
   function latest(id) { return state.answers[id]?.history.at(-1); }
   function mistakes() { return data.topics.flatMap(t=>t.questions.map(q=>({q,t}))).filter(({q})=>state.answers[q.id]?.wasWrong); }
   function renderStats() {
-    const answered = Object.values(state.answers).filter(a=>a.history.length).length;
+    const {topics:topicTotal,questions:questionTotal,answered,read}=scopeModule.reviewTotals(data,state);
     const checkpointAnswered=checkpointModule.list().reduce((n,c)=>n+c.questions.filter(q=>state.checkpoints[c.lesson]?.entries[q.id]?.history.length).length,0);
-    const read = Object.values(state.read).filter(Boolean).length;
     const checkpointWrong=checkpointModule.wrongEntries(state.checkpoints);
     const examWrong=examModule.wrongEntries(state.exams);
     const wrong = mistakes().filter(({q})=>!latest(q.id)?.correct).length+checkpointWrong.filter(x=>!x.entry.history.at(-1)?.correct).length+examWrong.filter(x=>!x.entry.corrected).length;
     const checkpointTotal=checkpointModule.list().reduce((n,c)=>n+c.questions.length,0);
     $('#stats').innerHTML = [
-      [read,'/ 104','已读知识点',read/104],
-      [answered,'/ 312','知识点随堂题已答',answered/312],
+      [read,'/ '+topicTotal,'已读知识点',read/topicTotal],
+      [answered,'/ '+questionTotal,'知识点随堂题已答',answered/questionTotal],
       [checkpointAnswered,'/ '+checkpointTotal,'课后测验已答',checkpointAnswered/checkpointTotal],
       [wrong,'题','待复习错题',null]
-    ].map(([n,unit,label,p])=>`<div class="stat"><strong>${n}</strong><small>${unit}</small><label>${label}</label>${p!==null?`<div class="track" role="progressbar" aria-label="${label}" aria-valuenow="${n}" aria-valuemin="0" aria-valuemax="${label==='已读知识点'?104:label==='课后测验已答'?checkpointTotal:312}"><i style="width:${p*100}%"></i></div>`:''}</div>`).join('');
+    ].map(([n,unit,label,p])=>`<div class="stat"><strong>${n}</strong><small>${unit}</small><label>${label}</label>${p!==null?`<div class="track" role="progressbar" aria-label="${label}" aria-valuenow="${n}" aria-valuemin="0" aria-valuemax="${label==='已读知识点'?topicTotal:label==='课后测验已答'?checkpointTotal:questionTotal}"><i style="width:${p*100}%"></i></div>`:''}</div>`).join('');
     $('#mistake-count').textContent = mistakes().length+checkpointWrong.length+examWrong.length;
   }
   function topicLink(t) {
@@ -145,7 +144,7 @@
   function renderStudy() {
     const t=topicById(route.topic), index=data.topics.indexOf(t), l=data.lessons.find(l=>l.id===t.lesson);
     const submitted=t.questions.filter(q=>latest(q.id)).length;
-    $('#view').innerHTML=`<article class="topic-card"><header class="topic-header"><div class="breadcrumb"><span>LESSON ${String(t.lesson).padStart(2,'0')} · 知识点 ${t.id} / 104</span><button class="subtle ${state.bookmarks[t.id]?'bookmark-active':''}" data-bookmark="${t.id}" aria-pressed="${!!state.bookmarks[t.id]}">${state.bookmarks[t.id]?'已标记 ★':'标记复习 ☆'}</button></div><h2 lang="en">${escape(t.title)}</h2><div class="reference"><span>${escape(t.reference)} · ${escape(l.title)}</span><a href="#mode=pdf&page=${t.page}&section=all" data-page="${t.page}">PDF 第 ${t.page} 页（含答案）</a></div></header><div class="topic-body"><div class="notes" lang="en">${evidenceModule.notesMarkup(evidence,t.id,mistakeRecords())}<p class="help">试卷判断题按可识别的小题累计；旧版只保存整题历史的部分从现存错项起计。数值题按可识别的小题累计；书面题按整题自评关联解释。</p></div><section class="quiz-area"><div class="section-heading"><h3>检查一下，你学会了吗？</h3><span>单选题 · 本知识点已提交 ${submitted} / 3 题</span></div>${t.questions.map(renderQuestion).join('')}</section>${noteField(`topic-${t.id}`)}</div><footer class="topic-footer"><button data-topic="${data.topics[index-1]?.id||t.id}" ${index===0?'disabled':''}>上一个知识点</button><div class="right"><button data-read="${t.id}" aria-pressed="${!!state.read[t.id]}">${state.read[t.id]?'✓ 已读（点击取消）':'标记已读'}</button>${index<103?`<button class="primary" data-next="${t.id}">标记已读并继续</button>`:'<button class="primary" data-view="mistakes">回看错题记录</button>'}</div></footer></article>`;
+    $('#view').innerHTML=`<article class="topic-card"><header class="topic-header"><div class="breadcrumb"><span>LESSON ${String(t.lesson).padStart(2,'0')} · 知识点 ${t.id} · 第 ${index+1} / ${data.topics.length} 项</span><button class="subtle ${state.bookmarks[t.id]?'bookmark-active':''}" data-bookmark="${t.id}" aria-pressed="${!!state.bookmarks[t.id]}">${state.bookmarks[t.id]?'已标记 ★':'标记复习 ☆'}</button></div><h2 lang="en">${escape(t.title)}</h2><div class="reference"><span>${escape(t.reference)} · ${escape(l.title)}</span><a href="#mode=pdf&page=${t.page}&section=all" data-page="${t.page}">PDF 第 ${t.page} 页（含答案）</a></div></header><div class="topic-body"><div class="notes" lang="en">${evidenceModule.notesMarkup(evidence,t.id,mistakeRecords())}<p class="help">试卷判断题按可识别的小题累计；旧版只保存整题历史的部分从现存错项起计。数值题按可识别的小题累计；书面题按整题自评关联解释。</p></div><section class="quiz-area"><div class="section-heading"><h3>检查一下，你学会了吗？</h3><span>单选题 · 本知识点已提交 ${submitted} / 3 题</span></div>${t.questions.map(renderQuestion).join('')}</section>${noteField(`topic-${t.id}`)}</div><footer class="topic-footer"><button data-topic="${data.topics[index-1]?.id||t.id}" ${index===0?'disabled':''}>上一个知识点</button><div class="right"><button data-read="${t.id}" aria-pressed="${!!state.read[t.id]}">${state.read[t.id]?'✓ 已读（点击取消）':'标记已读'}</button>${index<data.topics.length-1?`<button class="primary" data-next="${t.id}">标记已读并继续</button>`:'<button class="primary" data-view="mistakes">回看错题记录</button>'}</div></footer></article>`;
     if(!data.topics[index+1]||data.topics[index+1].lesson!==t.lesson){
       const next=$('#view [data-next]');
       if(next)next.textContent='标记已读并开始本课测验';
@@ -272,14 +271,15 @@
   window.addEventListener('storage',(event)=>{if(event.key===KEY&&event.newValue)toast('另一个标签页更新了进度；刷新页面可以同步最新记录。');});
   async function init() {
     try {
-      const response=await fetch('./content.json');if(!response.ok)throw new Error('复习内容暂时无法载入');data=await response.json();
+      const response=await fetch('./content.json');if(!response.ok)throw new Error('复习内容暂时无法载入');sourceData=await response.json();
+      scopeModule=await import('./review-scope.mjs?v=required-20261209a');data=scopeModule.requiredContent(sourceData);
       examModule=await import('./exam.mjs?v=papers-20261208b');await examModule.initialise();
-      checkpointModule=await import('./checkpoint.mjs?v=papers-20261208b');await checkpointModule.initialise(data);
+      checkpointModule=await import('./checkpoint.mjs?v=required-20261209a');await checkpointModule.initialise(data);
       mistakeModule=await import('./mistake-practice.mjs?v=papers-20261208b');
       schemaModule=await import('./schema.mjs?v=papers-20261208b');
       writtenModule=await import('../written-parts.mjs?v=papers-20261208b');
       evidenceModule=await import('../sentence-attention.mjs?v=bilingual-20261208a');
-      const er=await fetch('./sentence-evidence.json?v=papers-20261208b');if(!er.ok)throw new Error('复习索引加载失败');evidence=await er.json();
+      const er=await fetch('./sentence-evidence.json?v=papers-20261208b');if(!er.ok)throw new Error('复习索引加载失败');evidence=scopeModule.requiredEvidence(await er.json(),data);
       const zr=await fetch('./knowledge-zh.json?v=bilingual-20261208a');if(!zr.ok)throw new Error('中文译文加载失败');evidence=evidenceModule.withTranslations(evidence,await zr.json());
       state=emptyState();
       try { const stored=localStorage.getItem(KEY);if(stored)state=validState(JSON.parse(stored)); } catch {toast('无法读取已保存进度，可尝试导入之前的备份。');}
