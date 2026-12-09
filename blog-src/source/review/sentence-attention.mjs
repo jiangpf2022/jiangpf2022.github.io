@@ -25,19 +25,31 @@ export function relatedMistakesMarkup(catalog,sentenceId,stat){
   return `<article class="sentence-mistake-card"><header><strong>${esc(label)}</strong><span>关联错误 ${count} 次 · ${entry.pending===false?'已订正':'待复习'}</span></header>${q.context?`<p class="sentence-mistake-context" lang="en">${esc(q.context)}</p>`:''}<p class="sentence-mistake-prompt" lang="en">${esc(prompt)}</p>${q.choices&&Object.keys(q.choices).length?`<div class="sentence-mistake-options" lang="en">${Object.entries(q.choices).map(([a,v])=>`<p><b>${esc(a)}.</b> ${esc(v)}</p>`).join('')}</div>`:''}${relevant.length?`<small>对应小题：${relevant.map(p=>esc(q.subparts?.[Number(p)]?.id??p)).join('、')}</small>`:''}<button type="button" class="small-button" data-sentence-review-question="${esc(id)}">重做这道错题</button></article>`;
  }).join('')}`;
 }
-export function sentenceMarkup(catalog,id,counts){
+export function withTranslations(catalog,translations){return {...catalog,translations};}
+export function translatedText(catalog,kind,id,source){
+ const entry=catalog.translations?.[kind]?.[id];
+ return entry?.source===source&&typeof entry.text==='string'&&entry.text.trim()?entry.text:null;
+}
+export function sentenceMarkup(catalog,id,counts,language='en'){
  const sentence=catalog.sentences[id];if(!sentence)return '';
  const stat=counts.get(id),n=stat?.count??0,level=attentionLevel(n);
- const body=esc(sentence.text);
- return `<span id="sentence-${id}" data-sentence-id="${id}" tabindex="-1" class="evidence-sentence ${level==='none'?'':`attention-${level}`}"${n?' data-has-mistakes="true"':''}>${body}${n?`<button type="button" class="sentence-error-count" aria-label="查看关联错题，累计答错 ${n} 次" aria-haspopup="dialog" aria-expanded="false" aria-controls="sentence-mistake-popover" data-sentence-mistakes>关联题错 ${n} 次</button><template class="sentence-mistake-template">${relatedMistakesMarkup(catalog,id,stat)}</template>`:''}</span>`;
+ const chinese=language==='zh-CN',text=chinese?translatedText(catalog,'sentences',id,sentence.text):sentence.text;if(!text)return '';
+ const body=esc(text);
+ return `<span id="${chinese?'translation':'sentence'}-${id}" ${chinese?'data-translation-of':'data-sentence-id'}="${id}" tabindex="-1" class="evidence-sentence ${level==='none'?'':`attention-${level}`}"${n?' data-has-mistakes="true"':''}>${body}${n?`<button type="button" class="sentence-error-count" aria-label="查看关联错题，累计答错 ${n} 次" aria-haspopup="dialog" aria-expanded="false" aria-controls="sentence-mistake-popover" data-sentence-mistakes>关联题错 ${n} 次</button><template class="sentence-mistake-template">${relatedMistakesMarkup(catalog,id,stat)}</template>`:''}</span>`;
 }
 export function notesMarkup(catalog,topicId,entries){
  const topic=catalog.topics[String(topicId)];if(!topic)return '';
- const counts=sentenceCounts(catalog,entries),render=block=>`<${block.kind==='pre'?'pre':'p'}>${block.sentences.map(id=>sentenceMarkup(catalog,id,counts)).join(block.kind==='pre'?'\n':' ')}</${block.kind==='pre'?'pre':'p'}>`;
+ const counts=sentenceCounts(catalog,entries),pair=(english,chinese)=>chinese?`<div class="bilingual-paragraph">${english}${chinese}</div>`:english;
+ const render=block=>{
+  const tag=block.kind==='pre'?'pre':'p',english=`<${tag} lang="en">${block.sentences.map(id=>sentenceMarkup(catalog,id,counts)).join(block.kind==='pre'?'\n':' ')}</${tag}>`;
+  const complete=block.sentences.every(id=>translatedText(catalog,'sentences',id,catalog.sentences[id].text));
+  return pair(english,complete?`<p class="note-translation" lang="zh-CN">${block.sentences.map(id=>sentenceMarkup(catalog,id,counts,'zh-CN')).join(' ')}</p>`:'');
+ };
  const blocks=topic.readingBlocks??topic.blocks,figures=topic.figures??[];
- const figure=f=>`<figure class="lecture-figure"><a href="${esc(f.path)}" target="_blank" rel="noopener" aria-label="Enlarge: ${esc(f.title)}"><img src="${esc(f.path)}" width="${f.width}" height="${f.height}" loading="lazy" decoding="async" alt="${esc(f.alt)}"></a><figcaption><strong>${esc(f.title)}</strong><span>${esc(f.caption)}</span><small>${esc(f.source)} · Click to enlarge</small></figcaption></figure>`;
+ const figure=f=>{const chinese=translatedText(catalog,'captions',f.path,f.caption);return `<figure class="lecture-figure"><a href="${esc(f.path)}" target="_blank" rel="noopener" aria-label="Enlarge: ${esc(f.title)}"><img src="${esc(f.path)}" width="${f.width}" height="${f.height}" loading="lazy" decoding="async" alt="${esc(f.alt)}"></a><figcaption><strong>${esc(f.title)}</strong><span lang="en">${esc(f.caption)}</span>${chinese?`<p class="note-translation" lang="zh-CN">${esc(chinese)}</p>`:''}<small>${esc(f.source)} · Click to enlarge</small></figcaption></figure>`;};
+ const introduction=topic.introduction?pair(`<p class="topic-introduction" lang="en">${esc(topic.introduction)}</p>`,translatedText(catalog,'introductions',String(topicId),topic.introduction)?`<p class="topic-introduction note-translation" lang="zh-CN">${esc(translatedText(catalog,'introductions',String(topicId),topic.introduction))}</p>`:''):'';
  const slots=new Map();figures.forEach((f,i)=>{const at=Math.min(blocks.length,Math.max(1,Math.round((i+1)*blocks.length/(figures.length+1))));slots.set(at,[...(slots.get(at)??[]),f]);});
- return `<div class="sentence-legend"><span class="legend-orange">橙色：关联题错 1–3 次</span><span class="legend-red">红色：关联题错 4 次及以上</span><small>悬停标色句或点按错误次数，可查看关联历史错题。答对后保留历史次数。</small></div><div class="evidence-notes" lang="en">${topic.introduction?`<p class="topic-introduction">${esc(topic.introduction)}</p>`:''}${blocks.map((b,i)=>render(b)+(slots.get(i+1)??[]).map(figure).join('')).join('')}</div>`;
+ return `<div class="sentence-legend"><span class="legend-orange">橙色：关联题错 1–3 次</span><span class="legend-red">红色：关联题错 4 次及以上</span><small>悬停标色句或点按错误次数，可查看关联历史错题。答对后保留历史次数。</small></div><div class="evidence-notes" lang="en">${introduction}${blocks.map((b,i)=>render(b)+(slots.get(i+1)??[]).map(figure).join('')).join('')}</div>`;
 }
 const popoverInstallations=new WeakMap();
 export function installSentencePopovers(root=document){

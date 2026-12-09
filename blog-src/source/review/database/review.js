@@ -278,8 +278,9 @@
       mistakeModule=await import('./mistake-practice.mjs?v=papers-20261208b');
       schemaModule=await import('./schema.mjs?v=papers-20261208b');
       writtenModule=await import('../written-parts.mjs?v=papers-20261208b');
-      evidenceModule=await import('../sentence-attention.mjs?v=papers-20261208b');
+      evidenceModule=await import('../sentence-attention.mjs?v=bilingual-20261208a');
       const er=await fetch('./sentence-evidence.json?v=papers-20261208b');if(!er.ok)throw new Error('复习索引加载失败');evidence=await er.json();
+      const zr=await fetch('./knowledge-zh.json?v=bilingual-20261208a');if(!zr.ok)throw new Error('中文译文加载失败');evidence=evidenceModule.withTranslations(evidence,await zr.json());
       state=emptyState();
       try { const stored=localStorage.getItem(KEY);if(stored)state=validState(JSON.parse(stored)); } catch {toast('无法读取已保存进度，可尝试导入之前的备份。');}
       evidenceModule.installSentencePopovers();
