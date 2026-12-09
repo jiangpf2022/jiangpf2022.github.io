@@ -12,8 +12,8 @@
   const sectionList = [
     ...Array.from({length:11}, (_,i) => ({id:`drill-${i+1}`, title:`专项训练 ${String(i+1).padStart(2,'0')}`, pages:[58+i], kind:'drill'})),
     ...Array.from({length:10}, (_,i) => ({id:`mock-${i+1}`, title:`模拟试卷 ${String(i+1).padStart(2,'0')}`, pages:Array.from({length:5},(_,j)=>69+i*5+j), kind:'mock'})),
-    {id:'original-1',title:'原始试卷 V1 与参考解答',pages:[...Array.from({length:12},(_,i)=>126+i),119,120],kind:'original'},
-    {id:'original-2',title:'原始试卷 V2 与参考解答',pages:[...Array.from({length:13},(_,i)=>138+i),121,122,123],kind:'original'},
+    {id:'original-1',title:'Final Paper 1',pages:[...Array.from({length:12},(_,i)=>126+i),119,120],kind:'original'},
+    {id:'original-2',title:'Final Paper 2',pages:[...Array.from({length:13},(_,i)=>138+i),121,122,123],kind:'original'},
     {id:'coverage',title:'课件覆盖索引',pages:[124,125],kind:'coverage'},
     {id:'all',title:'完整 PDF · 全部 150 页',pages:Array.from({length:150},(_,i)=>i+1),kind:'all'}
   ];
@@ -121,7 +121,7 @@
       const ts=data.topics.filter(t=>t.lesson===l.id), current=topicById(route.topic);
       const cp=checkpointModule.list().find(c=>c.lesson===l.id),done=cp.questions.filter(q=>state.checkpoints[l.id]?.entries[q.id]?.history.length).length;
       return `<details data-lesson="${l.id}" ${expanded.has(String(l.id))||route.mode==='study'&&current?.lesson===l.id||route.mode==='checkpoint'&&route.lesson===l.id?'open':''}><summary><span class="lesson-index">L${String(l.id).padStart(2,'0')}</span>${escape(l.title)}</summary>${ts.map(topicLink).join('')}<button class="section-link checkpoint-lesson-link" data-checkpoint-lesson="${l.id}">Checkpoint Quiz · ${done} / ${cp.questions.length} 题</button></details>`;
-    }).join('') + `<div class="directory-section"><p>专项练习与模拟试卷</p>${sectionList.slice(0,11).map(s=>sectionButton(s,escape(data.pages[s.pages[0]-1].text.split('\n').filter(x=>x.trim())[1]||s.title))).join('')}${sectionList.slice(11,21).map(s=>sectionButton(s,`${s.title} · 13 题`)).join('')}</div><div class="directory-section"><p>课程系统模拟卷</p>${examModule.list().filter(e=>e.id.startsWith('dbcourse-')).map(e=>`<button class="section-link ${route.mode==='exam'&&route.exam===e.id?'active':''}" data-source-exam="${e.id}">${escape(e.title)} · ${e.questions.length} 题</button>`).join('')}</div><div class="directory-section"><p>原始试卷与附录</p>${sectionList.slice(21).map(s=>sectionButton(s,s.title)).join('')}</div>`;
+    }).join('') + `<div class="directory-section"><p>专项练习</p>${sectionList.filter(s=>s.kind==='drill').map(s=>sectionButton(s,escape(data.pages[s.pages[0]-1].text.split('\n').filter(x=>x.trim())[1]||s.title))).join('')}</div>${examModule.catalogue().map(group=>`<div class="directory-section" data-exam-group="${group.id}"><p>${escape(group.title)} · ${group.exams.length} 套</p>${group.exams.map(e=>`<button class="section-link ${route.mode==='exam'&&route.exam===e.id?'active':''}" data-source-exam="${e.id}">${escape(e.title)} · ${e.questions.length} 题</button>`).join('')}</div>`).join('')}<div class="directory-section"><p>附录</p>${sectionList.filter(s=>['coverage','all'].includes(s.kind)).map(s=>sectionButton(s,s.title)).join('')}</div>`;
   }
   function sectionButton(s,title) { return `<button class="section-link ${route.section===s.id&&['reader','pdf'].includes(route.mode)||route.mode==='exam'&&route.exam===s.id?'active':''}" data-section="${s.id}">${title}</button>`; }
   function noteMarkup(text) {
@@ -273,9 +273,9 @@
     try {
       const response=await fetch('./content.json');if(!response.ok)throw new Error('复习内容暂时无法载入');sourceData=await response.json();
       scopeModule=await import('./review-scope.mjs?v=required-20261209a');data=scopeModule.requiredContent(sourceData);
-      examModule=await import('./exam.mjs?v=compact-schema-20261209a');await examModule.initialise();
+      examModule=await import('./exam.mjs?v=exam-groups-20261209');await examModule.initialise();
       checkpointModule=await import('./checkpoint.mjs?v=compact-schema-20261209a');await checkpointModule.initialise(data);
-      mistakeModule=await import('./mistake-practice.mjs?v=compact-schema-20261209a');
+      mistakeModule=await import('./mistake-practice.mjs?v=exam-groups-20261209');
       schemaModule=await import('./schema.mjs?v=compact-schema-20261209a');
       writtenModule=await import('../written-parts.mjs?v=papers-20261208b');
       evidenceModule=await import('../sentence-attention.mjs?v=bilingual-20261208a');
