@@ -20,7 +20,8 @@
     "test:source-exams": "node ../tools/test-source-exams.mjs",
     "test:bilingual-notes": "node ../tools/test-bilingual-notes.mjs",
     "test:review-scope": "node ../tools/test-review-scope.mjs",
-    "test:llm-current-review": "node ../tools/test-llm-current-review.mjs"
+    "test:llm-current-review": "node ../tools/test-llm-current-review.mjs",
+    "test:llm-exam-practice": "node ../tools/test-llm-exam-practice.mjs"
   },
   "hexo": {
     "version": "7.2.0"

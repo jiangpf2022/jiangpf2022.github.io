@@ -52,6 +52,7 @@ jobs:
           npm run test:sentence-evidence
           npm run test:llm-advanced-drills
           npm run test:llm-current-review
+          npm run test:llm-exam-practice
           npm run clean
           npm run build
 

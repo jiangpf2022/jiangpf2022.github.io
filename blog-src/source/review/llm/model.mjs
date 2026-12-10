@@ -2,7 +2,7 @@ import {scoreParts} from './course-update.mjs?v=current-20261209';
 import {writtenComplete,writtenArray} from '../written-parts.mjs?v=checkpoint-20261207';
 export const STORAGE_KEY = 'coms-e6998-final-review-v1';
 export function freshState() {
-  return {version:1,view:'study',topic:1,page:1,selected:{},positions:{},read:{},bookmarks:{},notes:{},attempts:{},exams:{},mistakeSession:null};
+  return {version:1,view:'study',topic:1,page:1,selected:{},positions:{},read:{},bookmarks:{},notes:{},attempts:{},exams:{},mistakeSession:null,practiceVersion:0};
 }
 export function normalize(value) {
   return String(value??'').normalize('NFKC').trim().toLowerCase().replace(/[\s_,%]/g,'').replace(/[–−—]/g,'-');
@@ -29,6 +29,7 @@ export function recordAttempt(state,q,values,at=new Date().toISOString()) {
   const correct=grade(q,values);
   const item={answer:[...values],correct,at};
   state.attempts[q.id]={...prior,draft:[...values],submitted:true,correct,self:null,selfScores:undefined,wrongCount:(prior.wrongCount??prior.history?.filter(h=>h.correct===false||h.wasWrong).length??0)+Number(correct===false),everNeedsReview:Boolean(prior.everNeedsReview||correct===false),history:[...(prior.history??[]),item].slice(-100)};
+  delete state.attempts[q.id].partSelf;
   return state.attempts[q.id];
 }
 export function examScore(exam,state,questions) {
@@ -45,7 +46,8 @@ export function examScore(exam,state,questions) {
 export function restoreState(raw, data) {
   if(!raw||raw.version!==1||typeof raw!=='object')throw new Error('备份版本不兼容');
   const s=freshState(), ids=new Set(data.questions.map(q=>q.id));
-  if(['study','checkpoint','quiz','drill','exam','mistakes','bookmarks','coverage','pdf','homework','guide'].includes(raw.view))s.view=raw.view;
+  if(['study','checkpoint','quiz','drill','exam','mistakes','bookmarks','coverage','pdf','homework','guide','written'].includes(raw.view))s.view=raw.view;
+  s.practiceVersion=raw.practiceVersion===1?1:0;
   s.topic=Number.isInteger(raw.topic)&&raw.topic>=1&&raw.topic<=61?raw.topic:1;
   s.page=Number.isInteger(raw.page)&&raw.page>=1&&raw.page<=309?raw.page:1;
   for(const key of ['selected','positions'])if(raw[key]&&typeof raw[key]==='object'){
@@ -62,6 +64,7 @@ export function restoreState(raw, data) {
     const draft=q.kind==='written'?writtenArray(q,clean(a.draft)):clean(a.draft);
     const latest=history.at(-1);
     s.attempts[id]={draft,submitted:Boolean(a.submitted&&latest),correct:latest?.correct??null,history,self:typeof a.self==='boolean'?a.self:null,wrongCount:Math.max(Number.isSafeInteger(a.wrongCount)&&a.wrongCount>=0?a.wrongCount:0,history.filter(h=>h.correct===false||h.wasWrong).length,q.kind==='written'&&a.everNeedsReview?1:0),everNeedsReview:Boolean(a.everNeedsReview||history.some(h=>h.correct===false)||a.self===false)};
+    if(q.kind==='written'&&Array.isArray(a.partSelf)&&a.partSelf.length===(q.subparts?.length??1))s.attempts[id].partSelf=a.partSelf.map(v=>typeof v==='boolean'?v:null);
     if(q.kind==='written'&&a.partWrongCounts&&typeof a.partWrongCounts==='object')s.attempts[id].partWrongCounts=Object.fromEntries(Object.entries(a.partWrongCounts).filter(([k,n])=>/^[0-3]$/.test(k)&&Number.isSafeInteger(n)&&n>=0));
     if(q.kind==='written'&&Array.isArray(a.selfScores)&&a.selfScores.length===scoreParts(q).length)s.attempts[id].selfScores=a.selfScores.map((v,i)=>v!==null&&Number.isFinite(v)&&v>=0&&v<=scoreParts(q)[i].points?v:null);
   }
