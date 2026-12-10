@@ -3,7 +3,7 @@
   const KEY = 'coms-w4111-final-review-v1';
   const $ = (selector) => document.querySelector(selector);
   const escape = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  let data, sourceData, scopeModule, state, route, searchTimer, toastTimer, examModule, checkpointModule, mistakeModule, schemaModule, writtenModule, evidenceModule, evidence, accessModule, refreshModule, analysisModule, optionBank;
+  let data, sourceData, scopeModule, state, route, searchTimer, toastTimer, examModule, checkpointModule, mistakeModule, schemaModule, writtenModule, evidenceModule, evidence, accessModule, refreshModule, analysisModule, optionBank, readingModule, readingTargets;
   let wrongFilter = 'all';
   const drafts = {};
   const drillQuestions = new Map();
@@ -156,7 +156,7 @@
   function renderStudy() {
     const t=topicById(route.topic), index=data.topics.indexOf(t), l=data.lessons.find(l=>l.id===t.lesson);
     const submitted=t.questions.filter(q=>latest(q.id)).length;
-    $('#view').innerHTML=`<article class="topic-card"><header class="topic-header"><div class="breadcrumb"><span>LESSON ${String(t.lesson).padStart(2,'0')} · 知识点 ${t.id} · 第 ${index+1} / ${data.topics.length} 项</span><button class="subtle ${state.bookmarks[t.id]?'bookmark-active':''}" data-bookmark="${t.id}" aria-pressed="${!!state.bookmarks[t.id]}">${state.bookmarks[t.id]?'已标记 ★':'标记复习 ☆'}</button></div><h2 lang="en">${escape(t.title)}</h2><div class="reference"><span>${escape(t.reference)} · ${escape(l.title)}</span><a href="#mode=pdf&page=${t.page}&section=all" data-page="${t.page}">PDF 第 ${t.page} 页（含答案）</a></div></header><div class="topic-body"><div class="notes" lang="en">${evidenceModule.notesMarkup(evidence,t.id,mistakeRecords())}<p class="help">试卷判断题按可识别的小题累计；旧版只保存整题历史的部分从现存错项起计。数值题按可识别的小题累计；书面题按整题自评关联解释。</p></div><section class="quiz-area"><div class="section-heading"><h3>检查一下，你学会了吗？</h3><span>单选题 · 本知识点已提交 ${submitted} / 3 题</span></div>${t.questions.map(renderQuestion).join('')}</section>${noteField(`topic-${t.id}`)}</div><footer class="topic-footer"><button data-topic="${data.topics[index-1]?.id||t.id}" ${index===0?'disabled':''}>上一个知识点</button><div class="right"><button data-read="${t.id}" aria-pressed="${!!state.read[t.id]}">${state.read[t.id]?'✓ 已读（点击取消）':'标记已读'}</button>${index<data.topics.length-1?`<button class="primary" data-next="${t.id}">标记已读并继续</button>`:'<button class="primary" data-view="mistakes">回看错题记录</button>'}</div></footer></article>`;
+    $('#view').innerHTML=`<article class="topic-card"><header class="topic-header"><div class="breadcrumb"><span>LESSON ${String(t.lesson).padStart(2,'0')} · 知识点 ${t.id} · 第 ${index+1} / ${data.topics.length} 项</span><button class="subtle ${state.bookmarks[t.id]?'bookmark-active':''}" data-bookmark="${t.id}" aria-pressed="${!!state.bookmarks[t.id]}">${state.bookmarks[t.id]?'已标记 ★':'标记复习 ☆'}</button></div><h2 lang="en">${escape(t.title)}</h2><div class="reference"><span>${escape(t.reference)} · ${escape(l.title)}</span><a href="#mode=pdf&page=${t.page}&section=all" data-page="${t.page}">PDF 第 ${t.page} 页（含答案）</a></div></header><div class="topic-body">${readingModule.readingImpactMarkup(readingModule.readingImpact(state.read,t.id,readingTargets),{topic:t.id,alreadyRead:state.read[t.id]===true})}<div class="notes" lang="en">${evidenceModule.notesMarkup(evidence,t.id,mistakeRecords())}<p class="help">试卷判断题按可识别的小题累计；旧版只保存整题历史的部分从现存错项起计。数值题按可识别的小题累计；书面题按整题自评关联解释。</p></div><section class="quiz-area"><div class="section-heading"><h3>检查一下，你学会了吗？</h3><span>单选题 · 本知识点已提交 ${submitted} / 3 题</span></div>${t.questions.map(renderQuestion).join('')}</section>${noteField(`topic-${t.id}`)}</div><footer class="topic-footer"><button data-topic="${data.topics[index-1]?.id||t.id}" ${index===0?'disabled':''}>上一个知识点</button><div class="right"><button data-read="${t.id}" aria-pressed="${!!state.read[t.id]}">${state.read[t.id]?'✓ 已读（点击取消）':'标记已读'}</button>${index<data.topics.length-1?`<button class="primary" data-next="${t.id}">标记已读并继续</button>`:'<button class="primary" data-view="mistakes">回看错题记录</button>'}</div></footer></article>`;
     if(!data.topics[index+1]||data.topics[index+1].lesson!==t.lesson){
       const next=$('#view [data-next]');
       if(next)next.textContent='标记已读并开始本课测验';
@@ -221,6 +221,8 @@
   document.addEventListener('click',(event)=>{
     if(!data) return;
     const el=event.target.closest('button,a[data-page]'); if(!el||el.disabled) return;
+    if(el.dataset.impactRead){state.read[el.dataset.impactRead]=true;save();render();return;}
+    if(el.dataset.impactTarget){const target=readingTargets.find(t=>t.key===el.dataset.impactTarget);if(target)go(target.mode==='checkpoint'?{mode:'checkpoint',lesson:target.group,cpIndex:'',q:''}:{mode:'exam',exam:target.group,examQuestion:undefined,q:''});return;}
     if(el.dataset.examQuestion){go({mode:'exam',exam:el.dataset.paper,examQuestion:+el.dataset.examQuestion,q:''});return;}
     if(el.dataset.explanationSentence){go({mode:'study',topic:el.dataset.explanationTopic,q:''});requestAnimationFrame(()=>evidenceModule.focusSentence(el.dataset.explanationSentence));return;}
     if(el.hasAttribute('data-mistake-start')){const queue=mistakeModule.start(mistakeRecords(),$('#mistake-scope')?.value||'pending',$('#mistake-topic')?.value||'all');if(!queue){toast('筛选范围没有待刷错题，可选择所有历史错题');return;}state.mistakePractice=queue;save();render();return;}
@@ -296,6 +298,7 @@
       const zr=await fetch('./knowledge-zh.json?v=bilingual-20261208a');if(!zr.ok)throw new Error('中文译文加载失败');evidence=evidenceModule.withTranslations(evidence,await zr.json());
       accessModule=await import('../access-gates.mjs?v=practice-gates-20261209');refreshModule=await import('./final-refresh.mjs?v=zh-options-20261209b');evidence=refreshModule.mergeFinalEvidence(evidence,examModule.refreshBank());
       analysisModule=await import('../option-analysis.mjs?v=zh-options-20261209b');const ar=await fetch('./option-analysis.json?v=zh-options-20261209b');if(!ar.ok)throw new Error('中文选项解析加载失败');optionBank=await ar.json();
+      readingModule=await import('../reading-impact.mjs?v=reading-impact-20261209');readingTargets=readingModule.databaseReadingCollections(checkpointModule.list(),examModule.list(),evidence);
       state=emptyState();
       try { const stored=localStorage.getItem(KEY);if(stored)state=validState(JSON.parse(stored)); } catch {toast('无法读取已保存进度，可尝试导入之前的备份。');}
       evidenceModule.installSentencePopovers();
