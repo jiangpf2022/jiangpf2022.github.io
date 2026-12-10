@@ -73,7 +73,7 @@ const hotel=exams[0],schema=examSchema(hotel,hotel.questions[2]),stay=schema.tab
 await db.close();
 // Browser-state migration is lossless for old answers while recognizing four new IDs.
 const originalFetch=globalThis.fetch;globalThis.fetch=async url=>({ok:true,json:async()=>read(String(url).split('?')[0])});
-const module=await import('../blog-src/source/review/database/exam.mjs');await module.initialise();assert.equal(module.list().length,16);
+const module=await import('../blog-src/source/review/database/exam.mjs');await module.initialise();assert.equal(module.list().length,17);
 const old={answers:{1:{a:false,b:true,c:false,d:true,e:false},5:packWritten(['old A','old B'])},manual:{5:2.5},mistakes:{5:{wasWrong:true,wrongCount:4,score:2.5}},startedAt:100,submittedAt:200};
 const migrated=module.validateRecords({'mock-1':old,[exams[1].id]:{...old,answers:{3:exams[1].questions[2].answers}}});assert.deepEqual(migrated['mock-1'].answers,old.answers);assert.equal(migrated['mock-1'].mistakes[5].wrongCount,4);assert.ok(module.answered(exams[1].questions[2],migrated[exams[1].id]));globalThis.fetch=originalFetch;
 console.log('Four course papers: 49 questions, 44 written fields, 9 SQL queries × 4 datasets; fixed result oracles, wrong-query rejection, source PDFs, exact subpart evidence and old-progress preservation passed.');

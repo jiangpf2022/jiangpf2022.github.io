@@ -1,0 +1,34 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {accessState,requiredTopics,lockMarkup,unlockLabel} from '../blog-src/source/review/access-gates.mjs';
+import {mergeAdvancedDrills} from '../blog-src/source/review/llm/advanced-drills.mjs';
+import {mergeCourseUpdate,mergeCourseEvidence} from '../blog-src/source/review/llm/course-update.mjs';
+import {mergeExamPractice,mergePracticeEvidence} from '../blog-src/source/review/llm/exam-practice.mjs';
+import {mergeWrittenGuide,mergeWrittenEvidence} from '../blog-src/source/review/llm/written-guide.mjs';
+import {submitPaperQuestion,reopenPaperQuestion,paperPracticeScore} from '../blog-src/source/review/llm/paper-practice.mjs';
+import {freshState,restoreState} from '../blog-src/source/review/llm/model.mjs';
+import {mergeFinalEvidence} from '../blog-src/source/review/database/final-refresh.mjs';
+import {withTranslations} from '../blog-src/source/review/sentence-attention.mjs';
+const root=new URL('../blog-src/source/review/',import.meta.url),read=p=>JSON.parse(readFileSync(new URL(p,root),'utf8'));
+assert.deepEqual(accessState({'001':true},['001','002','002']),{required:['001','002'],done:['001'],missing:['002'],total:2,count:1,percent:50,unlocked:false});
+assert.equal(accessState({1:true,2:true},[1,2]).unlocked,true);assert.equal(accessState({1:false,2:true},[1,2]).percent,50);assert.equal(accessState({},[]).percent,100);
+const partial=accessState({1:true},[1,2,3]);assert.equal(partial.percent,33);assert.match(unlockLabel(partial),/33%/);
+const html=lockMarkup(partial,[{id:2,title:'A < B'},{id:3,title:'Third'}],{preview:'Hidden <question>'});assert.match(html,/locked-description/);assert.match(html,/🔒/);assert.match(html,/A &lt; B/);assert.doesNotMatch(html,/<textarea|type="radio"|<form/);
+let data=mergeAdvancedDrills(read('llm/content.json'),read('llm/drill-additions.json'));const cp=read('llm/checkpoints.json'),c=read('llm/course-update.json'),p=read('llm/exam-practice.json'),w=read('llm/written-guide.json');data.questions.push(...cp.questions);data.checkpoints=cp.checkpoints;data=mergeWrittenGuide(mergeExamPractice(mergeCourseUpdate(data,c),p),w);
+const evidence=mergeWrittenEvidence(mergePracticeEvidence(mergeCourseEvidence(read('llm/sentence-evidence.json'),read('llm/knowledge-zh.json'),c),p),w),map=new Map(data.questions.map(q=>[q.id,q]));
+for(const q of data.questions){const prereqs=requiredTopics(evidence,[q.id],q.topicIds??[]);assert.ok(prereqs.length,q.id+' has explicit prerequisites');assert.equal(accessState({},prereqs).unlocked,false);assert.equal(accessState(Object.fromEntries(prereqs.map(id=>[id,true])),prereqs).unlocked,true);}
+const state=freshState(),exam=data.exams[0],q=map.get(exam.questions[0]);state.exams[exam.id]={drafts:{},results:{},submitted:false,startedAt:1,deadline:2};
+const initial=JSON.stringify(state);assert.equal(submitPaperQuestion(state,exam,q,q.answer,false),false);assert.equal(JSON.stringify(state),initial,'Existing answers or past timers cannot bypass unread prerequisites');
+assert.equal(submitPaperQuestion(state,exam,q,[],true),false);assert.equal(submitPaperQuestion(state,exam,q,q.answer,true),true);assert.equal(state.exams[exam.id].results[q.id].submitted,true);assert.equal(state.exams[exam.id].submitted,false);assert.equal(paperPracticeScore(exam,state,map).auto,q.points);
+const priorHistory=structuredClone(state.attempts[q.id].history);assert.equal(reopenPaperQuestion(state,exam,q,false),false);assert.equal(reopenPaperQuestion(state,exam,q,true),true);assert.equal(paperPracticeScore(exam,state,map).auto,0,'A reopened question must not reuse a stale global score');assert.deepEqual(state.attempts[q.id].history,priorHistory);
+assert.equal(submitPaperQuestion(state,exam,q,q.answer,true),true);const backup=restoreState(state,data);assert.deepEqual(backup.exams[exam.id].results[q.id].history,state.exams[exam.id].results[q.id].history);assert.equal(backup.exams[exam.id].deadline,2,'Old metadata retained without enabling a timer');
+const originalFetch=globalThis.fetch;globalThis.fetch=async url=>({ok:true,json:async()=>read('database/'+String(url).replace(/^\.\//,'').split('?')[0])});
+const dbExam=await import('../blog-src/source/review/database/exam.mjs');await dbExam.initialise();assert.equal(dbExam.list().length,17);assert.equal(dbExam.all().length,27);assert.deepEqual(dbExam.catalogue().map(g=>g.exams.length),[7,10]);
+const records=dbExam.validateRecords({'mock-1':{answers:{3:'SELECT 1'},manual:{5:2},mistakes:{5:{wasWrong:true,wrongCount:3}},current:5,submittedQuestions:{3:100}},'mock-final-01':{answers:{3:'SELECT 2'},current:3,submittedQuestions:{3:200}}});
+assert.equal(records['mock-1'].answers[3],'SELECT 1');assert.equal(records['mock-1'].mistakes[5].wrongCount,3);assert.equal(records['mock-final-01'].answers[3],'SELECT 2');assert.equal(records['mock-final-01'].submittedQuestions[3],200);assert.equal(records['mock-final-01'].current,3);
+const dbE=mergeFinalEvidence(withTranslations(read('database/sentence-evidence.json'),read('database/knowledge-zh.json')),read('database/final-refresh.json'));
+for(const e of dbExam.all())for(const q of e.questions){const keys=requiredTopics(dbE,[`exam:${e.id}:${q.id}`],q.topicIds??[]);assert.ok(keys.length,e.id+':'+q.id);assert.equal(accessState({},keys).unlocked,false);}
+const entry=dbExam.list().find(e=>e.id==='mock-final-01'),keys=requiredTopics(dbE,entry.questions.map(q=>`exam:${entry.id}:${q.id}`)),gate=accessState({},keys);
+const nav=dbExam.navigationMarkup(entry.id,records,(e,q)=>accessState({},requiredTopics(dbE,q?[`exam:${e.id}:${q.id}`]:e.questions.map(q=>`exam:${e.id}:${q.id}`))));assert.match(nav,/解锁进度 0%/);assert.equal((nav.match(/data-exam-question=/g)??[]).length,13);assert.equal(gate.unlocked,false,'Saved answers do not override unread knowledge');
+globalThis.fetch=originalFetch;
+console.log('Practice access passed:strict per-question prerequisites,no prior-attempt bypass,unlock percentages,27 preserved/17 active DB papers,per-question submission/retry,frozen history and no stale-score reuse.');

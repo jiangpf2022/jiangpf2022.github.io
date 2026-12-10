@@ -1,0 +1,11 @@
+# Final-format practice and strict access
+
+Ten active mocks follow Final Paper 1/2: 13 questions and 54 points each, including two five-statement True/False blocks, three runnable SQL questions and eight multi-part reasoning questions. Each paper uses a different FD graph, schedule, locking trace and reasoning scenario. Query planning, estimation, recovery and OLAP cases vary assumptions and counterexamples as well as values. Big-question scopeBasis records existing knowledge references and the teacher-paper analogue. The authoring audit removed bridge allocation, incremental distinct maintenance and time-weighted stock integration, which were not established by the supplied sources.
+
+Recovery uses the basic redo/undo assumptions stated in each prompt. Lecture 9 source pages 36–40,73,80,83–91 support policy matrices, checkpoint boundaries, additive measures, Type 2 dimensions, CUBE and GROUPING. No advanced recovery algorithm is required by the new mocks.
+
+Quiz 2 is a native transcription of the supplied Midterm 2 Version C, with 11 questions and original 42-point/70-minute metadata. Only question content and instructor-based reference reasoning are published; names, identifiers, personal marks and the graded PDF remain private. Its SQL fixture preserves the full four-column section key.
+
+The catalogue has seven formal papers and ten new mocks. Ten retired mocks remain in historical storage and wrong-question records. Both courses now use one-question-at-a-time practice, left question navigation, saved drafts and per-question submissions. Timers are inactive. Aggregate knowledge unlock percentages and answer progress are separate. A question requires every mapped knowledge point to be marked read; prior attempts never bypass this condition. Locked questions expose no answer controls or references, including in checkpoint and wrong-question practice.
+
+Validation: all 15 review suites passed. New SQL references pass four fixtures each and 128 independent result-oracle comparisons; candidate keys and normal forms are independently enumerated. Local browser QA verified strict locks, mark-read unlock, percentages, one-question submission, retry, SQL 4/4, left navigation, reload persistence and no horizontal overflow or console errors.

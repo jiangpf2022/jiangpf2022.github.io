@@ -1,7 +1,7 @@
 import {valuesOf,packObjective,objectiveErrors,objectiveScore,objectiveMarkup} from './exam-objective.mjs?v=papers-20261208b';
-import {checkpointSchemaMarkup,examSchemaMarkup} from './schema.mjs?v=compact-schema-20261209a';
+import {checkpointSchemaMarkup,examSchemaMarkup} from './schema.mjs?v=final-practice-20261209';
 import {mistakeQueue,summaryMarkup,mistakeRanking} from '../mistake-tools.mjs';
-import {gradePracticeSQL} from './exam.mjs?v=exam-groups-20261209';
+import {gradePracticeSQL} from './exam.mjs?v=final-practice-20261209';
 import {writtenMarkup,writtenComplete,packWritten,unpackWritten} from '../written-parts.mjs?v=checkpoint-20261207';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let controller;
@@ -22,7 +22,7 @@ export function validate(input,records){
  return s;
 }
 export function unmount(){controller?.abort();}
-export function mount({root,core,state,courses,exams,onSave,onExit,onTopic,explain=()=>'',mapEntries=rows=>rows}){
+export function mount({root,core,state,courses,exams,onSave,onExit,onTopic,explain=()=>'',mapEntries=rows=>rows,access=()=>({unlocked:true}),lock=()=>'',optionExplain=()=>''}){
  unmount();controller=new AbortController();const {signal}=controller,session=state.mistakePractice;
  let busy=false;
  const all=()=>mapEntries(entries(core,state,courses,exams)),current=()=>all().find(e=>e.id===session.ids[session.index]);
@@ -45,6 +45,7 @@ export function mount({root,core,state,courses,exams,onSave,onExit,onTopic,expla
   const done=Object.keys(session.done).length;
   if(session.index>=session.ids.length){const pending=session.ids.filter(id=>all().find(e=>e.id===id)?.pending).length;root.innerHTML=`<section class="mistake-session"><h2>本轮错题重刷完成</h2><p>本轮提交 ${done}/${session.ids.length} 道 · 仍需巩固 ${pending} 道。</p><button data-mp-exit class="primary">返回错题总结</button></section>${summaryMarkup(all(),core.topics)}`;return;}
   const e=current();if(!e){onExit();return;}const q=e.q,result=session.results[e.id],draft=session.drafts[e.id]??[],kind=e.type==='core'?'choice':q.kind;
+  if(!access(e).unlocked){root.innerHTML=`<article class="mistake-session"><h2>错题重刷 · ${session.index+1}/${session.ids.length}</h2>${lock(e)}<div class="session-nav"><button data-mp-exit>返回错题记录</button><button data-mp-step="1">下一题</button></div></article>`;return;}
   const params=e.type==='cp'?state.checkpoints[e.c.lesson]?.parameters??{}:{};
   const replace=t=>String(t??'').replace(/\{\{(\w+)\}\}/g,(_,k)=>params[k]??`{{${k}}}`);
   const choices=e.type==='core'||e.type==='cp'||kind==='choice'?q.choices:null;
@@ -59,7 +60,7 @@ export function mount({root,core,state,courses,exams,onSave,onExit,onTopic,expla
   root.innerHTML=`<article class="mistake-session"><h2>只刷错题 · ${session.index+1}/${session.ids.length}</h2><p>本轮已提交 ${done} 道 · 本题累计错 ${e.wrongCount} 次</p><progress value="${done}" max="${session.ids.length}" aria-label="错题重刷进度"></progress><div class="session-nav"><button data-mp-exit>退出重刷</button><button data-mp-step="-1" ${session.index===0?'disabled':''}>上一道错题</button><button data-mp-step="1" class="primary">${session.index===session.ids.length-1?'结束本轮并总结':'下一道错题 →'}</button></div><h3>${e.type==='core'?`知识点 ${e.t.id}`:e.type==='cp'?`Checkpoint · Lesson ${e.c.lesson}`:`${esc(e.exam.title)} · Q${q.id}`}</h3><p class="help">${e.topicIds.map(id=>{const t=core.topics.find(t=>t.id===id);return `§${id} ${esc(t?.title??'')}`;}).join('；')||'综合试卷题，未归入单一知识点'}</p>${e.type==='exam'?examSchemaMarkup(e.exam,q):e.type==='cp'?checkpointSchemaMarkup(q):''}<pre class="exam-prompt">${esc(replace(q.prompt??q.text??q.title))}</pre>${e.type==='cp'&&q.origin!=='independent'&&!q.sourceHasSolution?`<details><summary>原题图表与版式</summary><a href="./lectures/l${String(e.c.lesson).padStart(2,'0')}-p${String(q.page).padStart(3,'0')}.jpg" target="_blank" rel="noopener">打开原课件第 ${q.page} 页</a></details>`:''}<form id="mp-form">${inputs}<div class="question-actions">${result?'<button type="button" data-mp-retry>再做一次</button>':`<button type="submit" class="primary" ${busy?'disabled':''}>${busy?'评分中…':kind==='sql'?'运行 SQL 并评分':'提交答案'}</button>`}</div></form>${result?`<section class="answer-feedback ${result.correct===false?'wrong':''}"><strong>${result.correct===null?'已提交 · 请对照解析自评':result.correct?'本次答对，已订正':'本次仍需巩固'}${result.score!==null?` · ${result.score}/${q.points??4}`:''}</strong>${answer?`<p>参考答案：${esc(answer)}</p>`:''}<pre class="page-text">${esc(replace(explanation))}</pre>${explain(e.id)}${kind==='written'&&!result.selfMarked?'<div class="question-actions"><button data-mp-self="true">核对后：已掌握</button><button data-mp-self="false">核对后：仍需重刷</button></div>':''}${e.type==='cp'&&q.solutionPages?.length?q.solutionPages.map(p=>`<a target="_blank" rel="noopener" href="./lectures/l${String(e.c.lesson).padStart(2,'0')}-p${String(p).padStart(3,'0')}.jpg">课件参考解 p.${p}</a>`).join(' · '):''}</section>`:'<p class="help">提交后才显示解析；书面题提交后对照参考解自评。</p>'}<div class="session-nav">${e.topicIds.map(id=>`<button data-mp-topic="${id}">回读知识点 ${id}</button>`).join('')}<button data-mp-step="1" class="primary">${session.index===session.ids.length-1?'结束本轮并总结':'下一道错题 →'}</button></div></article>`;
  }
  root.addEventListener('input',e=>{
-  const currentEntry=current();if(!currentEntry)return;
+  const currentEntry=current();if(!currentEntry||!access(currentEntry).unlocked)return;
   if(e.target.dataset.mpWritten!==undefined){const {values,legacy}=unpackWritten(currentEntry.q,session.drafts[currentEntry.id]);values[+e.target.dataset.mpWritten]=e.target.value;session.drafts[currentEntry.id]=legacy?[...values,legacy]:values;}
   else if(e.target.id==='mp-text')session.drafts[currentEntry.id]=[e.target.value];
   else if(e.target.name==='mp-choice')session.drafts[currentEntry.id]=[...root.querySelectorAll('[name="mp-choice"]:checked')].map(el=>el.value);
@@ -67,7 +68,7 @@ export function mount({root,core,state,courses,exams,onSave,onExit,onTopic,expla
   onSave();
  },{signal});
  root.addEventListener('submit',async event=>{
-  if(event.target.id!=='mp-form')return;event.preventDefault();const e=current();if(!e||busy||session.results[e.id])return;
+  if(event.target.id!=='mp-form')return;event.preventDefault();const e=current();if(!e||!access(e).unlocked||busy||session.results[e.id])return;
   const answer=session.drafts[e.id]??[],q=e.q,kind=e.type==='core'?'choice':q.kind;
   if(!answer.length||kind==='tf'&&!q.statements.every((_,i)=>['true','false'].includes(answer[i]))||kind==='composite'&&!q.subparts.every((_,i)=>answer[i]?.trim())||kind==='written'&&!writtenComplete(q,answer)||kind!=='choice'&&kind!=='tf'&&kind!=='written'&&!answer[0]?.trim()){alert('请完成本题后再提交');return;}
   try{
@@ -82,8 +83,8 @@ export function mount({root,core,state,courses,exams,onSave,onExit,onTopic,expla
   const b=event.target.closest('button');if(!b||busy)return;
   if(b.hasAttribute('data-mp-exit')){onExit();return;}
   if(b.dataset.mpStep){session.index=Math.max(0,Math.min(session.ids.length,session.index+Number(b.dataset.mpStep)));onSave();render();root.scrollIntoView({block:'start'});}
-  if(b.hasAttribute('data-mp-retry')){const e=current();delete session.results[e.id];session.drafts[e.id]=[];onSave();render();}
-  if(b.dataset.mpSelf)markWritten(current(),b.dataset.mpSelf==='true');
+  if(b.hasAttribute('data-mp-retry')){const e=current();if(!access(e).unlocked)return;delete session.results[e.id];session.drafts[e.id]=[];onSave();render();}
+  if(b.dataset.mpSelf&&access(current()).unlocked)markWritten(current(),b.dataset.mpSelf==='true');
   if(b.dataset.mpTopic)onTopic(b.dataset.mpTopic);
  },{signal});
  render();

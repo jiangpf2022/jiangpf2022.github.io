@@ -1,4 +1,4 @@
-import {schemas as executableSchemas} from './sql-fixtures.mjs?v=papers-20261208b';
+import {schemas as executableSchemas} from './sql-fixtures.mjs?v=final-practice-20261209';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const col=(name,type)=>({name,type});
 const fk=(columns,table,target=columns)=>({columns,table,target});
