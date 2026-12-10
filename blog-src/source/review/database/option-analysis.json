@@ -18779,11 +18779,11 @@
       ]
     },
     "exam:dbcourse-final-online:1": {
-      "fingerprint": "78124beec8369d658fb3",
+      "fingerprint": "4cd00f43ae87f4566c6d",
       "parts": [
         {
           "id": "a",
-          "prompt": "In guest(guest_id,email,name), no two guests share a guest_id and no two share an email. {guest_id,email} is a candidate key.",
+          "prompt": "In a relation guest(guest_id, email, name), no two guests share a guest_id, and no two share an email. The set {guest_id, email} is a candidate key of this relation.",
           "options": {
             "True": {
               "text": "True",
@@ -18799,7 +18799,7 @@
         },
         {
           "id": "b",
-          "prompt": "room is a weak entity set identified through hotel, with room_no as discriminator. room has room_no alone as its primary key.",
+          "prompt": "An E-R model of the chain makes room a weak entity set, identified through hotel, with room_no as its discriminator. The relation schema for room has room_no alone as its primary key.",
           "options": {
             "True": {
               "text": "True",
@@ -18815,7 +18815,7 @@
         },
         {
           "id": "c",
-          "prompt": "hotel.city contains Lisbon, Lisbon, Porto; office.city contains Porto, Porto, Oslo. SELECT city FROM hotel UNION SELECT city FROM office returns 3 rows.",
+          "prompt": "The column city holds Lisbon, Lisbon and Porto in the three rows of a table hotel, and Porto, Porto and Oslo in the three rows of a table office. The query SELECT city FROM hotel UNION SELECT city FROM office returns 3 rows.",
           "options": {
             "True": {
               "text": "True",
@@ -18831,7 +18831,7 @@
         },
         {
           "id": "d",
-          "prompt": "For rates 215,215,175 euros, rank() OVER (ORDER BY rate DESC) returns 1,1,2.",
+          "prompt": "Three rooms of one hotel have nightly rates of 215, 215 and 175 euros. Over these three rooms, rank() OVER (ORDER BY rate DESC) numbers them 1, 1 and 2.",
           "options": {
             "True": {
               "text": "True",
@@ -18847,7 +18847,7 @@
         },
         {
           "id": "e",
-          "prompt": "The owner grants SELECT on room to ana WITH GRANT OPTION; ana grants it to ben. After REVOKE SELECT ON room FROM ana CASCADE, ben can still read room.",
+          "prompt": "The owner of the table room grants SELECT on it to the user ana WITH GRANT OPTION, and ana then grants SELECT on room to the user ben. The owner then runs REVOKE SELECT ON room FROM ana CASCADE. Afterward, ben can still read room.",
           "options": {
             "True": {
               "text": "True",
@@ -18864,11 +18864,11 @@
       ]
     },
     "exam:dbcourse-final-online:2": {
-      "fingerprint": "f12f3430f29b872e292b",
+      "fingerprint": "eefde0998c38e5b84d2c",
       "parts": [
         {
           "id": "a",
-          "prompt": "A file of 40 blocks is scanned cyclically and the buffer has 30 frames. Under LRU, every read after the first pass is a miss.",
+          "prompt": "A file of 40 blocks is read from its first block to its last, again and again, and the buffer has 30 frames for it. Under LRU replacement, every block read after the first pass is a miss.",
           "options": {
             "True": {
               "text": "True",
@@ -18884,7 +18884,7 @@
         },
         {
           "id": "b",
-          "prompt": "External sort-merge sorts 2,300 blocks with M=21. After initial runs, it needs exactly two merge passes.",
+          "prompt": "External sort-merge sorts a relation of 2,300 blocks with M = 21 blocks of memory. Once it has created its initial sorted runs, it needs exactly two merge passes.",
           "options": {
             "True": {
               "text": "True",
@@ -18900,7 +18900,7 @@
         },
         {
           "id": "c",
-          "prompt": "For a condition theta using only hotel attributes absent from room: sigma[theta](hotel NATURAL JOIN room) = sigma[theta](hotel) NATURAL JOIN room.",
+          "prompt": "Let θ be a condition that mentions only attributes of hotel, none of which room has. Then σ_{θ}(hotel ⋈ room) = σ_{θ}(hotel) ⋈ room.",
           "options": {
             "True": {
               "text": "True",
@@ -18916,7 +18916,7 @@
         },
         {
           "id": "d",
-          "prompt": "Under force, every block changed by a transaction is written before commit. No committed update needs REDO after a crash.",
+          "prompt": "Under the force policy, every block that a transaction has changed is written to disk before the transaction commits. After a crash, then, no update of a committed transaction needs to be redone.",
           "options": {
             "True": {
               "text": "True",
@@ -18932,7 +18932,7 @@
         },
         {
           "id": "e",
-          "prompt": "SELECT '{\"floor\":3,\"floor\":5}'::jsonb ->> 'floor' returns 3.",
+          "prompt": "The query SELECT '{\"floor\": 3, \"floor\": 5}'::jsonb ->> 'floor' returns 3.",
           "options": {
             "True": {
               "text": "True",
@@ -18949,11 +18949,11 @@
       ]
     },
     "exam:dbcourse-final-online:5": {
-      "fingerprint": "fe846dca2a7d9c912b47",
+      "fingerprint": "44bb36624e177fa0e77b",
       "parts": [
         {
           "id": "a",
-          "prompt": "Which is the complete list of candidate keys?",
+          "prompt": "Which of these is the complete list of the candidate keys of S?",
           "options": {
             "A": {
               "text": "{V,W}, {W,X} and {V,X}",
@@ -18979,7 +18979,7 @@
         },
         {
           "id": "b",
-          "prompt": "What is the strongest normal form?",
+          "prompt": "What is the strongest normal form that holds for S?",
           "options": {
             "A": {
               "text": "3NF",
@@ -19031,7 +19031,7 @@
         },
         {
           "id": "d",
-          "prompt": "Why does that dependency violate 2NF?",
+          "prompt": "What makes that dependency violate 2NF?",
           "options": {
             "A": {
               "text": "Part of a key determines a non-prime attribute",
@@ -19058,29 +19058,29 @@
       ]
     },
     "exam:dbcourse-final-online:7": {
-      "fingerprint": "995cc90eb6b2220dcc16",
+      "fingerprint": "b0d0558b965dfd5f33af",
       "parts": [
         {
           "id": "a",
-          "prompt": "With M=56 and guest outside, how many block transfers?",
+          "prompt": "With M = 56 and guest as the outer relation, how many transfers does the join take?",
           "options": {},
           "derivation": "BNLJ=bo+ceil(bo/(M−2))bi；guest外M56时1224+ceil(1224/54)×14100=1224+23×14100=325524。"
         },
         {
           "id": "b",
-          "prompt": "With M=56 and stay outside, how many block transfers?",
+          "prompt": "With M = 56 and stay as the outer relation, how many transfers does the join take?",
           "options": {},
           "derivation": "stay外时14100+ceil(14100/54)×1224=14100+262×1224=334788，不要把原orientation的chunk数复用。"
         },
         {
           "id": "c",
-          "prompt": "With M doubled to 112 and guest outside, how many block transfers?",
+          "prompt": "With M doubled to 112 and guest as the outer relation, how many transfers does the join take?",
           "options": {},
           "derivation": "M112使outer chunk110块，ceil(1224/110)=12，1224+12×14100=170424；ceil使成本不严格减半。"
         },
         {
           "id": "d",
-          "prompt": "Why is guest outside cheaper at M=56?",
+          "prompt": "Why is the join with guest outside the cheaper of the two at M = 56?",
           "options": {
             "A": {
               "text": "It spends fewer transfers reading the inner relation",
@@ -19093,7 +19093,7 @@
               "explanation": "guest首次外扫1224远少stay14100，这12876节省超过inner多读3612，所以总成本低9264。"
             },
             "C": {
-              "text": "guest rows take less room than stay rows",
+              "text": "Rows of guest take less room than rows of stay",
               "correct": false,
               "explanation": "题定cost已用block数，不应拿row宽泛说法代替两项完整I/O比较。 判断依据：guest首次外扫1224远少stay14100，这12876节省超过inner多读3612，所以总成本低9264。"
             },
@@ -19107,29 +19107,29 @@
       ]
     },
     "exam:dbcourse-final-online:8": {
-      "fingerprint": "2220ec30f968f4a88732",
+      "fingerprint": "c9211e023c0b936a3551",
       "parts": [
         {
           "id": "a",
-          "prompt": "Estimate stay JOIN guest on guest_id.",
+          "prompt": "Using the standard estimate, how many rows does stay ⋈ guest have, joined on guest_id?",
           "options": {},
           "derivation": "非NULL stay.guest_id FK命中未过滤guest PK恰一次，故输出恰297000，引用人数distinct25000不改变每stay一match。"
         },
         {
           "id": "b",
-          "prompt": "Use the standard estimate for guest JOIN hotel ON home_city=city.",
+          "prompt": "A query pairs each guest with every hotel in the guest's home city, joining guest and hotel on home_city = city. Estimate its number of rows with the standard estimate, as the optimizer would.",
           "options": {},
           "derivation": "non-key等值估计=42500×216/max(1250,54)=7344，基于uniformity与小值域containment。"
         },
         {
           "id": "c",
-          "prompt": "Only 12 hotel cities actually occur among guest home cities. Each home city has equal guests and each hotel city equal hotels. Find the true join size.",
+          "prompt": "In fact, a count shows that only 12 of the 54 hotel cities are the home city of any guest. Every home city still has the same number of guests, and every hotel city the same number of hotels, so the values are as evenly spread as the estimate assumed. What is the true size of the join in (b)?",
           "options": {},
           "derivation": "实际交集12city，每homecity42500/1250=34guest，每hotelcity216/54=4hotel；join=12×34×4=1632。"
         },
         {
           "id": "d",
-          "prompt": "Which assumption does that overlap contradict?",
+          "prompt": "Which assumption behind the estimate in (b) does that count contradict?",
           "options": {
             "A": {
               "text": "Every hotel city is some guest's home city",
@@ -19156,30 +19156,30 @@
       ]
     },
     "exam:dbcourse-final-online:9": {
-      "fingerprint": "d63d9ef155ee94df1763",
+      "fingerprint": "87627ef1413a3af241ba",
       "parts": [
         {
           "id": "a",
-          "prompt": "How many distinct edges are in the precedence graph?",
+          "prompt": "How many edges does the precedence graph have?",
           "options": {},
           "derivation": "P/Q合并给1→2，Q给2→3，R的r3在w1前给3→1；按distinct事务有向pair共3edge，不按每冲突次数重复计。"
         },
         {
           "id": "b",
-          "prompt": "Is it conflict serializable?",
+          "prompt": "Is the schedule conflict serializable?",
           "options": {
             "A": {
-              "text": "Yes: T1,T2,T3",
+              "text": "Yes, in the serial order T1, T2, T3",
               "correct": false,
               "explanation": "1→2→3→1成环，不存在满足全部edge的T1,T2,T3顺序。 判断依据：明确环1→2→3→1排除conflict serializability，是正确理由。"
             },
             "B": {
-              "text": "Yes: T3,T1,T2",
+              "text": "Yes, in the serial order T3, T1, T2",
               "correct": false,
               "explanation": "该序仍违反2→3等环上约束，不可serial等价。 判断依据：明确环1→2→3→1排除conflict serializability，是正确理由。"
             },
             "C": {
-              "text": "No: T1 → T2 → T3 → T1 is a cycle",
+              "text": "No: T1 → T2 → T3 → T1 forms a cycle",
               "correct": true,
               "explanation": "明确环1→2→3→1排除conflict serializability，是正确理由。 对比其他候选：D项：同一pair在两item上冲突本身不必有环，重复冲突不是非serial的充分理由。 A项：1→2→3→1成环，不存在满足全部edge的T1,T2,T3顺序。"
             },
@@ -19192,7 +19192,7 @@
         },
         {
           "id": "c",
-          "prompt": "Is it recoverable?",
+          "prompt": "Is the schedule recoverable?",
           "options": {
             "A": {
               "text": "No: T2 reads P from T1 and commits first",
@@ -19200,17 +19200,17 @@
               "explanation": "T2读T1写P而c2<c1，reader先commit，违反recoverable。 对比其他候选：C项：读在writer commit前只证非cascadeless，若提交次序正确仍可recoverable。 B项：全都最后commit不够，须读依赖writer先reader后。"
             },
             "B": {
-              "text": "Yes: all transactions commit",
+              "text": "Yes: every one of the transactions commits",
               "correct": false,
               "explanation": "全都最后commit不够，须读依赖writer先reader后。 判断依据：T2读T1写P而c2<c1，reader先commit，违反recoverable。"
             },
             "C": {
-              "text": "No: T3 reads Q before T2 commits",
+              "text": "No: T3 reads Q before T2 has committed",
               "correct": false,
               "explanation": "读在writer commit前只证非cascadeless，若提交次序正确仍可recoverable。"
             },
             "D": {
-              "text": "No: T1 is the last to commit",
+              "text": "No: T1 is the last of the three to commit",
               "correct": false,
               "explanation": "T1最后只有结合谁读它才能构成违例，仅最后身份非普遍判据。 判断依据：T2读T1写P而c2<c1，reader先commit，违反recoverable。"
             }
@@ -19218,20 +19218,20 @@
         },
         {
           "id": "d",
-          "prompt": "Which single commit-order change makes it recoverable?",
+          "prompt": "Which single change to the order of the commits makes the schedule recoverable?",
           "options": {
             "A": {
-              "text": "Move c1 immediately before c2",
+              "text": "Move c1 so that it precedes c2",
               "correct": true,
               "explanation": "需要c1<c2<c3；将c1移到c2紧前满足两条read-from提交依赖，虽conflict环仍在。"
             },
             "B": {
-              "text": "Move c2 to the end after c1",
+              "text": "Move c2 to the end, after c1",
               "correct": false,
               "explanation": "把c2移末会使c3<c2，而T3读T2的Q，留下新的recoverability违例。 判断依据：需要c1<c2<c3；将c1移到c2紧前满足两条read-from提交依赖，虽conflict环仍在。"
             },
             "C": {
-              "text": "Swap c2 and c3",
+              "text": "Swap c2 and c3 with each other",
               "correct": false,
               "explanation": "交换c2/c3仍都早于c1，T2依赖T1问题未修。 判断依据：需要c1<c2<c3；将c1移到c2紧前满足两条read-from提交依赖，虽conflict环仍在。"
             },
@@ -19245,14 +19245,14 @@
       ]
     },
     "exam:dbcourse-final-online:10": {
-      "fingerprint": "86f89d67dfcd497bc59c",
+      "fingerprint": "1000cb63419305e40da0",
       "parts": [
         {
           "id": "a",
-          "prompt": "Without prevention, who does request 5 wait for?",
+          "prompt": "With no deadlock-prevention scheme, which transactions does request 5 wait for?",
           "options": {
             "A": {
-              "text": "Neither: granted",
+              "text": "Neither, since it is granted",
               "correct": false,
               "explanation": "T1/T2都持S(V)，T3请求X(V)不能直接获准。 判断依据：X(V)与两个S holder都冲突，T3同时等T1及T2。"
             },
@@ -19262,12 +19262,12 @@
               "explanation": "X(V)与两个S holder都冲突，T3同时等T1及T2。 对比其他候选：A项：T1/T2都持S(V)，T3请求X(V)不能直接获准。 C项：漏T2的S(V)，会漏wait edge。"
             },
             "C": {
-              "text": "Only T1",
+              "text": "T1 only",
               "correct": false,
               "explanation": "漏T2的S(V)，会漏wait edge。 判断依据：X(V)与两个S holder都冲突，T3同时等T1及T2。"
             },
             "D": {
-              "text": "Only T2",
+              "text": "T2 only",
               "correct": false,
               "explanation": "漏T1的S(V)，同样不完整。 判断依据：X(V)与两个S holder都冲突，T3同时等T1及T2。"
             }
@@ -19275,13 +19275,13 @@
         },
         {
           "id": "b",
-          "prompt": "Without prevention, how many wait-for edges exist after request 7?",
+          "prompt": "With no deadlock-prevention scheme, count the edges of the wait-for graph once request 7 has arrived.",
           "options": {},
           "derivation": "req5加3→1、3→2；req6 T1等T3的X(W)加1→3；req7 T2等T1的X(U)加2→1，共4个distinct edge。"
         },
         {
           "id": "c",
-          "prompt": "Which transactions lie on a cycle?",
+          "prompt": "Which transactions lie on a cycle of that graph?",
           "options": {
             "A": {
               "text": "T1 and T3 only",
@@ -19289,7 +19289,7 @@
               "explanation": "1↔3是一个环，但还有1→3→2→1，T2也在环，不能说only两人。 判断依据：1→3→2→1覆盖全三，且1↔3另成环，三者均参与deadlock。"
             },
             "B": {
-              "text": "None",
+              "text": "None, so there is no deadlock",
               "correct": false,
               "explanation": "已有双向1/3及三事务环，不是none。 判断依据：1→3→2→1覆盖全三，且1↔3另成环，三者均参与deadlock。"
             },
@@ -19299,7 +19299,7 @@
               "explanation": "T3是多个等待链关键holder，也必在环，不能只1/2。 判断依据：1→3→2→1覆盖全三，且1↔3另成环，三者均参与deadlock。"
             },
             "D": {
-              "text": "All three",
+              "text": "All three of them",
               "correct": true,
               "explanation": "1→3→2→1覆盖全三，且1↔3另成环，三者均参与deadlock。 对比其他候选：A项：1↔3是一个环，但还有1→3→2→1，T2也在环，不能说only两人。 C项：T3是多个等待链关键holder，也必在环，不能只1/2。"
             }
@@ -19307,25 +19307,25 @@
         },
         {
           "id": "d",
-          "prompt": "Process from the start under wound-wait. What happens?",
+          "prompt": "Now process the same requests under wound-wait from the start. What happens?",
           "options": {
             "A": {
-              "text": "T3 aborts at request 5 and T2 at request 7",
+              "text": "T3 is aborted at request 5, and T2 at request 7",
               "correct": false,
               "explanation": "这更像误套wait-die；wound-wait年轻T3在req5等，不立刻abort，T2 req7也可等老T1。"
             },
             "B": {
-              "text": "T1 wounds T3 at request 6; only T3 aborts",
+              "text": "T1 wounds T3 at request 6, and only T3 aborts",
               "correct": true,
               "explanation": "req6老T1请求年轻T3的W，会wound/abort T3并释放锁；只T3 abort。"
             },
             "C": {
-              "text": "T3 wounds T1 and T2 at request 5",
+              "text": "T3 wounds T1 and T2 at request 5, and both are aborted",
               "correct": false,
               "explanation": "年轻T3不能wound年老T1/T2，年龄方向反。 判断依据：req6老T1请求年轻T3的W，会wound/abort T3并释放锁；只T3 abort。"
             },
             "D": {
-              "text": "None aborts because T1 is oldest",
+              "text": "No transaction is aborted, since T1 is the oldest",
               "correct": false,
               "explanation": "T1最老不表示无人abort；正因它可wound较年轻阻挡者而T3被中止。 判断依据：req6老T1请求年轻T3的W，会wound/abort T3并释放锁；只T3 abort。"
             }
@@ -19334,52 +19334,52 @@
       ]
     },
     "exam:dbcourse-final-online:11": {
-      "fingerprint": "9b4ed25b35e431574601",
+      "fingerprint": "43157f876725ea1c5a59",
       "parts": [
         {
           "id": "a",
-          "prompt": "After REDO, how many transactions remain on the undo-list?",
+          "prompt": "When the redo pass finishes, how many transactions remain on the undo-list?",
           "options": {},
           "derivation": "checkpoint active{T2,T3}；后T2 abort移除，T4 start再commit移除，故redo后undo-list只T3，数量1。"
         },
         {
           "id": "b",
-          "prompt": "What is the number of the first update record REDO reapplies?",
+          "prompt": "Give the number of the first update record that the redo pass reapplies.",
           "options": {},
           "derivation": "checkpoint8已flushed旧data，basic redo自其后第一update record9开始，后还重放10补偿及13更新。"
         },
         {
           "id": "c",
-          "prompt": "How many log records does UNDO write?",
+          "prompt": "How many log records does the undo pass write?",
           "options": {},
           "derivation": "只undo T3：record9恢复D70、record6跨checkpoint恢复C8，各记一补偿，再记T3 abort，共3新record。"
         },
         {
           "id": "d",
-          "prompt": "What is B after recovery?",
+          "prompt": "What is the value of B when recovery ends?",
           "options": {},
           "derivation": "T2已正常rollback使B50且abort完成，redo补偿10后T4更新13令B57并commit；不再undo T2，所以最终57。"
         }
       ]
     },
     "exam:dbcourse-final-online:12": {
-      "fingerprint": "dc4cd3adb98d71a8d053",
+      "fingerprint": "ddafa41758672c9f3299",
       "parts": [
         {
           "id": "a",
-          "prompt": "How many rows does the query return?",
+          "prompt": "How many rows are in the query's result?",
           "options": {},
           "derivation": "detail有Portugal3city、Spain2city共5，country subtotals2，grand total1，ROLLUP共5+2+1=8row。"
         },
         {
           "id": "b",
-          "prompt": "What is rooms on the Portugal subtotal row?",
+          "prompt": "What is the value of rooms on the subtotal row for Portugal?",
           "options": {},
           "derivation": "Portugal第一夜31+18+25+12=86，第二夜29+20+23+14=86，subtotal两夜86+86=172。"
         },
         {
           "id": "c",
-          "prompt": "What does one fact row stand for?",
+          "prompt": "What does one row of occupancy_fact stand for?",
           "options": {
             "A": {
               "text": "One hotel over both nights",
@@ -19405,7 +19405,7 @@
         },
         {
           "id": "d",
-          "prompt": "Replace ROLLUP(country,city) with ROLLUP(city,country). How many rows now?",
+          "prompt": "If ROLLUP (h.city, h.country) replaced ROLLUP (h.country, h.city), how many rows would the result have?",
           "options": {},
           "derivation": "ROLLUP(city,country)有5个city-country detail、5个city subtotal、1total=11；即便city决定country也要计不同grouping层的两row。"
         }
@@ -19443,7 +19443,7 @@
       ]
     },
     "exam:dbcourse-midterm2-online:2": {
-      "fingerprint": "77418b5745068338ea9c",
+      "fingerprint": "9c46fdd8feb63d0f57a7",
       "parts": [
         {
           "id": "answer",
@@ -19474,7 +19474,7 @@
       ]
     },
     "exam:dbcourse-midterm2-online:3": {
-      "fingerprint": "b22f94ebc1c545a8bbdc",
+      "fingerprint": "473b9b4e9202d6ccb744",
       "parts": [
         {
           "id": "a",
@@ -19543,7 +19543,7 @@
       ]
     },
     "exam:dbcourse-midterm2-online:4": {
-      "fingerprint": "514e2a2a246de0418956",
+      "fingerprint": "269f306d52cfe0b0b256",
       "parts": [
         {
           "id": "a",
@@ -19553,7 +19553,7 @@
         },
         {
           "id": "b",
-          "prompt": "A range on out_date matches 72,000 rows, beginning at the top of a block. What does it cost through the clustering index?",
+          "prompt": "A range condition on out_date matches 72,000 rows, and the matches start at the top of a block. What does it cost through the clustering index?",
           "options": {},
           "derivation": "out_date clustered range从page边界起，72000/40=1800数据块，树下降4，共1804，忽略已说明的其他开销。"
         },
@@ -19592,11 +19592,11 @@
       ]
     },
     "exam:dbcourse-midterm2-online:5": {
-      "fingerprint": "ab6d5895d0dabc76f61b",
+      "fingerprint": "656c6b7c0de8b28dcb93",
       "parts": [
         {
           "id": "a",
-          "prompt": "Find the cost of a plain nested-loop join reading fine one row at a time as its outer relation.",
+          "prompt": "Find the cost of a plain nested-loop join that reads fine one row at a time as its outer relation.",
           "options": {},
           "derivation": "tuple NL以fine外：bo700+no21000×bi2600=54600700，别把outer tuple数换成block数。"
         },
@@ -19608,7 +19608,7 @@
         },
         {
           "id": "c",
-          "prompt": "How large must M be for all of fine to fit in the outer-input frames?",
+          "prompt": "How large must M be for all of fine to fit in the blocks kept for the outer input?",
           "options": {},
           "derivation": "全部700块fine需占outer buffers，另留inner1及output1，M至少700+2=702。"
         },
@@ -19621,29 +19621,29 @@
       ]
     },
     "exam:dbcourse-midterm2-online:6": {
-      "fingerprint": "cab0ff7b731cd963ed82",
+      "fingerprint": "2b8f67ef90ebe7cad389",
       "parts": [
         {
           "id": "a",
-          "prompt": "Estimate sigma[copies <= 11 AND genre = 'Fiction'](book), taking the conditions to be independent.",
+          "prompt": "Estimate the size of σ_{copies ≤ 11 ∧ genre = 'Fiction'}(book), taking the two conditions to be independent.",
           "options": {},
           "derivation": "按题连续range插值(11−1)/(41−1)=.25，genre均匀1/35；63000×.25/35=450，非离散端点精确计数。"
         },
         {
           "id": "b",
-          "prompt": "book and award are joined on author_id, a key of neither. Estimate the join size.",
+          "prompt": "The tables book and award are joined on author_id, which is a key of neither table. Estimate the size of the join.",
           "options": {},
           "derivation": "non-key equijoin估计63000×2700/max(9000,1500)=18900，基于uniformity/containment。"
         },
         {
           "id": "c",
-          "prompt": "What does V(genre,book) alone estimate for sigma[genre = 'Fiction'](book)?",
+          "prompt": "What does V(genre, book) alone estimate for σ_{genre = 'Fiction'}(book)?",
           "options": {},
           "derivation": "只有V35且均匀时Fiction估计63000/35=1800，未使用histogram。"
         },
         {
           "id": "d",
-          "prompt": "A histogram shows Fiction is 20% of books (12,600 rows). Which assumption made (c) wrong?",
+          "prompt": "A histogram on genre shows that 20% of the books are Fiction, which is 12,600 rows. Which assumption made the estimate in (c) wrong?",
           "options": {
             "A": {
               "text": "Every genre is the same size",
@@ -19670,7 +19670,7 @@
       ]
     },
     "exam:dbcourse-midterm2-online:7": {
-      "fingerprint": "82434da8bd7d4093b6af",
+      "fingerprint": "388f1009b55351124196",
       "parts": [
         {
           "id": "a",
@@ -19726,13 +19726,13 @@
         },
         {
           "id": "c",
-          "prompt": "What is the fewest swaps of neighboring non-conflicting operations that produce a serial schedule?",
+          "prompt": "What is the fewest swaps of neighboring, non-conflicting operations that turn the schedule into a serial schedule?",
           "options": {},
           "derivation": "把r1Q越过前面的r2P需1swap，再把w1Q越过r2P及w2P需2swap，合3；这三跨事务逆序都非冲突。"
         },
         {
           "id": "d",
-          "prompt": "Why can no such series of swaps reach the other serial schedule?",
+          "prompt": "Why can no series of such swaps reach the other serial schedule?",
           "options": {
             "A": {
               "text": "No swap moves a write past a read",
@@ -19759,7 +19759,7 @@
       ]
     },
     "exam:dbcourse-midterm2-online:8": {
-      "fingerprint": "39c1de5a49975b958764",
+      "fingerprint": "53e686647411ac6de1bd",
       "parts": [
         {
           "id": "a",
@@ -19841,7 +19841,7 @@
         },
         {
           "id": "d",
-          "prompt": "Which ordering of T2 follows two-phase locking?",
+          "prompt": "Which of these orderings of the steps of T2 follows two-phase locking?",
           "options": {
             "A": {
               "text": "lock-X(P), unlock(P), write(P), lock-S(Q), read(Q), commit, unlock(Q)",
@@ -19868,11 +19868,11 @@
       ]
     },
     "exam:dbcourse-midterm2-online:10": {
-      "fingerprint": "0b77173f2bc4dbda070f",
+      "fingerprint": "7b71f5a8843b3bc605a3",
       "parts": [
         {
           "id": "a",
-          "prompt": "Which list gives exactly the candidate keys?",
+          "prompt": "Which list gives exactly the candidate keys of R?",
           "options": {
             "A": {
               "text": "{P,Q}, {Q,S}, {Q,T}, {S,T}",
@@ -19898,7 +19898,7 @@
         },
         {
           "id": "b",
-          "prompt": "What is the highest normal form?",
+          "prompt": "What is the highest normal form of R?",
           "options": {
             "A": {
               "text": "1NF",
@@ -21919,7 +21919,7 @@
       ]
     },
     "exam:dbcourse-quiz2-version-c:1": {
-      "fingerprint": "c4da2154f0bc14030d60",
+      "fingerprint": "363c97cb308f3c5f5c6b",
       "parts": [
         {
           "id": "answer",
@@ -21950,11 +21950,11 @@
       ]
     },
     "exam:dbcourse-quiz2-version-c:2": {
-      "fingerprint": "86ea99c6ad0dfac9be2d",
+      "fingerprint": "a7a4ea0605e89befc076",
       "parts": [
         {
           "id": "a",
-          "prompt": "An initially empty LRU buffer holds M blocks. A query reads M+1 distinct blocks once, then reads those blocks in reverse order. With no prefetching or other accesses, the reverse pass incurs exactly one cache miss.",
+          "prompt": "An initially empty LRU buffer holds M blocks. A query reads M + 1 distinct blocks once, then reads those blocks in reverse order. With no prefetching or other accesses, the reverse pass incurs exactly one cache miss.",
           "options": {
             "True": {
               "text": "True",
@@ -21970,7 +21970,7 @@
         },
         {
           "id": "b",
-          "prompt": "Use set semantics with I=instructor(ID,name,dept_name,salary) and T=teaches(ID,course_id,sec_id,semester,year), joined on ID. Let theta1 be dept_name='Physics' and theta2 be year=2017. The rewrite sigma_(theta1 OR theta2)(I JOIN T) => sigma_theta1(I) JOIN sigma_theta2(T) is valid for all instances.",
+          "prompt": "This rewrite is valid for all instances: σ_{θ₁∨θ₂}(I ⋈ T) ⇒ σ_{θ₁}(I) ⋈ σ_{θ₂}(T).",
           "options": {
             "True": {
               "text": "True",
@@ -21986,7 +21986,7 @@
         },
         {
           "id": "c",
-          "prompt": "A B+ tree on (dept_name,salary) contains all column values needed to answer SELECT dept_name,salary FROM instructor WHERE salary>90000, even though there is no condition on dept_name.",
+          "prompt": "A B+ tree on (dept_name, salary) contains all the column values needed to answer SELECT dept_name, salary FROM instructor WHERE salary > 90000, even though there is no condition on dept_name.",
           "options": {
             "True": {
               "text": "True",

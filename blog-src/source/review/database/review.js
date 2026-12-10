@@ -293,17 +293,17 @@
     try {
       const response=await fetch('./content.json');if(!response.ok)throw new Error('复习内容暂时无法载入');sourceData=await response.json();
       scopeModule=await import('./review-scope.mjs?v=required-20261209a');data=scopeModule.requiredContent(sourceData);
-      examModule=await import('./exam.mjs?v=subparts-20261210d');await examModule.initialise();
+      examModule=await import('./exam.mjs?v=paper-fidelity-20261210');await examModule.initialise();
       checkpointModule=await import('./checkpoint.mjs?v=subparts-20261210d');await checkpointModule.initialise(data);
-      mistakeModule=await import('./mistake-practice.mjs?v=subparts-20261210d');
+      mistakeModule=await import('./mistake-practice.mjs?v=paper-fidelity-20261210');
       schemaModule=await import('./schema.mjs?v=zh-options-20261209b');
       writtenModule=await import('../written-parts.mjs?v=papers-20261208b');
       evidenceModule=await import('../sentence-attention.mjs?v=bilingual-20261208a');
       const er=await fetch('./sentence-evidence.json?v=papers-20261208b');if(!er.ok)throw new Error('复习索引加载失败');evidence=scopeModule.requiredEvidence(await er.json(),data);
       const zr=await fetch('./knowledge-zh.json?v=bilingual-20261208a');if(!zr.ok)throw new Error('中文译文加载失败');evidence=evidenceModule.withTranslations(evidence,await zr.json());
       accessModule=await import('../access-gates.mjs?v=subparts-20261210d');refreshModule=await import('./final-refresh.mjs?v=zh-options-20261209b');evidence=refreshModule.mergeFinalEvidence(evidence,examModule.refreshBank());
-      analysisModule=await import('../option-analysis.mjs?v=subparts-20261210d');const ar=await fetch('./option-analysis.json?v=zh-options-20261209b');if(!ar.ok)throw new Error('中文选项解析加载失败');optionBank=await ar.json();
-      readingModule=await import('../reading-impact.mjs?v=subparts-20261210d');partModel=await import('../subpart-model.mjs?v=subparts-20261210d');partAdapter=await import('./subpart-practice.mjs?v=subparts-20261210d');const sr=await fetch('./subpart-support.json?v=subparts-20261210d');if(!sr.ok)throw new Error('小问考点索引加载失败');partSupport=await sr.json();evidence=partModel.withSubpartSupport(evidence,partSupport,'database');readingTargets=readingModule.databaseReadingCollections(checkpointModule.list(),examModule.list(),evidence,partSupport);
+      analysisModule=await import('../option-analysis.mjs?v=paper-fidelity-20261210');const ar=await fetch('./option-analysis.json?v=paper-fidelity-20261210');if(!ar.ok)throw new Error('中文选项解析加载失败');optionBank=await ar.json();
+      readingModule=await import('../reading-impact.mjs?v=subparts-20261210d');partModel=await import('../subpart-model.mjs?v=subparts-20261210d');partAdapter=await import('./subpart-practice.mjs?v=paper-fidelity-20261210');const sr=await fetch('./subpart-support.json?v=paper-fidelity-20261210');if(!sr.ok)throw new Error('小问考点索引加载失败');partSupport=await sr.json();evidence=partModel.withSubpartSupport(evidence,partSupport,'database');readingTargets=readingModule.databaseReadingCollections(checkpointModule.list(),examModule.list(),evidence,partSupport);
       state=emptyState();
       try { const stored=localStorage.getItem(KEY);if(stored)state=validState(JSON.parse(stored)); } catch {toast('无法读取已保存进度，可尝试导入之前的备份。');}
       partRuntime=partAdapter.createDatabaseSubparts({core:data,courses:checkpointModule.list(),exams:examModule.all(),catalog:evidence,support:partSupport,state:()=>state,save:()=>{save();renderStats();renderDirectory();},render,optionBank});

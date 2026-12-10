@@ -1,5 +1,5 @@
 import {hasSubparts,questionParts,partProgress,unitAccess,gradePart} from '../subpart-model.mjs?v=subparts-20261210d';
-import {SubpartController} from '../subpart-controller.mjs?v=subparts-20261210d';
+import {SubpartController} from '../subpart-controller.mjs?v=paper-fidelity-20261210';
 export function createLlmSubparts({data,catalog,support,state,save,render,optionBank}){
  const descriptors=new Map(data.questions.filter(hasSubparts).map(q=>[q.id,{key:q.id,q,parts:questionParts(q,'llm',catalog,q.id,support),context:support[q.id]?.context??q.context??q.prompt}]));
  const paperFor=q=>[...data.exams,...(data.retiredExams??[])].find(e=>e.questions.includes(q.id));

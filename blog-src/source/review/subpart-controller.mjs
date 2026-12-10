@@ -1,6 +1,6 @@
 import {accessState} from './access-gates.mjs?v=practice-gates-20261209';
 import {seedPartPractice,submitPart,retryPart,selfScorePart,partProgress,gradePart} from './subpart-model.mjs?v=subparts-20261210d';
-import {subpartMarkup} from './subpart-view.mjs?v=subparts-20261210d';
+import {subpartMarkup} from './subpart-view.mjs?v=paper-fidelity-20261210';
 export class SubpartController{
  constructor({descriptors,state,legacy,mirror,save,render,topics,optionBank,catalog}){Object.assign(this,{descriptors,state,legacy,mirror,save,render,topics,optionBank,catalog});}
  entry(key){

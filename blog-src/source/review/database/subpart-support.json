@@ -2023,7 +2023,8 @@
       },
       "c": {
         "sentences": [
-          "a58cfbb8bd051761"
+          "cc4e401c4d2e882b",
+          "cd26bfb33a2a9128"
         ],
         "solution": "Join drug and prescription first to minimize the intermediate. Final=504,000/(16×35)=900."
       }
@@ -2333,7 +2334,7 @@
         "solution": "Use (book_id,title,author_id,publisher), (author_id,author_name) and (publisher,pub_city). Every cover FD is contained in one fragment and the first fragment contains the original key book_id, so key-containing 3NF synthesis is lossless."
       }
     },
-    "context": "holding(book_id,title,author_id,author_name,publisher,pub_city) has FDs:\nbook_id → title, author_id, author_name, publisher\nauthor_id → author_name\npublisher → pub_city\nFind a canonical cover and use it to synthesize a lossless 3NF schema."
+    "context": "The relation holding(book_id, title, author_id, author_name, publisher, pub_city) has these functional dependencies.\n\nbook_id → title, author_id, author_name, publisher.\nauthor_id → author_name.\npublisher → pub_city.\n\nFind a canonical cover of these dependencies, and use it to synthesize a 3NF schema for holding.\n\nR(book_id, title, author_id, author_name, publisher, pub_city)\n\nbook_id → title, author_id, author_name, publisher\nauthor_id → author_name\npublisher → pub_city\n\nGive a lossless-join decomposition into 3NF, one relation per fragment."
   },
   "exam:dbcourse-midterm2-paper-1:4": {
     "parts": {
@@ -2716,7 +2717,7 @@
           "928d7d24ca120856",
           "f8945e49cf01ae8b"
         ],
-        "solution": "Need ceil(720/27)=27 partitions, at most28 available; one level suffices. Read/write partitioning plus final read costs3×(720+6600)=21,960."
+        "solution": "Need ceil(720/27)=27 partitions, at most 28 available; one level suffices. Read/write partitioning plus final read costs3×(720+6600)=21,960."
       },
       "c": {
         "sentences": [
@@ -2726,7 +2727,7 @@
         "solution": "Max fanout=14; build partition sizes720→52→4, finally fitting13. Two full partition levels cost 5×(720+6600)=36,600. Best BNLJ=370,320 with build-side outer. Hash is cheaper."
       }
     },
-    "context": "A hospital joins a build relation of 720 blocks with a probe relation of 6,600 blocks on an equality key. Neither is usefully sorted or indexed. Count each block read/write once; exclude seeks and result writes; memory starts empty. Block nested-loop holds M−2 outer blocks. Grace hash builds on the smaller relation, permits at most M−1 partitions per level and needs each final build partition to fit in M−2 blocks. Assume uniform full partitions and that each required recursive level repartitions both inputs completely."
+    "context": "A hospital joins a build relation of 720 blocks with a probe relation of 6,600 blocks on an equality key. Neither is usefully sorted or indexed.\n\nCount each block read/write once; exclude seeks and result writes; memory starts empty. Block nested-loop holds M−2 outer blocks. Grace hash builds on the smaller relation, permits at most M−1 partitions per level and needs each final build partition to fit in M−2 blocks. Assume uniform full partitions and that each required recursive level repartitions both inputs completely."
   },
   "exam:mock-final-01:8": {
     "parts": {
@@ -2750,7 +2751,7 @@
         "solution": "Drug-first is smaller. Final=360000×1/5/18=4000. Correlation between patient age and prescribed drug class would invalidate multiplying these selectivities."
       }
     },
-    "context": "patient has24,000 rows, prescription has360,000, and drug has1,800. prescription.patient_id and drug_code are non-NULL foreign keys to the corresponding primary keys. Every patient/drug is referenced. age ranges continuously from 0 to100; drug_class is non-NULL with V=18. Assume uniformity, independence and continuous range interpolation without endpoint corrections. Estimate sigma_age>=80(patient) JOIN prescription JOIN sigma_drug_class=target(drug)."
+    "context": "patient has 24,000 rows, prescription has 360,000, and drug has 1,800. prescription.patient_id and drug_code are non-NULL foreign keys to the corresponding primary keys. Every patient/drug is referenced. age ranges continuously from 0 to 100; drug_class is non-NULL with V=18.\n\nAssume uniformity, independence and continuous range interpolation without endpoint corrections. Estimate the result of:\n\nσ_{age ≥ 80}(patient) ⋈ prescription ⋈ σ_{drug_class = 'target'}(drug)."
   },
   "exam:mock-final-01:9": {
     "parts": {
@@ -2770,10 +2771,10 @@
         "sentences": [
           "9b229fa157ef2816"
         ],
-        "solution": "Recoverable:False; cascadeless:False. r2(A) reads w1(A); writer commit at operation 7, read at3, reader commit at5; r3(B) reads w2(B); writer commit at operation 5, read at8, reader commit at10."
+        "solution": "Recoverable:False; cascadeless:False. r2(A) reads w1(A); writer commit at operation 7, read at 3, reader commit at 5; r3(B) reads w2(B); writer commit at operation 5, read at 8, reader commit at 10."
       }
     },
-    "context": "All reads and writes complete successfully. ri(X)/wi(X) mean reads/writes; ci commits. The schedule is:\n\nr1(A),w1(A),r2(A),w2(B),c2,r3(C),c1,r3(B),w3(C),c3\n\nUse the latest preceding write to determine which transaction supplied a read."
+    "context": "All reads and writes complete successfully. ri(X)/wi(X) mean reads/writes; ci commits. The schedule is:\n\nr1(A), w1(A), r2(A), w2(B), c2, r3(C), c1, r3(B), w3(C), c3\n\nUse the latest preceding write to determine which transaction supplied a read."
   },
   "exam:mock-final-01:10": {
     "parts": {
@@ -2796,7 +2797,7 @@
         "solution": "Commit order:T3,T2,T1. Reevaluate pending locks after each commit releases all holdings."
       }
     },
-    "context": "Reads require S and writes X; S locks are mutually compatible. Upgrading S to X waits for every other conflicting holder. No transaction aborts. A transaction commits immediately after its final listed request is granted; blocked requests are granted when conflicting locks release. Hold every S/X lock until commit.\n\nRequests in order:w3(C),r2(A),r3(A),w1(A),r2(C),w3(B)"
+    "context": "Reads require S and writes X; S locks are mutually compatible. Upgrading S to X waits for every other conflicting holder. No transaction aborts. A transaction commits immediately after its final listed request is granted; blocked requests are granted when conflicting locks release. Hold every S/X lock until commit.\n\nRequests in order:\n\nw3(C), r2(A), r3(A), w1(A), r2(C), w3(B)"
   },
   "exam:mock-final-01:11": {
     "parts": {
@@ -2805,7 +2806,7 @@
           "2c7e79c00229ea49",
           "890db2c80373102b"
         ],
-        "solution": "Only T3:lacks commit/abort. T1 committed at8; T2 completed abort at10."
+        "solution": "Only T3:lacks commit/abort. T1 committed at 8; T2 completed abort at 10."
       },
       "b": {
         "sentences": [
@@ -2821,7 +2822,7 @@
         "solution": "Append <T3,B,12>, <T3,C,44>, <T3 abort>. Final A=34,B=12,C=44,D=10. Undo proceeds backward over all loser updates, including before a checkpoint when necessary."
       }
     },
-    "context": "Use the basic forward-redo/backward-undo scheme, not ARIES. Records with old,new values are updates; a one-value compensation is redo-only. The log starts at its first record. No checkpoint exists. Record9 is a redo-only compensation that restores B; record 10 is completed abort.\n\n 1  <T1 start>\n 2  <T1,A,23,34>\n 3  <T2 start>\n 4  <T2,B,12,19>\n 5  <T3 start>\n 6  <T3,C,44,53>\n 7  <T1,D,6,10>\n 8  <T1 commit>\n 9  <T2,B,12>\n10  <T2 abort>\n11  <T3,B,12,25>\n-- crash"
+    "context": "Use the basic forward-redo/backward-undo scheme, not ARIES. Records with old,new values are updates; a one-value compensation is redo-only. The log starts at its first record. No checkpoint exists. Record 9 is a redo-only compensation that restores B; record 10 is completed abort.\n\n 1  <T1 start>\n 2  <T1,A,23,34>\n 3  <T2 start>\n 4  <T2,B,12,19>\n 5  <T3 start>\n 6  <T3,C,44,53>\n 7  <T1,D,6,10>\n 8  <T1 commit>\n 9  <T2,B,12>\n10  <T2 abort>\n11  <T3,B,12,25>\n-- crash"
   },
   "exam:mock-final-01:12": {
     "parts": {
@@ -2841,7 +2842,7 @@
         "sentences": [
           "f689cb1fbdd6840b"
         ],
-        "solution": "Visit count is additive across disjoint detail groups. Summed detail distinct counts=8, but true grand distinct people=4; repeated people across days/sites are counted more than once. Retain sets/sketches or compute distinct counts at the required grouping grain."
+        "solution": "Visit count is additive across disjoint detail groups. Summed detail distinct counts=8, but true grand distinct people=4; repeated people across days/sites are counted more than once. Retain the underlying person identifiers or recompute distinct counts at the required grouping level."
       }
     },
     "context": "A visit warehouse has site_dim(site_key,site_name) with A=North,B=South,C=Unused; visit_fact(day,site_key,person_key) has exactly the following rows, one per visit. C has no fact.\nMon  A 1\nMon  A 2\nMon  B 1\nTue  A 1\nTue  A 3\nTue  B 4\nWed  B 2\nWed  B 4\n\nQuery:SELECT site_name,day,count(*) visits,count(DISTINCT person_key) people FROM visit_fact JOIN site_dim USING(site_key) GROUP BY CUBE(site_name,day)."
@@ -2920,7 +2921,7 @@
         "solution": "Selected outer occupies ceil(600/20)=30 blocks≤39. Scan original bike once and ride once: 300+12000=12,300, with no materialization write. This pushed-down BNLJ is cheapest."
       }
     },
-    "context": "A bike report joins ride(12,000 blocks,unsorted) to bike(300 blocks,already ordered on bike_id). Each bike block holds20 rows; exactly600 bikes satisfy kind=electric. Memory M=41. Count disk reads/writes; no seeks or result writes. BNLJ uses M−2 outer buffers. Sort runs hold M blocks; merges combine M−1 runs, and the last merge streams directly into the join without writing its output. Apply the bike selection while its ordered scan runs."
+    "context": "A bike report joins ride(12,000 blocks,unsorted) to bike(300 blocks,already ordered on bike_id). Each bike block holds 20 rows; exactly 600 bikes satisfy kind=electric. Memory M=41.\n\nCount disk reads/writes; no seeks or result writes. BNLJ uses M−2 outer buffers. Sort runs hold M blocks; merges combine M−1 runs, and the last merge streams directly into the join without writing its output. Apply the bike selection while its ordered scan runs."
   },
   "exam:mock-final-02:8": {
     "parts": {
@@ -2944,7 +2945,7 @@
         "solution": "Filter first: intermediate45000; join first: intermediate2160000. Final in either order=540000. Prefer pushdown under the stated preserved-distinct-values assumption."
       }
     },
-    "context": "ride has180,000 rows, alert has7,200. V(start_station,ride)=600, V(station_id,alert)=480, V(pass_type,ride)=4. Both join columns and pass_type are non-NULL. Station17 occurs in ride; every alert station is a ride start station. Assume uniformity and independent attributes. Neither station column is a key. The selected day-pass subset still contains every ride station."
+    "context": "ride has 180,000 rows, alert has 7,200. V(start_station, ride)=600, V(station_id, alert)=480, V(pass_type, ride)=4. Both join columns and pass_type are non-NULL. Station 17 occurs in ride; every alert station is a ride start station.\n\nAssume uniformity and independent attributes. Neither station column is a key. The four pass_type values are 'annual', 'monthly', 'day' and 'single'. The selected day-pass subset still contains every ride station."
   },
   "exam:mock-final-02:9": {
     "parts": {
@@ -2964,10 +2965,10 @@
         "sentences": [
           "d29bddd9085601f6"
         ],
-        "solution": "Cascadeless:True. r2(B) reads w1(B); writer commit at operation 4, read at5, reader commit at7; r3(D) reads w2(D); writer commit at operation 7, read at8, reader commit at10. Rigorous2PL permits this order:all conflicting previous holders commit before the requested operation; concurrent S locks are compatible."
+        "solution": "Cascadeless:True. r2(B) reads w1(B); writer commit at operation 4, read at 5, reader commit at 7; r3(D) reads w2(D); writer commit at operation 7, read at 8, reader commit at 10. Rigorous2PL permits this order:all conflicting previous holders commit before the requested operation; concurrent S locks are compatible."
       }
     },
-    "context": "All reads and writes complete successfully. ri(X)/wi(X) mean reads/writes; ci commits. The schedule is:\n\nr2(C),r1(A),w1(B),c1,r2(B),w2(D),c2,r3(D),w3(A),c3\n\nUse the latest preceding write to determine which transaction supplied a read."
+    "context": "All reads and writes complete successfully. ri(X)/wi(X) mean reads/writes; ci commits. The schedule is:\n\nr2(C), r1(A), w1(B), c1, r2(B), w2(D), c2, r3(D), w3(A), c3\n\nUse the latest preceding write to determine which transaction supplied a read."
   },
   "exam:mock-final-02:10": {
     "parts": {
@@ -2990,7 +2991,7 @@
         "solution": "1:r1(A) granted; 2:r2(A) granted; 3:w3(C) granted; 4:T1 waits for T2; 5:T2 waits for T3; 6:T3 aborts; younger requester conflicts with T1,T2; Waiting request 5 for T2 is now granted. Wait-die aborts a younger requester conflicting with an older holder; an older requester may wait. It can prevent a cycle before one exists."
       }
     },
-    "context": "Reads require S and writes X; S locks are mutually compatible. Upgrading S to X waits for every other conflicting holder. No transaction commits during these requests. A blocked transaction issues no further request until granted. In part(c), an aborted transaction is not restarted. T1 is oldest,T3 youngest.\n\nRequests in order:r1(A),r2(A),w3(C),w1(A),r2(C),w3(A)"
+    "context": "Reads require S and writes X; S locks are mutually compatible. Upgrading S to X waits for every other conflicting holder. No transaction commits during these requests. A blocked transaction issues no further request until granted. In part (c), an aborted transaction is not restarted. T1 is the oldest transaction and T3 the youngest.\n\nRequests in order:\n\nr1(A), r2(A), w3(C), w1(A), r2(C), w3(A)"
   },
   "exam:mock-final-02:11": {
     "parts": {
@@ -2999,7 +3000,7 @@
           "2c7e79c00229ea49",
           "890db2c80373102b"
         ],
-        "solution": "Only T2:active at checkpoint6 and no later commit/abort. T1 committed before checkpoint; T3 commits at11."
+        "solution": "Only T2:active at checkpoint 6 and no later commit/abort. T1 committed before checkpoint; T3 commits at 11."
       },
       "b": {
         "sentences": [
@@ -3015,7 +3016,7 @@
         "solution": "Append <T2,D,7>, <T2,B,14>, <T2 abort>. Final A=43,B=14,C=57,D=7. Undo proceeds backward over all loser updates, including before a checkpoint when necessary."
       }
     },
-    "context": "Use the basic forward-redo/backward-undo scheme, not ARIES. Records with old,new values are updates; a one-value compensation is redo-only. The log starts at its first record. Before writing checkpoint6, all dirty pages were flushed. The checkpoint records active T2. Undo can scan earlier records.\n\n 1  <T1 start>\n 2  <T1,A,26,37>\n 3  <T2 start>\n 4  <T2,B,14,21>\n 5  <T1 commit>\n 6  <checkpoint {T2}>\n 7  <T3 start>\n 8  <T3,C,48,57>\n 9  <T2,D,7,19>\n10  <T3,A,37,43>\n11  <T3 commit>\n-- crash"
+    "context": "Use the basic forward-redo/backward-undo scheme, not ARIES. Records with old,new values are updates; a one-value compensation is redo-only. The log starts at its first record. Before writing checkpoint 6, all dirty pages were flushed. The checkpoint records active T2. Undo can scan earlier records.\n\n 1  <T1 start>\n 2  <T1,A,26,37>\n 3  <T2 start>\n 4  <T2,B,14,21>\n 5  <T1 commit>\n 6  <checkpoint {T2}>\n 7  <T3 start>\n 8  <T3,C,48,57>\n 9  <T2,D,7,19>\n10  <T3,A,37,43>\n11  <T3 commit>\n-- crash"
   },
   "exam:mock-final-02:12": {
     "parts": {
@@ -3035,7 +3036,7 @@
         "sentences": [
           "a54003e2b59236a6"
         ],
-        "solution": "Inventory is additive across stations at a time, not across dates. Meaningful rows span one recorded date:November2023,January2024,and year2024 subtotal. December and earlier-year/grand totals mix dates. December recorded-day totals are21 and 28; their average is24.5, or use28 as the recorded month-end stock."
+        "solution": "Inventory is additive across stations at a time, not across dates. Meaningful rows span one recorded date:November2023,January2024,and year2024 subtotal. December and earlier-year/grand totals mix dates. December recorded-day totals are21 and 28; their average is24.5, or use 28 as the recorded month-end stock."
       }
     },
     "context": "The warehouse grain is one row per station per recorded day. The complete fact data are below; date dimensions provide cal_year and cal_month.\n2023-11-30 A rides=12 closing_stock=9\n2023-11-30 B rides=8 closing_stock=12\n2023-12-01 A rides=10 closing_stock=11\n2023-12-01 B rides=6 closing_stock=10\n2023-12-31 A rides=7 closing_stock=13\n2023-12-31 B rides=5 closing_stock=15\n2024-01-01 A rides=4 closing_stock=14\n2024-01-01 B rides=6 closing_stock=11\n\nQuery:SELECT cal_year,cal_month,sum(rides),sum(closing_stock) FROM facts GROUP BY ROLLUP(cal_year,cal_month)."
@@ -3103,7 +3104,7 @@
         "sentences": [
           "d81bdb9bebab6237"
         ],
-        "solution": "Selected outer occupies ceil(600/20)=30 blocks=M−2. It is retained during the120-block scan. Read inner once:120+4,800=4,920. Index nested loops is cheaper at600 rows."
+        "solution": "Selected outer occupies ceil(600/20)=30 blocks=M−2. It is retained during the120-block scan. Read inner once:120+4,800=4,920. Index nested loops is cheaper at 600 rows."
       },
       "c": {
         "sentences": [
@@ -3112,7 +3113,7 @@
         "solution": "120+4n<4,920 implies n<1,200. Every n≤600 in the stated one-pass region favors index probes;the greatest permitted integer is600. Equality would occur at n=1,200, outside that one-pass region, so it is invalid to extrapolate the constant BNLJ cost there; recompute its outer chunks."
       }
     },
-    "context": "An audit selects600 admission rows from a120-block outer relation. The inner patient archive has4,800 blocks and an unclustered B+ index. Each outer row performs a3-index-block lookup plus1 data-block read; count them independently,with no cache reuse. A selection scan of the outer always reads its120 blocks. Memory M=32; no output writes. A second plan uses BNLJ over the selected outer, packed20 rows/block and retained directly from that scan."
+    "context": "An audit selects600 admission rows from a120-block outer relation. The inner patient archive has 4,800 blocks and an unclustered B+ index. Each outer row performs a3-index-block lookup plus1 data-block read; count them independently,with no cache reuse. A selection scan of the outer always reads its120 blocks. Memory M=32; no output writes. A second plan uses BNLJ over the selected outer, packed20 rows/block and retained directly from that scan."
   },
   "exam:mock-final-03:8": {
     "parts": {
@@ -3135,7 +3136,7 @@
         "solution": "Use P(credits<30|dept=CS)=600/1,000=0.6,so1,000×0.6=600. Department sizes are explicitly equal;the failed step was multiplying the unconditional credit fraction0.2 as if independent."
       }
     },
-    "context": "A hospital student-placement dataset has10,000 students and 100,000 placement rows,exactly10 placements per student. There are10 departments of equal size. Exactly2,000 students have credits<30. The Comp. Sci. department has1,000 students,of whom600 have credits<30. Placement.student_id is a non-NULL FK. Course is joined through another non-NULL FK to its primary key;that join preserves placement cardinality."
+    "context": "A hospital student-placement dataset has 10,000 students and 100,000 placement rows,exactly 10 placements per student. There are10 departments of equal size. Exactly2,000 students have credits<30. The Comp. Sci. department has 1,000 students,of whom600 have credits<30. Placement.student_id is a non-NULL FK. Course is joined through another non-NULL FK to its primary key;that join preserves placement cardinality."
   },
   "exam:mock-final-03:9": {
     "parts": {
@@ -3158,7 +3159,7 @@
         "solution": "Recoverable:True; cascadeless:True. All reads see initial or own values."
       }
     },
-    "context": "All reads and writes complete successfully. ri(X)/wi(X) mean reads/writes; ci commits. The schedule is:\n\nr1(A),r2(B),w1(B),w2(A),c1,c2\n\nUse the latest preceding write to determine which transaction supplied a read."
+    "context": "All reads and writes complete successfully. ri(X)/wi(X) mean reads/writes; ci commits. The schedule is:\n\nr1(A), r2(B), w1(B), w2(A), c1, c2\n\nUse the latest preceding write to determine which transaction supplied a read."
   },
   "exam:mock-final-03:10": {
     "parts": {
@@ -3181,7 +3182,7 @@
         "solution": "Commit order:T3,T2,T1. Reevaluate pending locks after each commit releases all holdings."
       }
     },
-    "context": "Reads require S and writes X; S locks are mutually compatible. Upgrading S to X waits for every other conflicting holder. No transaction aborts. A transaction commits immediately after its final listed request is granted; blocked requests are granted when conflicting locks release. Hold every S/X lock until commit.\n\nRequests in order:r1(A),r2(B),w3(C),w1(B),r2(C),r3(A),w3(D)"
+    "context": "Reads require S and writes X; S locks are mutually compatible. Upgrading S to X waits for every other conflicting holder. No transaction aborts. A transaction commits immediately after its final listed request is granted; blocked requests are granted when conflicting locks release. Hold every S/X lock until commit.\n\nRequests in order:\n\nr1(A), r2(B), w3(C), w1(B), r2(C), r3(A), w3(D)"
   },
   "exam:mock-final-03:11": {
     "parts": {
@@ -3202,7 +3203,7 @@
         "sentences": [
           "c6e77acfcf0a289e"
         ],
-        "solution": "Final A10,B20,C30,D50. T2’s A before-image is15,which includes T1’s uncommitted write. Undoing T1 first and then T2 would restore A to15,so global reverse update order matters for these overlapping losers."
+        "solution": "Final A10,B20,C30,D50. T2’s A before-image is15,which includes T1’s uncommitted write. Undoing T1 first and then T2 would restore A to 15,so global reverse update order matters for these overlapping losers."
       }
     },
     "context": "Use basic forward repeat-history REDO then global backward UNDO,not ARIES. No checkpoint. Initial A=10,B=20,C=30,D=40. An undo writes a redo-only one-value compensation;write a transaction-abort record when its start record is reached. Log:\n1<T1 start>\n2<T1,A,10,15>\n3<T2 start>\n4<T2,B,20,25>\n5<T1,C,30,35>\n6<T3 start>\n7<T3,D,40,50>\n8<T3 commit>\n9<T2,A,15,18>\n--crash"
@@ -3225,7 +3226,7 @@
         "sentences": [
           "f689cb1fbdd6840b"
         ],
-        "solution": "Grand visits3,distinct people2. Monday distinct2 and Tuesday distinct1 sum to3,overcounting person1 across days. Distinct counts are not additive."
+        "solution": "Grand visits3,distinct people2. Monday distinct2 and Tuesday distinct1 sum to 3,overcounting person1 across days. Distinct counts are not additive."
       }
     },
     "context": "A visit fact has exactly(region,day,person): (East,Mon,1),(NULL,Mon,2),(East,Tue,1). NULL region means an unknown ordinary source value. Query:SELECT region,day,count(*) n,GROUPING(region) gr,GROUPING(day) gd FROM fact GROUP BY CUBE(region,day). No dimension join removes the unknown row."
@@ -3294,7 +3295,7 @@
         "sentences": [
           "final-2f35cfb6b5c9cebc"
         ],
-        "solution": "Both estimated index plans are below10,000 here;covering wins at52. Every required output and predicate value must be in the index,with the declared index-only eligibility. Coverage is separate from physical clustering."
+        "solution": "Both estimated index plans are below10,000 here;covering wins at 52. Every required output and predicate value must be in the index,with the declared index-only eligibility. Coverage is separate from physical clustering."
       },
       "c": {
         "sentences": [
@@ -3303,7 +3304,7 @@
         "solution": "It remains covering. Descend through2 internal blocks and scan1,000 leaves:1,002 reads under the stipulated accounting. No selective district seek remains;it is a full index scan,still smaller than the table scan."
       }
     },
-    "context": "A station-history relation has10,000 blocks and 1,000,000 rows. A covering B+ index on(district,station_id) uses2 internal levels and 1,000 leaf blocks,with the root and other internal levels initially uncached. A district equality covers exactly50 consecutive leaf blocks. Count index-only reads,no heap fetches. A second non-covering index needs one independent heap read per qualifying row. There are5,000 qualifying rows and no data-cache reuse."
+    "context": "A station-history relation has 10,000 blocks and 1,000,000 rows. A covering B+ index on(district,station_id) uses2 internal levels and 1,000 leaf blocks,with the root and other internal levels initially uncached. A district equality covers exactly 50 consecutive leaf blocks. Count index-only reads,no heap fetches. A second non-covering index needs one independent heap read per qualifying row. There are5,000 qualifying rows and no data-cache reuse."
   },
   "exam:mock-final-04:8": {
     "parts": {
@@ -3324,10 +3325,10 @@
           "0c0002964f586dad",
           "276fcfdfab9c9d56"
         ],
-        "solution": "R filter has3,000 rows and frequency5 per key;join=120×5×6=3,600. It is many-to-many on overlapping values,not one match per referencing row."
+        "solution": "R filter has 3,000 rows and frequency5 per key;join=120×5×6=3,600. It is many-to-many on overlapping values,not one match per referencing row."
       }
     },
-    "context": "R has12,000 rows and 600 distinct non-NULL join values;S has1,800 rows and 300 distinct non-NULL join values. Frequencies are uniform within each relation. Exactly120 values occur in both sets. A filter keeps one quarter of R’s rows uniformly within every key,so it retains all600 distinct values."
+    "context": "R has 12,000 rows and 600 distinct non-NULL join values;S has 1,800 rows and 300 distinct non-NULL join values. Frequencies are uniform within each relation. Exactly120 values occur in both sets. A filter keeps one quarter of R’s rows uniformly within every key,so it retains all 600 distinct values."
   },
   "exam:mock-final-04:9": {
     "parts": {
@@ -3347,10 +3348,10 @@
         "sentences": [
           "d29bddd9085601f6"
         ],
-        "solution": "Cascadeless:False. r2(A) reads w1(A); writer commit at operation 5, read at2, reader commit at6; r3(B) reads w2(B); writer commit at operation 6, read at4, reader commit at7. Rigorous2PL first blocks operation 2 (r2(A)) on locks held byT1."
+        "solution": "Cascadeless:False. r2(A) reads w1(A); writer commit at operation 5, read at 2, reader commit at 6; r3(B) reads w2(B); writer commit at operation 6, read at 4, reader commit at 7. Rigorous2PL first blocks operation 2 (r2(A)) on locks held byT1."
       }
     },
-    "context": "All reads and writes complete successfully. ri(X)/wi(X) mean reads/writes; ci commits. The schedule is:\n\nw1(A),r2(A),w2(B),r3(B),c1,c2,c3\n\nUse the latest preceding write to determine which transaction supplied a read."
+    "context": "All reads and writes complete successfully. ri(X)/wi(X) mean reads/writes; ci commits. The schedule is:\n\nw1(A), r2(A), w2(B), r3(B), c1, c2, c3\n\nUse the latest preceding write to determine which transaction supplied a read."
   },
   "exam:mock-final-04:10": {
     "parts": {
@@ -3373,7 +3374,7 @@
         "solution": "1:w1(X) granted; 2:w2(Z) granted; 3:r3(Y) granted; 4:T1 waits for T2; 5:w3(W) granted; 6:T3 aborts; younger requester conflicts with T1; 7:r2(Y) granted. Wait-die aborts a younger requester conflicting with an older holder; an older requester may wait. It can prevent a cycle before one exists."
       }
     },
-    "context": "Reads require S and writes X; S locks are mutually compatible. Upgrading S to X waits for every other conflicting holder. No transaction commits during these requests. A blocked transaction issues no further request until granted. In part(c), an aborted transaction is not restarted. T1 is oldest,T3 youngest.\n\nRequests in order:w1(X),w2(Z),r3(Y),r1(Z),w3(W),r3(X),r2(Y)"
+    "context": "Reads require S and writes X; S locks are mutually compatible. Upgrading S to X waits for every other conflicting holder. No transaction commits during these requests. A blocked transaction issues no further request until granted. In part (c), an aborted transaction is not restarted. T1 is the oldest transaction and T3 the youngest.\n\nRequests in order:\n\nw1(X), w2(Z), r3(Y), r1(Z), w3(W), r3(X), r2(Y)"
   },
   "exam:mock-final-04:11": {
     "parts": {
@@ -3382,7 +3383,7 @@
           "ea45e3813053fbf2",
           "d7fc62d975e5e207"
         ],
-        "solution": "Start at checkpoint9 and replay10. Its flushed prefix already includes X30,Y8,Z9. Undo list T1,T2;T3 committed before checkpoint."
+        "solution": "Start at checkpoint 9 and replay10. Its flushed prefix already includes X30,Y8,Z9. Undo list T1,T2;T3 committed before checkpoint."
       },
       "b": {
         "sentences": [
@@ -3398,7 +3399,7 @@
         "solution": "X10,Y5,Z9. Flush makes page contents durable,not transaction effects committed. T1/T2’s pre-checkpoint changes must still be removed;the committed T3 effect remains."
       }
     },
-    "context": "Use basic repeat-history REDO and global backward UNDO. Initial X=10,Y=5,Z=1. All dirty pages are flushed immediately before checkpoint9. Only its active list is recorded. Abort records are appended when UNDO reaches a loser’s start.\n1<T1 start>\n2<T1,X,10,20>\n3<T2 start>\n4<T2,X,20,30>\n5<T1,Y,5,8>\n6<T3 start>\n7<T3,Z,1,9>\n8<T3 commit>\n9<checkpoint{T1,T2}>\n10<T2,Y,8,12>\n--crash"
+    "context": "Use basic repeat-history REDO and global backward UNDO. Initial X=10,Y=5,Z=1. All dirty pages are flushed immediately before checkpoint 9. Only its active list is recorded. Abort records are appended when UNDO reaches a loser’s start.\n1<T1 start>\n2<T1,X,10,20>\n3<T2 start>\n4<T2,X,20,30>\n5<T1,Y,5,8>\n6<T3 start>\n7<T3,Z,1,9>\n8<T3 commit>\n9<checkpoint{T1,T2}>\n10<T2,Y,8,12>\n--crash"
   },
   "exam:mock-final-04:12": {
     "parts": {
@@ -3511,7 +3512,7 @@
         "sentences": [
           "e33d5525491d95c3"
         ],
-        "solution": "120,000×5,000/max(6,000,5,000)=100,000. It incorrectly assumes all5,000 region customers lie among the6,000 VIP customers. Actual overlap is600."
+        "solution": "120,000×5,000/max(6,000,5,000)=100,000. It incorrectly assumes all 5,000 region customers lie among the6,000 VIP customers. Actual overlap is600."
       },
       "c": {
         "sentences": [
@@ -3520,7 +3521,7 @@
         "solution": "Among6,000 VIP customer IDs,600/6,000=0.1 pass the region predicate.120,000×0.1=12,000. Use joint/conditional distinct-value statistics or a representative sample;the original FK does not preserve containment after both sides are independently filtered."
       }
     },
-    "context": "Orders has600,000 rows referencing customer’s50,000 primary keys. A VIP-order filter leaves120,000 rows belonging to6,000 customers,uniformly20 orders each. An independent customer-region filter leaves5,000 customers. The actual overlap of these selected customer-ID sets is600. There are no NULL references."
+    "context": "Orders has 600,000 rows referencing customer’s50,000 primary keys. A VIP-order filter leaves120,000 rows belonging to 6,000 customers,uniformly20 orders each. An independent customer-region filter leaves5,000 customers. The actual overlap of these selected customer-ID sets is600. There are no NULL references."
   },
   "exam:mock-final-05:9": {
     "parts": {
@@ -3540,10 +3541,10 @@
         "sentences": [
           "9b229fa157ef2816"
         ],
-        "solution": "Recoverable:True; cascadeless:False. r3(A) reads w2(A); writer commit at operation 4, read at3, reader commit at5."
+        "solution": "Recoverable:True; cascadeless:False. r3(A) reads w2(A); writer commit at operation 4, read at 3, reader commit at 5."
       }
     },
-    "context": "All reads and writes complete successfully. ri(X)/wi(X) mean reads/writes; ci commits. The schedule is:\n\nw1(A),w2(A),r3(A),c2,c3,c1\n\nUse the latest preceding write to determine which transaction supplied a read."
+    "context": "All reads and writes complete successfully. ri(X)/wi(X) mean reads/writes; ci commits. The schedule is:\n\nw1(A), w2(A), r3(A), c2, c3, c1\n\nUse the latest preceding write to determine which transaction supplied a read."
   },
   "exam:mock-final-05:10": {
     "parts": {
@@ -3566,7 +3567,7 @@
         "solution": "No complete commit sequence is possible without an abort:remaining pending requests form the stated wait cycle, and their holders cannot reach their final requests."
       }
     },
-    "context": "Reads require S and writes X; S locks are mutually compatible. Upgrading S to X waits for every other conflicting holder. No transaction aborts. A transaction commits immediately after its final listed request is granted; blocked requests are granted when conflicting locks release. Hold every S/X lock until commit.\n\nRequests in order:w2(B),r1(A),r3(A),w3(B),w1(C),r1(B),r2(C)"
+    "context": "Reads require S and writes X; S locks are mutually compatible. Upgrading S to X waits for every other conflicting holder. No transaction aborts. A transaction commits immediately after its final listed request is granted; blocked requests are granted when conflicting locks release. Hold every S/X lock until commit.\n\nRequests in order:\n\nw2(B), r1(A), r3(A), w3(B), w1(C), r1(B), r2(C)"
   },
   "exam:mock-final-05:11": {
     "parts": {
@@ -3575,7 +3576,7 @@
           "2c7e79c00229ea49",
           "890db2c80373102b"
         ],
-        "solution": "T1 is a loser;T2 completed rollback at6;T3 committed at9. Redo2,4,5,8,10 in that order,including T2’s original update and compensation."
+        "solution": "T1 is a loser;T2 completed rollback at 6;T3 committed at 9. Redo2,4,5,8,10 in that order,including T2’s original update and compensation."
       },
       "b": {
         "sentences": [
@@ -3588,7 +3589,7 @@
           "2c7e79c00229ea49",
           "890db2c80373102b"
         ],
-        "solution": "Applying T2’s compensation after T3’s committed B40 would reset B to20. Repeat history preserves log order,so the compensation at5 occurs before the later winner at8."
+        "solution": "Applying T2’s compensation after T3’s committed B40 would reset B to 20. Repeat history preserves log order,so the compensation at 5 occurs before the later winner at 8."
       }
     },
     "context": "Basic repeat-history recovery starts at the first log record;there is no checkpoint. Initial A10,B20,C30. One-value records are redo-only compensations.\n1<T1 start>\n2<T1,A,10,15>\n3<T2 start>\n4<T2,B,20,25>\n5<T2,B,20>\n6<T2 abort>\n7<T3 start>\n8<T3,B,20,40>\n9<T3 commit>\n10<T1,C,30,35>\n--crash"
@@ -3614,7 +3615,7 @@
         "solution": "Keep sum of observed waits and count of non-NULL observed waits,then divide combined sums/counts. Those two numbers do not determine distinct patients;cross-clinic identity overlap requires additional sets/reference counts or another suitable distinct-count representation."
       }
     },
-    "context": "A hospital stores per-clinic monthly summaries of non-NULL wait times. Clinic A has sum_minutes=120,count_minutes=3;B has300 and 2;C has0 and 0. Some visits have NULL wait time,which is excluded from both numerator and denominator. The original visit counts are A4,B2,C5."
+    "context": "A hospital stores per-clinic monthly summaries of non-NULL wait times. Clinic A has sum_minutes=120,count_minutes=3;B has 300 and 2;C has 0 and 0. Some visits have NULL wait time,which is excluded from both numerator and denominator. The original visit counts are A4,B2,C5."
   },
   "exam:mock-final-06:5": {
     "parts": {
@@ -3689,7 +3690,7 @@
         "solution": "Pipelining avoids intermediate writes but here repeats expensive production work for separate consumers. With only one consumer,or a cheap repeatable producer,the extra materialization I/O can dominate. Evaluate the complete reuse boundary."
       }
     },
-    "context": "A bike report scans a900-block table to select60 blocks of rows. Those rows feed two independent joins to archives of 4,000 and 6,000 blocks. Memory holds at most30 selected blocks,so each BNLJ uses two selected chunks. Ignore final result writes. Plan A repeats the900-block selection scan separately for each join and retains selected chunks during each scan. Plan B scans once,writes60 selected blocks,then reads that materialization once for each join. Each archive is reread once per selected chunk in either plan."
+    "context": "A bike report scans a900-block table to select60 blocks of rows. Those rows feed two independent joins to archives of 4,000 and 6,000 blocks. Memory holds at most 30 selected blocks,so each BNLJ uses two selected chunks. Ignore final result writes. Plan A repeats the900-block selection scan separately for each join and retains selected chunks during each scan. Plan B scans once,writes60 selected blocks,then reads that materialization once for each join. Each archive is reread once per selected chunk in either plan."
   },
   "exam:mock-final-06:8": {
     "parts": {
@@ -3712,7 +3713,7 @@
         "solution": "Unfiltered200,000×3,000/100=6,000,000. Filtered110,000×3,000/100=3,300,000 under preserved station distinct values and independence."
       }
     },
-    "context": "Ride has200,000 rows. pass_type is annual on25%,day on35%,other on20%,and SQL NULL on20%. start_station is non-NULL with 100 uniform distinct values,including17,and is independent of pass_type. Alert has3,000 rows uniformly across those same100 stations. Join columns are not keys."
+    "context": "Ride has 200,000 rows. pass_type is annual on25%,day on35%,other on20%,and SQL NULL on20%. start_station is non-NULL with 100 uniform distinct values,including17,and is independent of pass_type. Alert has 3,000 rows uniformly across those same100 stations. Join columns are not keys."
   },
   "exam:mock-final-06:9": {
     "parts": {
@@ -3732,10 +3733,10 @@
         "sentences": [
           "d29bddd9085601f6"
         ],
-        "solution": "Cascadeless:False. r3(B) reads w1(B); writer commit at operation 5, read at4, reader commit at7. Rigorous2PL first blocks operation 2 (w2(A)) on locks held byT1."
+        "solution": "Cascadeless:False. r3(B) reads w1(B); writer commit at operation 5, read at 4, reader commit at 7. Rigorous2PL first blocks operation 2 (w2(A)) on locks held byT1."
       }
     },
-    "context": "All reads and writes complete successfully. ri(X)/wi(X) mean reads/writes; ci commits. The schedule is:\n\nr1(A),w2(A),w1(B),r3(B),c1,c2,c3\n\nUse the latest preceding write to determine which transaction supplied a read."
+    "context": "All reads and writes complete successfully. ri(X)/wi(X) mean reads/writes; ci commits. The schedule is:\n\nr1(A), w2(A), w1(B), r3(B), c1, c2, c3\n\nUse the latest preceding write to determine which transaction supplied a read."
   },
   "exam:mock-final-06:10": {
     "parts": {
@@ -3758,7 +3759,7 @@
         "solution": "1:r2(A) granted; 2:w3(B) granted; 3:r1(C) granted; 4:T2 aborts; younger requester conflicts with T1; 5:T1 waits for T3; 6:w3(A) granted. Wait-die aborts a younger requester conflicting with an older holder; an older requester may wait. It can prevent a cycle before one exists."
       }
     },
-    "context": "Reads require S and writes X; S locks are mutually compatible. Upgrading S to X waits for every other conflicting holder. No transaction commits during these requests. A blocked transaction issues no further request until granted. In part(c), an aborted transaction is not restarted. T1 is oldest,T3 youngest.\n\nRequests in order:r2(A),w3(B),r1(C),w2(C),r1(B),w3(A)"
+    "context": "Reads require S and writes X; S locks are mutually compatible. Upgrading S to X waits for every other conflicting holder. No transaction commits during these requests. A blocked transaction issues no further request until granted. In part (c), an aborted transaction is not restarted. T1 is the oldest transaction and T3 the youngest.\n\nRequests in order:\n\nr2(A), w3(B), r1(C), w2(C), r1(B), w3(A)"
   },
   "exam:mock-final-06:11": {
     "parts": {
@@ -3767,7 +3768,7 @@
           "2c7e79c00229ea49",
           "890db2c80373102b"
         ],
-        "solution": "Only T1 has a durable commit. T2 is a loser:the volatile commit at7 is not part of the surviving log. A diagnostic copy does not make it durable."
+        "solution": "Only T1 has a durable commit. T2 is a loser:the volatile commit at 7 is not part of the surviving log. A diagnostic copy does not make it durable."
       },
       "b": {
         "sentences": [
@@ -3883,7 +3884,7 @@
         "solution": "A second full-input partition level would cost 5(400+4,000)=22,000. Selective recursion saves7,040 because only the overflowing pair incurs the extra2×880 transfers. Do not charge its final read twice."
       }
     },
-    "context": "A first Grace-hash partition pass reads and writes both inputs:build400 blocks,probe4,000 blocks. It produces20 partition pairs. Nineteen build partitions fit in memory;one remaining pair has build80 and probe800 blocks. Memory M=22 permits20 build blocks and 21 partition outputs. Repartition only that overflowing pair once into uniform final partitions,which then fit. No result writes."
+    "context": "A first Grace-hash partition pass reads and writes both inputs:build400 blocks,probe4,000 blocks. It produces 20 partition pairs. Nineteen build partitions fit in memory;one remaining pair has build80 and probe800 blocks. Memory M=22 permits20 build blocks and 21 partition outputs. Repartition only that overflowing pair once into uniform final partitions,which then fit. No result writes."
   },
   "exam:mock-final-07:8": {
     "parts": {
@@ -3906,7 +3907,7 @@
         "solution": "Positive correlation makes the actual intersection3,000 exceed independent1,200. AND is underestimated;OR subtracts that intersection,so using too small an overlap overestimates the union."
       }
     },
-    "context": "A safety registry contains40,000 patients:8,000 are in age group H,6,000 take drug class O,and 3,000 satisfy both. A prescription table has exactly15 rows per patient with a non-NULL FK. The query asks for H AND O;an analyst also considers H OR O."
+    "context": "A safety registry contains 40,000 patients:8,000 are in age group H,6,000 take drug class O,and 3,000 satisfy both. A prescription table has exactly 15 rows per patient with a non-NULL FK. The query asks for H AND O;an analyst also considers H OR O."
   },
   "exam:mock-final-07:9": {
     "parts": {
@@ -3926,10 +3927,10 @@
         "sentences": [
           "9b229fa157ef2816"
         ],
-        "solution": "Recoverable:False; cascadeless:False. r1(C) reads w2(C); writer commit at operation 7, read at2, reader commit at6; r3(A) reads w1(A); writer commit at operation 6, read at4, reader commit at5."
+        "solution": "Recoverable:False; cascadeless:False. r1(C) reads w2(C); writer commit at operation 7, read at 2, reader commit at 6; r3(A) reads w1(A); writer commit at operation 6, read at 4, reader commit at 5."
       }
     },
-    "context": "All reads and writes complete successfully. ri(X)/wi(X) mean reads/writes; ci commits. The schedule is:\n\nw2(C),r1(C),w1(A),r3(A),c3,c1,c2\n\nUse the latest preceding write to determine which transaction supplied a read."
+    "context": "All reads and writes complete successfully. ri(X)/wi(X) mean reads/writes; ci commits. The schedule is:\n\nw2(C), r1(C), w1(A), r3(A), c3, c1, c2\n\nUse the latest preceding write to determine which transaction supplied a read."
   },
   "exam:mock-final-07:10": {
     "parts": {
@@ -3952,7 +3953,7 @@
         "solution": "Commit order:T1,T2,T3. Reevaluate pending locks after each commit releases all holdings."
       }
     },
-    "context": "Reads require S and writes X; S locks are mutually compatible. Upgrading S to X waits for every other conflicting holder. No transaction aborts. A transaction commits immediately after its final listed request is granted; blocked requests are granted when conflicting locks release. Hold every S/X lock until commit.\n\nRequests in order:r2(P),w1(Q),r3(P),w2(Q),w1(R),w3(P)"
+    "context": "Reads require S and writes X; S locks are mutually compatible. Upgrading S to X waits for every other conflicting holder. No transaction aborts. A transaction commits immediately after its final listed request is granted; blocked requests are granted when conflicting locks release. Hold every S/X lock until commit.\n\nRequests in order:\n\nr2(P), w1(Q), r3(P), w2(Q), w1(R), w3(P)"
   },
   "exam:mock-final-07:11": {
     "parts": {
@@ -3974,7 +3975,7 @@
           "2c7e79c00229ea49",
           "890db2c80373102b"
         ],
-        "solution": "Final A10,B40,C50. Record7 repairs C but says nothing about the still-unreversed A update;only completed abort removes T1 from the undo list."
+        "solution": "Final A10,B40,C50. Record 7 repairs C but says nothing about the still-unreversed A update;only completed abort removes T1 from the undo list."
       }
     },
     "context": "Use basic repeat-history REDO followed by a backward scan of each loser’s ORIGINAL update records. This scheme has no ARIES undoNextLSN;one-value compensations are replayed but skipped by UNDO. With no completed-abort record,the loser is undone again from its original records. Initial A10,B30,C50.\n1<T1 start>\n2<T1,A,10,20>\n3<T2 start>\n4<T2,B,30,40>\n5<T1,C,50,60>\n6<T2 commit>\n7<T1,C,50>\n--crash before T1 abort"
@@ -4073,10 +4074,10 @@
         "sentences": [
           "d81bdb9bebab6237"
         ],
-        "solution": "Need M−2≥50,so M≥52. Direct cost falls to500+12,000=12,500. The ceiling drops from 2 chunks to1,so this buffer threshold gives a discrete reduction."
+        "solution": "Need M−2≥50,so M≥52. Direct cost falls to 500+12,000=12,500. The ceiling drops from 2 chunks to 1,so this buffer threshold gives a discrete reduction."
       }
     },
-    "context": "A ride relation occupies12,000 blocks. A bike relation occupies500 blocks with 20 rows/block. A filter keeps1,000 bikes. Memory M=42,so BNLJ holds40 outer blocks. Reading bike with the filter costs500 blocks. If selected rows are written as a temporary,charge50 writes and 50 reads;otherwise they can be delivered chunk by chunk from the base scan. Ignore result writes."
+    "context": "A ride relation occupies12,000 blocks. A bike relation occupies500 blocks with 20 rows/block. A filter keeps1,000 bikes. Memory M=42,so BNLJ holds 40 outer blocks. Reading bike with the filter costs500 blocks. If selected rows are written as a temporary,charge50 writes and 50 reads;otherwise they can be delivered chunk by chunk from the base scan. Ignore result writes."
   },
   "exam:mock-final-08:8": {
     "parts": {
@@ -4091,16 +4092,16 @@
           "0c0002964f586dad",
           "276fcfdfab9c9d56"
         ],
-        "solution": "240,000×0.1=24,000 under the explicitly supplied reference distribution. Do not start from all300,000 rides."
+        "solution": "240,000×0.1=24,000 under the explicitly supplied reference distribution. Do not start from all 300,000 rides."
       },
       "c": {
         "sentences": [
           "4c7c2a3005299d7f"
         ],
-        "solution": "ON filtering still preserves all300,000 left rides,with nonmatching member fields NULL. WHERE retains only 24,000 matching district rides. The two locations encode different preservation requirements."
+        "solution": "ON filtering still preserves all 300,000 left rides,with nonmatching member fields NULL. WHERE retains only 24,000 matching district rides. The two locations encode different preservation requirements."
       }
     },
-    "context": "Ride has300,000 rows,20% with NULL member_id for casual riders. Every non-NULL member_id references one of 10,000 member primary keys. A member-district filter selects10% of registered riders and receives10% of the non-NULL ride references under the supplied uniformity assumption. No member matches more than once."
+    "context": "Ride has 300,000 rows,20% with NULL member_id for casual riders. Every non-NULL member_id references one of 10,000 member primary keys. A member-district filter selects10% of registered riders and receives10% of the non-NULL ride references under the supplied uniformity assumption. No member matches more than once."
   },
   "exam:mock-final-08:9": {
     "parts": {
@@ -4123,7 +4124,7 @@
         "solution": "Cascadeless:True. All reads see initial or own values. Rigorous2PL first blocks operation 2 (w2(A)) on locks held byT1."
       }
     },
-    "context": "All reads and writes complete successfully. ri(X)/wi(X) mean reads/writes; ci commits. The schedule is:\n\nr1(A),w2(A),r2(B),w3(B),r3(C),w1(C),c1,c2,c3\n\nUse the latest preceding write to determine which transaction supplied a read."
+    "context": "All reads and writes complete successfully. ri(X)/wi(X) mean reads/writes; ci commits. The schedule is:\n\nr1(A), w2(A), r2(B), w3(B), r3(C), w1(C), c1, c2, c3\n\nUse the latest preceding write to determine which transaction supplied a read."
   },
   "exam:mock-final-08:10": {
     "parts": {
@@ -4146,7 +4147,7 @@
         "solution": "1:w2(X) granted; 2:r1(Y) granted; 3:r3(Z) granted; 4:T1 waits for T2; 5:T3 aborts; younger requester conflicts with T1; 6:r2(Z) granted. Wait-die aborts a younger requester conflicting with an older holder; an older requester may wait. It can prevent a cycle before one exists."
       }
     },
-    "context": "Reads require S and writes X; S locks are mutually compatible. Upgrading S to X waits for every other conflicting holder. No transaction commits during these requests. A blocked transaction issues no further request until granted. In part(c), an aborted transaction is not restarted. T1 is oldest,T3 youngest.\n\nRequests in order:w2(X),r1(Y),r3(Z),w1(X),w3(Y),r2(Z)"
+    "context": "Reads require S and writes X; S locks are mutually compatible. Upgrading S to X waits for every other conflicting holder. No transaction commits during these requests. A blocked transaction issues no further request until granted. In part (c), an aborted transaction is not restarted. T1 is the oldest transaction and T3 the youngest.\n\nRequests in order:\n\nw2(X), r1(Y), r3(Z), w1(X), w3(Y), r2(Z)"
   },
   "exam:mock-final-08:11": {
     "parts": {
@@ -4160,7 +4161,7 @@
         "sentences": [
           "c6e77acfcf0a289e"
         ],
-        "solution": "Redo logged X130 and Y260,then undo the loser Y to200 with a compensation and abort completion. Final X130,Y200,independent of whether either data page had been flushed."
+        "solution": "Redo logged X130 and Y260,then undo the loser Y to 200 with a compensation and abort completion. Final X130,Y200,independent of whether either data page had been flushed."
       },
       "c": {
         "sentences": [
@@ -4169,7 +4170,7 @@
         "solution": "No-steal prevents uncommitted dirty pages on disk,so crash UNDO of data pages is unnecessary. Force writes every committed dirty page before commit completes,so crash REDO of committed data is unnecessary under that idealized guarantee. These guarantees differ from the supplied steal/no-force case."
       }
     },
-    "context": "A transaction writes X from 100 to130 and commits;another writes Y from 200 to260 but has no commit when the system crashes. Both update records and the first commit are durable. Use basic repeat-history REDO/UNDO. Under steal/no-force,the data pages may or may not contain either update. Compare alternative buffer policies conceptually;do not invent an ARIES analysis pass."
+    "context": "A transaction writes X from 100 to 130 and commits;another writes Y from 200 to 260 but has no commit when the system crashes. Both update records and the first commit are durable. Use basic repeat-history REDO/UNDO. Under steal/no-force,the data pages may or may not contain either update. Compare alternative buffer policies conceptually;do not invent an ARIES analysis pass."
   },
   "exam:mock-final-08:12": {
     "parts": {
@@ -4267,7 +4268,7 @@
         "solution": "Index-fed valid A costs40+300=340 transfers. B/C remain semantically wrong regardless of estimated cost. Compare only plans satisfying the same row-preservation requirement."
       }
     },
-    "context": "A report must retain every ward,including wards with no qualifying admission. ward has40 blocks;admission has4,000. A filter on admission keeps100 blocks. Memory M=52,so the40-block ward relation fits as a BNLJ outer. Plan A LEFT JOINs wards to a filtered admission stream;Plan B performs an INNER JOIN with that stream because it looks cheaper;Plan C LEFT JOINs all admissions then puts the admission filter in WHERE. No output writes."
+    "context": "A report must retain every ward,including wards with no qualifying admission. ward has 40 blocks;admission has 4,000. A filter on admission keeps100 blocks. Memory M=52,so the40-block ward relation fits as a BNLJ outer. Plan A LEFT JOINs wards to a filtered admission stream;Plan B performs an INNER JOIN with that stream because it looks cheaper;Plan C LEFT JOINs all admissions then puts the admission filter in WHERE. No output writes."
   },
   "exam:mock-final-09:8": {
     "parts": {
@@ -4275,7 +4276,7 @@
         "sentences": [
           "e33d5525491d95c3"
         ],
-        "solution": "R has40 rows/key and S20.300×40×20=240,000."
+        "solution": "R has 40 rows/key and S20.300×40×20=240,000."
       },
       "b": {
         "sentences": [
@@ -4290,7 +4291,7 @@
         "solution": "It predicts60,000 but filtering retains keys with higher overlap coverage than the old full domain. Carry post-selection cardinality,distinct counts and overlap/correlation information;row selectivity alone does not describe the retained key domain."
       }
     },
-    "context": "R has16,000 rows on400 join keys;S has12,000 rows on600 join keys. Frequencies are uniform. Exactly300 keys overlap. A filter on R leaves4,000 rows on exactly100 keys,all within the overlap,with uniform40 rows per retained key. S is unchanged."
+    "context": "R has 16,000 rows on400 join keys;S has 12,000 rows on600 join keys. Frequencies are uniform. Exactly300 keys overlap. A filter on R leaves4,000 rows on exactly 100 keys,all within the overlap,with uniform40 rows per retained key. S is unchanged."
   },
   "exam:mock-final-09:9": {
     "parts": {
@@ -4310,10 +4311,10 @@
         "sentences": [
           "9b229fa157ef2816"
         ],
-        "solution": "Recoverable:True; cascadeless:True. r1(A) reads w3(A); writer commit at operation 2, read at3, reader commit at5; r2(B) reads w1(B); writer commit at operation 5, read at6, reader commit at7."
+        "solution": "Recoverable:True; cascadeless:True. r1(A) reads w3(A); writer commit at operation 2, read at 3, reader commit at 5; r2(B) reads w1(B); writer commit at operation 5, read at 6, reader commit at 7."
       }
     },
-    "context": "All reads and writes complete successfully. ri(X)/wi(X) mean reads/writes; ci commits. The schedule is:\n\nw3(A),c3,r1(A),w1(B),c1,r2(B),c2\n\nUse the latest preceding write to determine which transaction supplied a read."
+    "context": "All reads and writes complete successfully. ri(X)/wi(X) mean reads/writes; ci commits. The schedule is:\n\nw3(A), c3, r1(A), w1(B), c1, r2(B), c2\n\nUse the latest preceding write to determine which transaction supplied a read."
   },
   "exam:mock-final-09:10": {
     "parts": {
@@ -4336,7 +4337,7 @@
         "solution": "Commit order:T3,T1,T2. Reevaluate pending locks after each commit releases all holdings."
       }
     },
-    "context": "Reads require S and writes X; S locks are mutually compatible. Upgrading S to X waits for every other conflicting holder. No transaction aborts. A transaction commits immediately after its final listed request is granted; blocked requests are granted when conflicting locks release. Hold every S/X lock until commit.\n\nRequests in order:w3(M),r1(N),r2(N),w2(N),r1(M),r3(N),w3(P)"
+    "context": "Reads require S and writes X; S locks are mutually compatible. Upgrading S to X waits for every other conflicting holder. No transaction aborts. A transaction commits immediately after its final listed request is granted; blocked requests are granted when conflicting locks release. Hold every S/X lock until commit.\n\nRequests in order:\n\nw3(M), r1(N), r2(N), w2(N), r1(M), r3(N), w3(P)"
   },
   "exam:mock-final-09:11": {
     "parts": {
@@ -4357,10 +4358,10 @@
           "2c7e79c00229ea49",
           "890db2c80373102b"
         ],
-        "solution": "Without a durable commit,T1 is also a loser and A must end at7 after undo. Recovery status comes from the surviving commit log,not from whether the page happened to be old or new."
+        "solution": "Without a durable commit,T1 is also a loser and A must end at 7 after undo. Recovery status comes from the surviving commit log,not from whether the page happened to be old or new."
       }
     },
-    "context": "A durable log contains1<T1 start>,2<T1,A,7,12>,3<T1 commit>,4<T2 start>,5<T2,B,9,18>. There is no checkpoint. At crash,the durable data file has A=7 and B=18. Basic recovery repeats history then undoes losers. WAL holds. Initial A7,B9."
+    "context": "A durable log contains 1<T1 start>,2<T1,A,7,12>,3<T1 commit>,4<T2 start>,5<T2,B,9,18>. There is no checkpoint. At crash,the durable data file has A=7 and B=18. Basic recovery repeats history then undoes losers. WAL holds. Initial A7,B9."
   },
   "exam:mock-final-09:12": {
     "parts": {
@@ -4380,7 +4381,7 @@
         "sentences": [
           "f689cb1fbdd6840b"
         ],
-        "solution": "Grand distinct customers={A,B},count2. Year2025 has1,year2026 has2,summing to3 because A appears in both years. Revenue remains additive across disjoint facts;distinct customer counts do not."
+        "solution": "Grand distinct customers={A,B},count2. Year2025 has 1,year2026 has 2,summing to 3 because A appears in both years. Revenue remains additive across disjoint facts;distinct customer counts do not."
       }
     },
     "context": "A daily revenue fact joined to a complete date dimension has these(year,month,amount,customer) rows:(2025,1,10,A),(2025,2,20,A),(2026,1,30,B),(2026,2,40,A). There are no source NULLs. Compare ROLLUP(year,month),ROLLUP(month,year),and GROUPING SETS((year),(month))."
@@ -4502,10 +4503,10 @@
         "sentences": [
           "d29bddd9085601f6"
         ],
-        "solution": "Cascadeless:False. r2(B) reads w3(B); writer commit at operation 7, read at5, reader commit at6. Rigorous2PL first blocks operation 2 (w1(A)) on locks held byT2."
+        "solution": "Cascadeless:False. r2(B) reads w3(B); writer commit at operation 7, read at 5, reader commit at 6. Rigorous2PL first blocks operation 2 (w1(A)) on locks held byT2."
       }
     },
-    "context": "All reads and writes complete successfully. ri(X)/wi(X) mean reads/writes; ci commits. The schedule is:\n\nr2(A),w1(A),c1,w3(B),r2(B),c2,c3\n\nUse the latest preceding write to determine which transaction supplied a read."
+    "context": "All reads and writes complete successfully. ri(X)/wi(X) mean reads/writes; ci commits. The schedule is:\n\nr2(A), w1(A), c1, w3(B), r2(B), c2, c3\n\nUse the latest preceding write to determine which transaction supplied a read."
   },
   "exam:mock-final-10:10": {
     "parts": {
@@ -4528,7 +4529,7 @@
         "solution": "1:r1(A) granted; 2:r2(A) granted; 3:w2(B) granted; 4:w3(C) granted; 5:T1 waits for T2; 6:T3 aborts; younger requester conflicts with T1,T2; 7:r2(C) granted. Wait-die aborts a younger requester conflicting with an older holder; an older requester may wait. It can prevent a cycle before one exists."
       }
     },
-    "context": "Reads require S and writes X; S locks are mutually compatible. Upgrading S to X waits for every other conflicting holder. No transaction commits during these requests. A blocked transaction issues no further request until granted. In part(c), an aborted transaction is not restarted. T1 is oldest,T3 youngest.\n\nRequests in order:r1(A),r2(A),w2(B),w3(C),w1(B),w3(A),r2(C)"
+    "context": "Reads require S and writes X; S locks are mutually compatible. Upgrading S to X waits for every other conflicting holder. No transaction commits during these requests. A blocked transaction issues no further request until granted. In part (c), an aborted transaction is not restarted. T1 is the oldest transaction and T3 the youngest.\n\nRequests in order:\n\nr1(A), r2(A), w2(B), w3(C), w1(B), w3(A), r2(C)"
   },
   "exam:mock-final-10:11": {
     "parts": {
@@ -4536,7 +4537,7 @@
         "sentences": [
           "final-466a171d1f01fd2c"
         ],
-        "solution": "No. If committed update2 has not reached disk,starting at6 never restores A15. An active-list-only checkpoint without flush does not establish durability of prior winner pages."
+        "solution": "No. If committed update2 has not reached disk,starting at 6 never restores A15. An active-list-only checkpoint without flush does not establish durability of prior winner pages."
       },
       "b": {
         "sentences": [
@@ -4549,7 +4550,7 @@
         "sentences": [
           "c6e77acfcf0a289e"
         ],
-        "solution": "T2 is the loser. Reverse7 then5:append<T2,B,25>,<T2,B,20>,<T2 abort>. Final A15,B20. Both old T2 updates matter even though one precedes checkpoint6."
+        "solution": "T2 is the loser. Reverse7 then5:append<T2,B,25>,<T2,B,20>,<T2 abort>. Final A15,B20. Both old T2 updates matter even though one precedes checkpoint 6."
       }
     },
     "context": "This basic system writes a checkpoint active-list record WITHOUT flushing dirty pages. Initial A10,B20. Durable log:1<T1 start>,2<T1,A,10,15>,3<T1 commit>,4<T2 start>,5<T2,B,20,25>,6<checkpoint{T2}>,7<T2,B,25,30>,then crash. The durable A page may still be10. Do not apply a flushed-checkpoint shortcut;there is no ARIES dirty-page table."
@@ -4566,7 +4567,7 @@
         "sentences": [
           "62f0326ef532fa1c"
         ],
-        "solution": "Grand completed73,started120,rate73/120≈0.608333. Non-NULL detail rates0.8,0.5,1 average to23/30≈0.766667,incorrect because cohort sizes differ."
+        "solution": "Grand completed73,started120,rate73/120≈0.608333. Non-NULL detail rates0.8,0.5,1 average to 23/30≈0.766667,incorrect because cohort sizes differ."
       },
       "c": {
         "sentences": [
@@ -4599,7 +4600,7 @@
         "solution": "Independence of department and credits fails: the estimate multiplies P(dept=CS) by unconditional P(credits<30), but credits conditional on CS differ. Simply naming uniformity without explaining this product misses the correlation."
       }
     },
-    "context": "The catalog gives student:10,000 rows, V(dept_name,student)=50, tot_cred from 0 to 150; takes:100,000 rows, V(ID,takes)=10,000; course:500 rows. student.ID and course.course_id are primary keys; takes.ID and takes.course_id are non-NULL foreign keys. dept_name and tot_cred are non-NULL. Assume uniformity and independence; interpolate ranges continuously, ignoring endpoint corrections. A query selects Comp. Sci. students with tot_cred<30, joins takes on ID, then course on course_id. Show calculations."
+    "context": "The catalog contains the following statistics. student.ID and course.course_id are primary keys; takes.ID and takes.course_id are non-NULL foreign keys to them.\n\nstudent    10,000 rows    V(dept_name, student) = 50\n                         tot_cred ranges from 0 to 150\ntakes     100,000 rows    V(ID, takes) = 10,000\ncourse       500 rows\n\ndept_name and tot_cred contain no NULLs. Assume uniform distributions and independence. For credit ranges, use the continuous uniform approximation, ignoring integer endpoint corrections.\n\nA query selects Comp. Sci. students with tot_cred <= 30, joins them with takes on ID, and then joins with course on course_id."
   },
   "exam:dbcourse-quiz2-version-c:4": {
     "parts": {
@@ -4622,7 +4623,7 @@
         "solution": "Only section is sorted, costing1,200 including its final read. Read sorted takes once:16,000. Total17,200; do not add another400 for section."
       }
     },
-    "context": "A sort-merge join combines takes (16,000 blocks) and section (400 blocks) on (course_id,sec_id,semester,year), the section key. Neither input is sorted. Memory M=41 blocks. Initial runs contain at most M blocks; each merge combines at most M−1 runs. The final merge of each sort feeds the join directly and is not written to disk. Count all read/write transfers, no seeks or result writes; each problem starts with an empty buffer."
+    "context": "A sort-merge join combines takes (16,000 blocks) and section (400 blocks) on (course_id, sec_id, semester, year). These four columns form the primary key of section. Neither input is sorted on the join columns. Memory holds M = 41 blocks.\n\nRun creation sorts at most M blocks at a time. A merge pass combines at most M − 1 runs. The final merge pass of each sort feeds the join directly; its output is not written to disk."
   },
   "exam:dbcourse-quiz2-version-c:5": {
     "parts": {
@@ -4648,7 +4649,7 @@
         "solution": "39 fits in[34,49], giving[34,39,49]. Inserting44 splits this leaf, adds another separator to the already-full root and causes a root split. The result has3 node levels; height2 is also valid if counting edges."
       }
     },
-    "context": "The B+ tree has at most four child pointers per internal node and three keys per leaf. Each node occupies one block. Initial root:[34 | 64]. Linked leaves:[14,24,29] -> [34,49] -> [64,79,94]. For a leaf split, its first two keys stay in the old leaf; the rest go into a new leaf. Add to the parent a separator equal to the new leaf’s first key. Count index blocks only."
+    "context": "The B+ tree below has at most four child pointers per internal node and at most three keys per leaf. Each node occupies one block. The leaves are linked from left to right.\n\nroot:    [ 34 | 64 ]\nleaves:  [ 14, 24, 29 ] -> [ 34, 49 ] -> [ 64, 79, 94 ]"
   },
   "exam:dbcourse-quiz2-version-c:6": {
     "parts": {
@@ -4671,7 +4672,7 @@
         "solution": "Not recoverable:r3(C) reads w2(C), but c3 precedes c2. Not cascadeless:r3(B) reads w1(B) before c1, and r3(C) reads w2(C) before c2. r2(B) occurs before w1(B), so it is not a dirty read from T1."
       }
     },
-    "context": "All operations below complete successfully. ri(X)/wi(X) are reads/writes by Ti; ci commits Ti.\n\nr1(A), r2(B), w1(B), r3(B), w2(C), r3(C), w3(A), c1, c3, c2"
+    "context": "Consider this schedule. All reads and writes shown below complete successfully.\n\nr1(A), r2(B), w1(B), r3(B), w2(C), r3(C), w3(A), c1, c3, c2"
   },
   "exam:dbcourse-quiz2-version-c:7": {
     "parts": {
@@ -4694,7 +4695,7 @@
         "solution": "At4 older T1 waits for younger T2; at5 older T2 waits for younger T3. At6 the youngest requester T3 conflicts with older holders and aborts, releasing C. Wait-die aborts the younger requester, not the holders."
       }
     },
-    "context": "Reads need S locks; writes need X. An S→X upgrade is granted only if no other transaction holds a lock on that item. No lock is released during the requests, except after an abort in part(c). Requests:\n\n1:r1(A), 2:r2(A), 3:w3(C), 4:w1(A), 5:r2(C), 6:w3(A)"
+    "context": "Transactions use shared locks for reads and exclusive locks for writes. A shared lock is upgraded before a write, and the upgrade is granted only when no other transaction holds a lock on that item. No lock is released during the requests below, except when a transaction is aborted in part (c).\n\nrequest   1       2       3       4       5       6\n          r1(A)   r2(A)   w3(C)   w1(A)   r2(C)   w3(A)"
   },
   "exam:dbcourse-quiz2-version-c:10": {
     "parts": {
@@ -4711,7 +4712,7 @@
         "solution": "In(student_id,course_id,tutor_id), tutor_id→course_id violates BCNF because tutor_id does not determine student_id. Splitting into(tutor_id,course_id) and(student_id,tutor_id) loses local enforcement of student_id,course_id→tutor_id. The student_id→student_name FD remains preserved in its own relation."
       }
     },
-    "context": "Consider the1NF relation tutoring(student_id,student_name,course_id,tutor_id,tutor_email), with exactly these dependencies and their implications:\n tutor_id -> course_id,tutor_email\n student_id,course_id -> tutor_id\n student_id -> student_name\nCandidate keys are{student_id,course_id} and{student_id,tutor_id}. Show closures or dependency arguments."
+    "context": "Consider this 1NF relation:\n\ntutoring(student_id, student_name, course_id, tutor_id, tutor_email)\n\nIts dependencies are:\n\n• tutor_id → course_id, tutor_email.\n• student_id, course_id → tutor_id.\n• student_id → student_name.\n\nAssume no other dependencies except those implied above. The candidate keys are {student_id, course_id} and {student_id, tutor_id}."
   },
   "exam:dbcourse-quiz2-version-c:11": {
     "parts": {
@@ -4735,7 +4736,7 @@
         "solution": "Prime attributes are A,B,C; non-prime are D,E. Proper key subsets A,B,C determine no non-prime attribute, so there is no partial-key dependency of D/E and 2NF holds. D→E violates3NF because D is not a superkey and E is non-prime. C→A has a prime RHS and does not by itself violate3NF."
       }
     },
-    "context": "Let R=(A,B,C,D,E) be in 1NF with AB→CD, C→A and D→E. Assume no other dependencies except implications."
+    "context": "Let R = (A, B, C, D, E) be in 1NF. The dependencies are AB → CD, C → A and D → E; assume no other dependencies except those implied by them."
   },
   "cp:7:L07-p016": {
     "parts": {

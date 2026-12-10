@@ -1,5 +1,5 @@
 import {hasSubparts,questionParts,partProgress,unitAccess} from '../subpart-model.mjs?v=subparts-20261210d';
-import {SubpartController} from '../subpart-controller.mjs?v=subparts-20261210d';
+import {SubpartController} from '../subpart-controller.mjs?v=paper-fidelity-20261210';
 import {packWritten} from '../written-parts.mjs?v=checkpoint-20261207';
 export function createDatabaseSubparts({core,courses,exams,catalog,support,state,save,render,optionBank}){
  const descriptors=new Map();

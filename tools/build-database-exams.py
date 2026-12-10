@@ -1,6 +1,7 @@
 """Build the 10 mock and 2 original exam papers from visible source text."""
 import json
 import re
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -73,6 +74,9 @@ for i in range(1,13):
             q['referenceSql']=sql
     assert sum(q['points'] for q in questions)==54
     exams.append({'id':eid,'title':f'Final Paper {i-10}' if original else f'模拟试卷 {i:02}', 'minutes':120,'points':54,'pages':question_pages,'solutionPages':answer_pages,'schema':shared,'family':'hospital' if i==11 else 'bike' if i==12 else 'university','questions':questions})
+
+fidelity=runpy.run_path(str(ROOT/'tools/apply-database-paper-fidelity.py'))
+for e in exams:fidelity['restore_paper'](e)
 
 (DEST/'exams.json').write_text(json.dumps({'version':1,'exams':exams},ensure_ascii=False,separators=(',',':')))
 print('Verified 12 exams, 156 questions, 36 runnable reference SQL queries and 120 True/False statements.')

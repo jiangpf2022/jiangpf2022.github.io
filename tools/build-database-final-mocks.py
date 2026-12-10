@@ -313,6 +313,9 @@ for exam in bank['exams']:
  for q in exam['questions']:
   if q['kind']=='written':
    q['scopeBasis']={'knowledgeTopics':q['topicIds'],'references':[{'id':t['id'],'title':t['title'],'reference':t['reference']} for t in read('content.json')['topics'] if t['id'] in q['topicIds']],'teacherAnalogue':[{'paper':'Final Paper 1','question':q['id']},{'paper':'Final Paper 2','question':q['id']}],'boundary':'Required Lectures 1–10; use only the named classroom principles and the question’s explicit assumptions.'}
+fidelity=runpy.run_path(str(ROOT/'tools/apply-database-paper-fidelity.py'))
+for e in bank['coursePapers']:fidelity['restore_paper'](e)
+for e in bank['exams']:fidelity['polish_mock'](e)
 assert len(bank['exams'])==10 and len(bank['coursePapers'])==1
 assert len(bank['evidence'])==141
 raw=json.dumps(bank,ensure_ascii=False,indent=2)+'\n'

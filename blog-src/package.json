@@ -27,7 +27,8 @@
     "test:practice-access": "node ../tools/test-practice-access.mjs",
     "test:option-analysis": "node ../tools/test-option-analysis.mjs",
     "test:reading-impact": "node ../tools/test-reading-impact.mjs",
-    "test:subparts": "node ../tools/test-subparts.mjs"
+    "test:subparts": "node ../tools/test-subparts.mjs",
+    "test:paper-fidelity": "node ../tools/test-paper-fidelity.mjs"
   },
   "hexo": {
     "version": "7.2.0"
