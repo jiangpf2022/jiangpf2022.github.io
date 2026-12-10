@@ -3,12 +3,12 @@
   const KEY = 'coms-w4111-final-review-v1';
   const $ = (selector) => document.querySelector(selector);
   const escape = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  let data, sourceData, scopeModule, state, route, searchTimer, toastTimer, examModule, checkpointModule, mistakeModule, schemaModule, writtenModule, evidenceModule, evidence, accessModule, refreshModule, analysisModule, optionBank, readingModule, readingTargets;
+  let data, sourceData, scopeModule, state, route, searchTimer, toastTimer, examModule, checkpointModule, mistakeModule, schemaModule, writtenModule, evidenceModule, evidence, accessModule, refreshModule, analysisModule, optionBank, readingModule, readingTargets, partModel, partAdapter, partSupport, partRuntime;
   let wrongFilter = 'all';
   const drafts = {};
   const drillQuestions = new Map();
   const revealedSolutions = new Set();
-  const emptyState = () => ({version:1, answers:{}, read:{}, bookmarks:{}, notes:{}, pages:{}, written:{}, exams:{}, checkpoints:{}, mistakePractice:null, last:{mode:'study',topic:'001'}, lastPage:1});
+  const emptyState = () => ({version:1, answers:{}, read:{}, bookmarks:{}, notes:{}, pages:{}, written:{}, exams:{}, checkpoints:{}, mistakePractice:null, partPractice:{}, last:{mode:'study',topic:'001'}, lastPage:1});
   const sectionList = [
     ...Array.from({length:11}, (_,i) => ({id:`drill-${i+1}`, title:`专项训练 ${String(i+1).padStart(2,'0')}`, pages:[58+i], kind:'drill'})),
     ...Array.from({length:10}, (_,i) => ({id:`mock-${i+1}`, title:`模拟试卷 ${String(i+1).padStart(2,'0')}`, pages:Array.from({length:5},(_,j)=>69+i*5+j), kind:'mock'})),
@@ -51,6 +51,7 @@
     for (const [key,value] of Object.entries(input.written || {})) {
       if (/^drill-\d{1,2}-\d{1,2}$/.test(key) && object(value) && typeof value.text === 'string' && value.text.length <= 240000) result.written[key] = {text:value.text,submitted:value.submitted===true};
     }
+    result.partPractice=partModel.restorePartPractice(input.partPractice);
     result.exams=examModule.validateRecords(input.exams);
     result.checkpoints=checkpointModule.validateRecords(input.checkpoints);
     result.mistakePractice=mistakeModule.validate(input.mistakePractice,mistakeModule.entries(data,result,checkpointModule.list(),examModule.all()));
@@ -91,30 +92,30 @@
   function mistakes() { return data.topics.flatMap(t=>t.questions.map(q=>({q,t}))).filter(({q})=>state.answers[q.id]?.wasWrong); }
   function renderStats() {
     const {topics:topicTotal,questions:questionTotal,answered,read}=scopeModule.reviewTotals(data,state);
-    const checkpointAnswered=checkpointModule.list().reduce((n,c)=>n+c.questions.filter(q=>state.checkpoints[c.lesson]?.entries[q.id]?.history.length).length,0);
+    const checkpointAnswered=checkpointModule.list().reduce((n,c)=>n+partRuntime.courseProgress(c).done,0);
     const checkpointWrong=checkpointModule.wrongEntries(state.checkpoints);
     const examWrong=examModule.wrongEntries(state.exams);
-    const wrong = mistakes().filter(({q})=>!latest(q.id)?.correct).length+checkpointWrong.filter(x=>!x.entry.history.at(-1)?.correct).length+examWrong.filter(x=>!x.entry.corrected).length;
-    const checkpointTotal=checkpointModule.list().reduce((n,c)=>n+c.questions.length,0);
-    const examProgress=examModule.progressTotals(state.exams),papers=examProgress.papers,mocks=examProgress['mock-papers'];
+    const wrong = mistakes().filter(({q})=>!latest(q.id)?.correct).length+checkpointWrong.filter(x=>!(x.entry.corrected??x.entry.history.at(-1)?.correct)).length+examWrong.filter(x=>!x.entry.corrected).length;
+    const checkpointTotal=checkpointModule.list().reduce((n,c)=>n+partRuntime.courseProgress(c).total,0);
+    const examProgress=examModule.progressTotals(state.exams,state.partPractice),papers=examProgress.papers,mocks=examProgress['mock-papers'];
     $('#stats').innerHTML = [
       [read,topicTotal,'已读知识点'],
       [answered,questionTotal,'知识点随堂题已答'],
-      [checkpointAnswered,checkpointTotal,'课后测验已答'],
-      [papers.done,papers.total,'试卷已答',papers.papers+' 套 · '+papers.percent+'%'],
-      [mocks.done,mocks.total,'模拟卷已答',mocks.papers+' 套 · '+mocks.percent+'%'],
+      [checkpointAnswered,checkpointTotal,'课后测验小题已答'],
+      [papers.done,papers.total,'试卷小题已答',papers.papers+' 套 · '+papers.percent+'%'],
+      [mocks.done,mocks.total,'模拟卷小题已答',mocks.papers+' 套 · '+mocks.percent+'%'],
       [wrong,null,'待复习错题']
     ].map(([n,total,label,detail])=>`<div class="stat"><strong>${n}</strong><small>${total===null?'题':'/ '+total}</small><label>${label}${detail?' · '+detail:''}</label>${total!==null?`<div class="track" role="progressbar" aria-label="${label}" aria-valuenow="${n}" aria-valuemin="0" aria-valuemax="${total}"><i style="width:${100*n/total}%"></i></div>`:''}</div>`).join('');
     $('#mistake-count').textContent = mistakes().length+checkpointWrong.length+examWrong.length;
   }
   function topicLink(t) {
     const practiced = t.questions.every(q=>latest(q.id));
-    const errors=mistakeRecords().filter(e=>e.topicIds.includes(t.id)).reduce((n,e)=>n+e.wrongCount,0);
+    const errors=mistakeRecords().filter(e=>e.topicIds.includes(t.id)).reduce((n,e)=>n+(e.topicWrongCounts?.[t.id]??e.wrongCount),0);
     return `<button class="topic-link ${route.mode==='study'&&route.topic===t.id?'active':''}" data-topic="${t.id}" ${route.mode==='study'&&route.topic===t.id?'aria-current="true"':''}><span class="topic-id">${t.id}</span><span>${escape(t.title)}</span>${state.read[t.id]?'<span class="read-indicator" title="已读">✓</span>':practiced?'<span class="read-indicator" title="三题已作答">●</span>':''}${errors?`<span class="wrong-badge">错 ${errors} 次</span>`:''}</button>`;
   }
   function gate(keys,fallback=[]){return accessModule.accessState(state.read,accessModule.requiredTopics(evidence,keys,fallback));}
-  function examAccess(exam,q){return gate(q?[`exam:${exam.id}:${q.id}`]:exam.questions.map(q=>`exam:${exam.id}:${q.id}`),q?.topicIds??[]);}
-  function checkpointAccess(c,q){return gate(q?[`cp:${c.lesson}:${q.id}`]:c.questions.map(q=>`cp:${c.lesson}:${q.id}`),q?.relatedTopics??[]);}
+  function examAccess(exam,q){return partRuntime.examAccess(exam,q);}
+  function checkpointAccess(c,q){return partRuntime.checkpointAccess(c,q);}
   function optionExplain(key){return analysisModule.optionAnalysisMarkup(optionBank,key,{submitted:true});}
   function coreAccess(q){return gate(['core:'+q.id],[q.id.split('-')[0]]);}
   function entryAccess(e){return e.type==='core'?coreAccess(e.q):e.type==='cp'?checkpointAccess(e.c,e.q):examAccess(e.exam,e.q);}
@@ -128,10 +129,10 @@
       return;
     }
     const expanded = new Set([...$('#directory').querySelectorAll('details[open]')].map(el=>el.dataset.lesson));
-    $('#directory').innerHTML = (route.mode==='exam'?examModule.navigationMarkup(route.exam,state.exams,examAccess):'')+data.lessons.map(l=>{
+    $('#directory').innerHTML = (route.mode==='exam'?examModule.navigationMarkup(route.exam,state.exams,examAccess,state.partPractice):'')+data.lessons.map(l=>{
       const ts=data.topics.filter(t=>t.lesson===l.id), current=topicById(route.topic);
-      const cp=checkpointModule.list().find(c=>c.lesson===l.id),done=cp.questions.filter(q=>state.checkpoints[l.id]?.entries[q.id]?.history.length).length;
-      return `<details data-lesson="${l.id}" ${expanded.has(String(l.id))||route.mode==='study'&&current?.lesson===l.id||route.mode==='checkpoint'&&route.lesson===l.id?'open':''}><summary><span class="lesson-index">L${String(l.id).padStart(2,'0')}</span>${escape(l.title)}</summary>${ts.map(topicLink).join('')}<button class="section-link checkpoint-lesson-link" data-checkpoint-lesson="${l.id}">Checkpoint Quiz · ${done} / ${cp.questions.length} 题<span class="unlock-progress">${accessModule.unlockLabel(checkpointAccess(cp,null))}</span></button></details>`;
+      const cp=checkpointModule.list().find(c=>c.lesson===l.id),cpProgress=partRuntime.courseProgress(cp),done=cpProgress.done;
+      return `<details data-lesson="${l.id}" ${expanded.has(String(l.id))||route.mode==='study'&&current?.lesson===l.id||route.mode==='checkpoint'&&route.lesson===l.id?'open':''}><summary><span class="lesson-index">L${String(l.id).padStart(2,'0')}</span>${escape(l.title)}</summary>${ts.map(topicLink).join('')}<button class="section-link checkpoint-lesson-link" data-checkpoint-lesson="${l.id}">Checkpoint Quiz · ${done} / ${cpProgress.total} 小题<span class="unlock-progress">${accessModule.unlockLabel(checkpointAccess(cp,null))}</span></button></details>`;
     }).join('') + `<div class="directory-section"><p>专项练习</p>${sectionList.filter(s=>s.kind==='drill').map(s=>sectionButton(s,escape(data.pages[s.pages[0]-1].text.split('\n').filter(x=>x.trim())[1]||s.title))).join('')}</div>${examModule.catalogue().map(group=>`<div class="directory-section" data-exam-group="${group.id}"><p>${escape(group.title)} · ${group.exams.length} 套</p>${group.exams.map(e=>`<button class="section-link ${route.mode==='exam'&&route.exam===e.id?'active':''}" data-source-exam="${e.id}">${escape(e.title)} · ${e.questions.length} 题<span class="unlock-progress">${accessModule.unlockLabel(examAccess(e,null))}</span></button>`).join('')}</div>`).join('')}<div class="directory-section"><p>附录</p>${sectionList.filter(s=>['coverage','all'].includes(s.kind)).map(s=>sectionButton(s,s.title)).join('')}</div>`;
   }
   function sectionButton(s,title) { return `<button class="section-link ${route.section===s.id&&['reader','pdf'].includes(route.mode)||route.mode==='exam'&&route.exam===s.id?'active':''}" data-section="${s.id}">${title}</button>`; }
@@ -165,16 +166,17 @@
   }
   function explain(key){return evidenceModule.explanationLinks(evidence,key);}
   function mappedMistakes(rows){return evidenceModule.evidenceEntries(evidence,rows).map(e=>{
+   const canonical=state.partPractice?.[e.id];
+   if(canonical){const detail=partModel.subpartMistakeEvidence(evidence,e.id,Object.fromEntries(Object.entries(canonical.parts).map(([id,r])=>[id,r.wrongCount])));if(detail)return {...e,...detail};}
    if(e.type!=='exam'||!['tf','composite','choice'].includes(e.q.kind))return e;
-   const s=state.exams[e.exam.id],partCounts=s.mistakes[e.q.id]?.partWrongCounts,targets={};
-   const identified=e.q.statements??e.q.subparts??[{id:'answer'}];
+   const s=state.exams[e.exam.id],partCounts=s.mistakes[e.q.id]?.partWrongCounts,targets={},identified=e.q.statements??e.q.subparts??[{id:'answer'}];
    for(const st of identified){const n=partCounts?.[st.id]??(s.submittedAt&&e.q.kind==='tf'&&s.answers[e.q.id]?.[st.id]!==e.q.answers[st.id]?1:0);for(const id of evidence.questions[e.id]?.parts?.[st.id]??[])targets[id]=Math.max(targets[id]??0,n);}
    return {...e,sentenceWrongCounts:targets,wrongPartIds:identified.filter(st=>(partCounts?.[st.id]??(s.submittedAt&&e.q.kind==='tf'&&s.answers[e.q.id]?.[st.id]!==e.q.answers[st.id]?1:0))>0).map(st=>st.id)};
   });}
   function mistakeRecords(){return mappedMistakes(mistakeModule.entries(data,state,checkpointModule.list(),examModule.all()));}
   function renderMistakes() {
-    if(state.mistakePractice){mistakeModule.mount({root:$('#view'),core:data,state,courses:checkpointModule.list(),exams:examModule.all(),explain,mapEntries:mappedMistakes,optionExplain:e=>optionExplain(e.type==='core'?e.q.id:e.id),access:entryAccess,lock:e=>locked(entryAccess(e),e.q),onSave:()=>{save();renderStats();renderDirectory();},onExit:()=>{state.mistakePractice=null;save();render();},onTopic:topic=>go({mode:'study',topic,q:''})});return;}
-    const all=mistakes(), pending=all.filter(({q})=>!latest(q.id)?.correct), items=wrongFilter==='pending'?pending:all,cpWrong=checkpointModule.wrongEntries(state.checkpoints),examWrong=examModule.wrongEntries(state.exams),allCount=all.length+cpWrong.length+examWrong.length,pendingCount=pending.length+cpWrong.filter(x=>!x.entry.history.at(-1)?.correct).length+examWrong.filter(x=>!x.entry.corrected).length;
+    if(state.mistakePractice){mistakeModule.mount({root:$('#view'),core:data,state,courses:checkpointModule.list(),exams:examModule.all(),explain,mapEntries:mappedMistakes,partsMarkup:e=>partRuntime.descriptors.has(e.id)?partRuntime.markup(e.id,{onlyWrong:true}):'',optionExplain:e=>optionExplain(e.type==='core'?e.q.id:e.id),access:entryAccess,lock:e=>locked(entryAccess(e),e.q),onSave:()=>{save();renderStats();renderDirectory();},onExit:()=>{state.mistakePractice=null;save();render();},onTopic:topic=>go({mode:'study',topic,q:''})});return;}
+    const all=mistakes(), pending=all.filter(({q})=>!latest(q.id)?.correct), items=wrongFilter==='pending'?pending:all,cpWrong=checkpointModule.wrongEntries(state.checkpoints),examWrong=examModule.wrongEntries(state.exams),allCount=all.length+cpWrong.length+examWrong.length,pendingCount=pending.length+cpWrong.filter(x=>!(x.entry.corrected??x.entry.history.at(-1)?.correct)).length+examWrong.filter(x=>!x.entry.corrected).length;
     $('#view').innerHTML=`${mistakeModule.summaryMarkup(mistakeRecords(),data.topics)}<section class="list-card"><h2>错题记录</h2><p class="help">保留每道题的作答历史。重做答对后仍留在这里，标记为「已纠正」。</p><div class="tabs"><button data-wrong-filter="all" aria-pressed="${wrongFilter==='all'}">全部错题 ${allCount}</button><button data-wrong-filter="pending" aria-pressed="${wrongFilter==='pending'}">待复习 ${pendingCount}</button></div>${items.length?items.map(({q,t})=>{
       const h=state.answers[q.id].history, last=h.at(-1);
       return `<div class="list-row"><div><span class="badge">知识点 ${t.id} · Q${q.id.split('-')[1]}</span> <span class="${last.correct?'status-fixed':'status-wrong'}">${last.correct?'✓ 已纠正':'待复习'}</span><p lang="en">${escape(q.prompt)}</p><small>累计答错 ${state.answers[q.id].wrongCount} 次 · 最近作答 ${escape(new Date(last.at).toLocaleString('zh-CN'))}</small><details class="history"><summary>查看 ${h.length} 次作答记录</summary><ul>${[...h].reverse().map(a=>`<li>${escape(new Date(a.at).toLocaleString('zh-CN'))} · 选择 ${a.choice} · ${a.correct?'正确':'错误'}</li>`).join('')}</ul></details></div><button data-practice="${q.id}">重新练习</button></div>`;
@@ -212,24 +214,25 @@
     if(route.mode==='study') renderStudy();
     else if(route.mode==='mistakes') renderMistakes();
     else if(route.mode==='bookmarks') renderBookmarks();
-    else if(route.mode==='exam')examModule.mount({root:$('#view'),examId:route.exam,questionId:route.examQuestion,records:state.exams,explain,optionExplain:(e,q)=>optionExplain(`exam:${e.id}:${q.id}`),access:examAccess,lock:(e,q)=>locked(examAccess(e,q),q),onQuestion:id=>go({examQuestion:id},false),onChange:records=>{state.exams=records;save();renderStats();renderDirectory();}});
-    else if(route.mode==='checkpoint')checkpointModule.mount({root:$('#view'),lesson:route.lesson,index:route.cpIndex,records:state.checkpoints,read:state.read,explain,optionExplain:(c,q)=>optionExplain(`cp:${c.lesson}:${q.id}`),access:checkpointAccess,lock:(c,q)=>locked(checkpointAccess(c,q),q),topicNotes:id=>evidenceModule.notesMarkup(evidence,id,mistakeRecords()),onChange:records=>{state.checkpoints=records;if(route.lesson&&records[route.lesson])route.cpIndex=records[route.lesson].current;state.last={...route};history.replaceState(null,'',`#${new URLSearchParams(route)}`);save();renderStats();renderDirectory();},onCourse:lesson=>go({mode:'study',topic:data.topics.find(t=>t.lesson===lesson).id,q:''}),onNavigate:lesson=>go({mode:'checkpoint',lesson,cpIndex:'',q:''})});
+    else if(route.mode==='exam')examModule.mount({root:$('#view'),examId:route.exam,questionId:route.examQuestion,records:state.exams,partRecords:state.partPractice,explain,partsMarkup:(e,q)=>partRuntime.descriptors.has(`exam:${e.id}:${q.id}`)?partRuntime.markup(`exam:${e.id}:${q.id}`):'',partScore:(e,q,s)=>partRuntime.score(e,q,s),optionExplain:(e,q)=>optionExplain(`exam:${e.id}:${q.id}`),access:examAccess,lock:(e,q)=>locked(examAccess(e,q),q),onQuestion:id=>go({examQuestion:id},false),onChange:records=>{state.exams=records;save();renderStats();renderDirectory();}});
+    else if(route.mode==='checkpoint')checkpointModule.mount({root:$('#view'),lesson:route.lesson,index:route.cpIndex,records:state.checkpoints,read:state.read,explain,unitProgress:c=>partRuntime.courseProgress(c),partsMarkup:(c,q)=>partRuntime.descriptors.has(`cp:${c.lesson}:${q.id}`)?`<article class="exam-question">${schemaModule.checkpointSchemaMarkup(q)}${partRuntime.markup(`cp:${c.lesson}:${q.id}`)}</article>`:'',optionExplain:(c,q)=>optionExplain(`cp:${c.lesson}:${q.id}`),access:checkpointAccess,lock:(c,q)=>locked(checkpointAccess(c,q),q),topicNotes:id=>evidenceModule.notesMarkup(evidence,id,mistakeRecords()),onChange:records=>{state.checkpoints=records;if(route.lesson&&records[route.lesson])route.cpIndex=records[route.lesson].current;state.last={...route};history.replaceState(null,'',`#${new URLSearchParams(route)}`);save();renderStats();renderDirectory();},onCourse:lesson=>go({mode:'study',topic:data.topics.find(t=>t.lesson===lesson).id,q:''}),onNavigate:lesson=>go({mode:'checkpoint',lesson,cpIndex:'',q:''})});
     else renderReader();
     $('#view').setAttribute('aria-busy','false');
   }
-  document.addEventListener('sentence-mistake-open',event=>{const id=event.detail;if(!data||!mistakeRecords().some(e=>e.id===id))return;state.mistakePractice={ids:[id],index:0,done:{},drafts:{},results:{}};save();go({mode:'mistakes',q:''});});
+  document.addEventListener('sentence-mistake-open',event=>{const id=event.detail;if(!data||!mistakeRecords().some(e=>e.id===id))return;state.mistakePractice={ids:[id],index:0,done:{},drafts:{},results:{}};partRuntime.reopenWrong(id);save();go({mode:'mistakes',q:''});});
   document.addEventListener('click',(event)=>{
     if(!data) return;
     const el=event.target.closest('button,a[data-page]'); if(!el||el.disabled) return;
+    if(partRuntime?.handle(event))return;
     if(el.dataset.impactRead){state.read[el.dataset.impactRead]=true;save();render();return;}
     if(el.dataset.impactTarget){const target=readingTargets.find(t=>t.key===el.dataset.impactTarget);if(target)go(target.mode==='checkpoint'?{mode:'checkpoint',lesson:target.group,cpIndex:'',q:''}:{mode:'exam',exam:target.group,examQuestion:undefined,q:''});return;}
     if(el.dataset.examQuestion){go({mode:'exam',exam:el.dataset.paper,examQuestion:+el.dataset.examQuestion,q:''});return;}
     if(el.dataset.explanationSentence){go({mode:'study',topic:el.dataset.explanationTopic,q:''});requestAnimationFrame(()=>evidenceModule.focusSentence(el.dataset.explanationSentence));return;}
-    if(el.hasAttribute('data-mistake-start')){const queue=mistakeModule.start(mistakeRecords(),$('#mistake-scope')?.value||'pending',$('#mistake-topic')?.value||'all');if(!queue){toast('筛选范围没有待刷错题，可选择所有历史错题');return;}state.mistakePractice=queue;save();render();return;}
+    if(el.hasAttribute('data-mistake-start')){const queue=mistakeModule.start(mistakeRecords(),$('#mistake-scope')?.value||'pending',$('#mistake-topic')?.value||'all');if(!queue){toast('筛选范围没有待刷错题，可选择所有历史错题');return;}state.mistakePractice=queue;for(const id of queue.ids)partRuntime.reopenWrong(id);save();render();return;}
     if(el.dataset.weakTopic){go({mode:'study',topic:el.dataset.weakTopic,q:''});return;}
     if(el.dataset.topic) { event.preventDefault(); go({mode:'study',topic:el.dataset.topic,q:''}); }
     if(el.dataset.view) go(el.dataset.view==='pdf'?{mode:'pdf',section:'all',page:state.lastPage,q:''}:el.dataset.view==='checkpoint'?{mode:'checkpoint',lesson:0,cpIndex:'',q:''}:{mode:el.dataset.view,q:''});
-    if(el.dataset.examPractice){const [exam,id]=el.dataset.examPractice.split(':');go({mode:'exam',exam,examQuestion:+id,q:''});}
+    if(el.dataset.examPractice){const [exam,id]=el.dataset.examPractice.split(':');partRuntime.reopenWrong(`exam:${exam}:${id}`);go({mode:'exam',exam,examQuestion:+id,q:''});}
     if(el.dataset.checkpointLesson)go({mode:'checkpoint',lesson:Number(el.dataset.checkpointLesson),cpIndex:'',q:''});
     if(el.dataset.checkpointPractice){const [lesson,index]=el.dataset.checkpointPractice.split(':').map(Number),q=checkpointModule.list().find(c=>c.lesson===lesson).questions[index],entry=state.checkpoints[lesson].entries[q.id];entry.reviewing=true;entry.draft=Object.keys(q.choices).length?[]:'';save();go({mode:'checkpoint',lesson,cpIndex:index,q:''});}
     if(el.dataset.page) { event.preventDefault(); go({mode:'pdf',section:'all',page:Number(el.dataset.page),q:''}); }
@@ -253,7 +256,9 @@
       const a=document.createElement('a');a.href=url;a.download=`COMS-W4111-progress-${[new Date().getFullYear(),String(new Date().getMonth()+1).padStart(2,'0'),String(new Date().getDate()).padStart(2,'0')].join('-')}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('进度备份已导出');
     }
   });
+  document.addEventListener('input',event=>partRuntime?.handle(event));
   document.addEventListener('change',(event)=>{
+    if(partRuntime?.handle(event))return;
     const el=event.target;
     if(el.matches('.question input[type=radio]')) { const form=el.closest('form');if(!coreAccess(questionById(form.dataset.question)).unlocked)return;drafts[form.dataset.question]=el.value;form.querySelector('button[type=submit]').disabled=false;form.querySelectorAll('.option').forEach(o=>o.classList.toggle('chosen',o.contains(el))); }
     if(el.id==='page-select') go({page:Number(el.value),q:''});
@@ -288,19 +293,20 @@
     try {
       const response=await fetch('./content.json');if(!response.ok)throw new Error('复习内容暂时无法载入');sourceData=await response.json();
       scopeModule=await import('./review-scope.mjs?v=required-20261209a');data=scopeModule.requiredContent(sourceData);
-      examModule=await import('./exam.mjs?v=zh-options-20261209b');await examModule.initialise();
-      checkpointModule=await import('./checkpoint.mjs?v=zh-options-20261209b');await checkpointModule.initialise(data);
-      mistakeModule=await import('./mistake-practice.mjs?v=zh-options-20261209b');
+      examModule=await import('./exam.mjs?v=subparts-20261210d');await examModule.initialise();
+      checkpointModule=await import('./checkpoint.mjs?v=subparts-20261210d');await checkpointModule.initialise(data);
+      mistakeModule=await import('./mistake-practice.mjs?v=subparts-20261210d');
       schemaModule=await import('./schema.mjs?v=zh-options-20261209b');
       writtenModule=await import('../written-parts.mjs?v=papers-20261208b');
       evidenceModule=await import('../sentence-attention.mjs?v=bilingual-20261208a');
       const er=await fetch('./sentence-evidence.json?v=papers-20261208b');if(!er.ok)throw new Error('复习索引加载失败');evidence=scopeModule.requiredEvidence(await er.json(),data);
       const zr=await fetch('./knowledge-zh.json?v=bilingual-20261208a');if(!zr.ok)throw new Error('中文译文加载失败');evidence=evidenceModule.withTranslations(evidence,await zr.json());
-      accessModule=await import('../access-gates.mjs?v=practice-gates-20261209');refreshModule=await import('./final-refresh.mjs?v=zh-options-20261209b');evidence=refreshModule.mergeFinalEvidence(evidence,examModule.refreshBank());
-      analysisModule=await import('../option-analysis.mjs?v=zh-options-20261209b');const ar=await fetch('./option-analysis.json?v=zh-options-20261209b');if(!ar.ok)throw new Error('中文选项解析加载失败');optionBank=await ar.json();
-      readingModule=await import('../reading-impact.mjs?v=reading-impact-20261209');readingTargets=readingModule.databaseReadingCollections(checkpointModule.list(),examModule.list(),evidence);
+      accessModule=await import('../access-gates.mjs?v=subparts-20261210d');refreshModule=await import('./final-refresh.mjs?v=zh-options-20261209b');evidence=refreshModule.mergeFinalEvidence(evidence,examModule.refreshBank());
+      analysisModule=await import('../option-analysis.mjs?v=subparts-20261210d');const ar=await fetch('./option-analysis.json?v=zh-options-20261209b');if(!ar.ok)throw new Error('中文选项解析加载失败');optionBank=await ar.json();
+      readingModule=await import('../reading-impact.mjs?v=subparts-20261210d');partModel=await import('../subpart-model.mjs?v=subparts-20261210d');partAdapter=await import('./subpart-practice.mjs?v=subparts-20261210d');const sr=await fetch('./subpart-support.json?v=subparts-20261210d');if(!sr.ok)throw new Error('小问考点索引加载失败');partSupport=await sr.json();evidence=partModel.withSubpartSupport(evidence,partSupport,'database');readingTargets=readingModule.databaseReadingCollections(checkpointModule.list(),examModule.list(),evidence,partSupport);
       state=emptyState();
       try { const stored=localStorage.getItem(KEY);if(stored)state=validState(JSON.parse(stored)); } catch {toast('无法读取已保存进度，可尝试导入之前的备份。');}
+      partRuntime=partAdapter.createDatabaseSubparts({core:data,courses:checkpointModule.list(),exams:examModule.all(),catalog:evidence,support:partSupport,state:()=>state,save:()=>{save();renderStats();renderDirectory();},render,optionBank});
       evidenceModule.installSentencePopovers();
       route=sanitizeRoute(location.hash.length>1?Object.fromEntries(new URLSearchParams(location.hash.slice(1))):state.last);
       render();

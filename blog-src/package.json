@@ -26,7 +26,8 @@
     "test:database-final-refresh": "node ../tools/test-database-final-refresh.mjs",
     "test:practice-access": "node ../tools/test-practice-access.mjs",
     "test:option-analysis": "node ../tools/test-option-analysis.mjs",
-    "test:reading-impact": "node ../tools/test-reading-impact.mjs"
+    "test:reading-impact": "node ../tools/test-reading-impact.mjs",
+    "test:subparts": "node ../tools/test-subparts.mjs"
   },
   "hexo": {
     "version": "7.2.0"

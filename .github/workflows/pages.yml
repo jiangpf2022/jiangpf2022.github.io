@@ -58,6 +58,7 @@ jobs:
           npm run test:practice-access
           npm run test:option-analysis
           npm run test:reading-impact
+          npm run test:subparts
           npm run clean
           npm run build
 

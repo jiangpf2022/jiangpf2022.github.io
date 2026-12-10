@@ -1,3 +1,4 @@
+import {hasSubparts} from '../subpart-model.mjs?v=subparts-20261210d';
 import {isObjective,valuesOf,packObjective,objectiveErrors,objectiveScore,objectiveComplete,objectiveMarkup} from './exam-objective.mjs?v=papers-20261208b';
 import {examSchemaMarkup} from './schema.mjs?v=final-practice-20261209';
 import {writtenMarkup,writtenComplete,packWritten,unpackWritten} from '../written-parts.mjs?v=checkpoint-20261207';
@@ -17,10 +18,15 @@ export function catalogue(){
  const order=['original-1','original-2','dbcourse-final-online','dbcourse-midterm2-paper-1','dbcourse-midterm2-paper-2','dbcourse-midterm2-online','dbcourse-quiz2-version-c'];
  return [{id:'papers',title:'试卷',exams:exams.filter(e=>!e.id.startsWith('mock-')).sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id))},{id:'mock-papers',title:'模拟卷',exams:exams.filter(e=>e.id.startsWith('mock-'))}];
 }
-export function progressTotals(records={}){
+const unitIds=q=>q.kind==='tf'?q.statements.map(p=>p.id):hasSubparts(q)?q.subparts.map(p=>p.id):['answer'];
+export function paperProgress(exam,record={},partRecords={}){
+ const total=exam.questions.reduce((n,q)=>n+unitIds(q).length,0);
+ const done=exam.questions.reduce((n,q)=>{const p=partRecords[`exam:${exam.id}:${q.id}`];return n+(p?unitIds(q).filter(id=>p.parts[id]?.submitted).length:submitted(q,record)?unitIds(q).length:0);},0);
+ return {done,total};
+}
+export function progressTotals(records={},partRecords={}){
  return Object.fromEntries(catalogue().map(group=>{
-  const total=group.exams.reduce((n,e)=>n+e.questions.length,0);
-  const done=group.exams.reduce((n,e)=>n+e.questions.filter(q=>submitted(q,records[e.id])).length,0);
+  const progress=group.exams.map(e=>paperProgress(e,records[e.id],partRecords)),total=progress.reduce((n,p)=>n+p.total,0),done=progress.reduce((n,p)=>n+p.done,0);
   return [group.id,{done,total,papers:group.exams.length,percent:total?Math.round(1000*done/total)/10:0}];
  }));
 }
@@ -52,12 +58,12 @@ function run(examId,questionId,sql) {
 }
 export const gradePracticeSQL=(examId,questionId,sql)=>run(examId,questionId,sql);
 export const answered=(q,s)=>isObjective(q)?objectiveComplete(q,s.answers[q.id]):q.kind==='written'?writtenComplete(q,s.answers[q.id]):!!s.answers[q.id]?.trim();
-export function navigationMarkup(examId,records,access){
+export function navigationMarkup(examId,records,access,partRecords={}){
  const exam=all().find(e=>e.id===examId);if(!exam)return '';
- const s=records[exam.id]??{},g=access(exam,null),done=exam.questions.filter(q=>submitted(q,s)).length;
- return `<section class="paper-question-nav"><h3>本卷题目 · 练习模式</h3><p class="paper-progress">解锁进度 ${g.percent}%（${g.count}/${g.total} 知识点）<br>已提交 ${done}/${exam.questions.length} 题</p>${exam.questions.map(q=>{const a=access(exam,q),complete=submitted(q,s);return `<button class="paper-question-link ${q.id===(s.current??1)?'active':''} ${a.unlocked?'':'locked'}" data-exam-question="${q.id}" data-paper="${exam.id}" aria-label="Q${q.id} ${a.unlocked?q.title:'未解锁'}${complete?'，已提交':''}"><b>Q${q.id}</b><span class="q-title">${esc(q.title)}</span><span class="q-state">${a.unlocked?complete?'✓':s.answers?.[q.id]?'✎':'○':'🔒'}</span></button>`;}).join('')}</section>`;
+ const s=records[exam.id]??{},g=access(exam,null),{done,total}=paperProgress(exam,s,partRecords);
+ return `<section class="paper-question-nav"><h3>本卷题目 · 练习模式</h3><p class="paper-progress">解锁进度 ${g.percent}%（${g.count}/${g.total} ${g.unit??'知识点'}）<br>已提交 ${done}/${total} 小题</p>${exam.questions.map(q=>{const a=access(exam,q),complete=submitted(q,s);return `<button class="paper-question-link ${q.id===(s.current??1)?'active':''} ${a.unlocked?'':'locked'}" data-exam-question="${q.id}" data-paper="${exam.id}" aria-label="Q${q.id} ${a.unlocked?q.title:'未解锁'}${complete?'，已提交':''}"><b>Q${q.id}</b><span class="q-title">${esc(q.title)}</span><span class="q-state">${a.unlocked?complete?'✓':a.total>1?a.count+'/'+a.total+' 可做':s.answers?.[q.id]?'✎':'○':'🔒'}</span></button>`;}).join('')}</section>`;
 }
-export function mount({root,examId,questionId,records,onChange,explain=()=>'',access=()=>({unlocked:true,percent:100,count:0,total:0}),lock=()=>'',onQuestion,optionExplain=()=>''}){
+export function mount({root,examId,questionId,records,onChange,explain=()=>'',access=()=>({unlocked:true,percent:100,count:0,total:0}),lock=()=>'',onQuestion,partRecords={},optionExplain=()=>'',partsMarkup=()=>'',partScore=()=>null}){
  unmount();const token=active,exam=all().find(e=>e.id===examId)||exams[0];
  const s=records[exam.id]??=( {answers:{},sqlResults:{},manual:{},mistakes:{},startedAt:null,submittedAt:null,current:1,submittedQuestions:{}} );
  s.submittedQuestions??={};s.mistakes??={};s.current=exam.questions.some(q=>q.id===questionId)?questionId:s.current??1;
@@ -73,6 +79,7 @@ export function mount({root,examId,questionId,records,onChange,explain=()=>'',ac
   return `<div class="answer-feedback ${r.score===4?'':'wrong'}"><strong>SQL 评分 ${r.score}/4 · ${r.cases.filter(c=>c.pass).length}/4 组数据通过</strong>${r.error?`<p>${esc(r.error)}</p>`:''}<ul>${r.cases.map(c=>`<li>${c.pass?'✓':'×'} ${esc(c.name)}${c.error?`<pre>${esc(c.error)}</pre>`:''}${!c.pass&&!c.error?`<details><summary>结果对照</summary><p>预期 ${c.expectedCount} 行；实际 ${c.actualCount} 行</p><pre>预期：${esc(JSON.stringify(c.expected))}\n实际：${esc(JSON.stringify(c.actual))}</pre></details>`:''}</li>`).join('')}</ul></div>`;
  }
  function questionMarkup(q){
+  const split=partsMarkup(exam,q);if(split)return `<article class="exam-question" id="exam-q-${q.id}"><header><span class="badge">Q${q.id} · ${q.points} 分</span><h3>${esc(q.title)}</h3></header>${q.scopeBasis?`<details class="scope-basis"><summary>考点依据 · 前十课范围</summary><ul>${q.scopeBasis.references.map(t=>`<li><button class="small-button" data-topic="${t.id}">§${t.id} ${esc(t.title)}</button> · ${esc(t.reference)}</li>`).join('')}</ul><p>题型参照：Final Paper 1 / 2 · Q${q.id}。</p></details>`:''}${examSchemaMarkup(exam,q)}${split}</article>`;
   if(!access(exam,q).unlocked)return lock(exam,q);
   const a=s.answers[q.id],done=submitted(q,s);
   let controls;
@@ -82,9 +89,9 @@ export function mount({root,examId,questionId,records,onChange,explain=()=>'',ac
  }
  function render(){
   if(active!==token)return;
-  const q=exam.questions.find(q=>q.id===s.current)??exam.questions[0],g=access(exam,null),done=exam.questions.filter(q=>submitted(q,s)).length;
-  const autos=exam.questions.filter(q=>submitted(q,s)).reduce((n,q)=>n+(isObjective(q)?objectiveScore(q,s.answers[q.id]):q.kind==='sql'?s.sqlResults[q.id]?.score??0:s.manual[q.id]??0),0);
-  root.innerHTML=`<section class="exam-mode"><header class="exam-cover"><div class="eyebrow">PRACTICE MODE · COMS W4111</div><h2>${esc(exam.title)}</h2><p>逐题练习 · ${exam.questions.length} 道题 · ${exam.points??exam.questions.reduce((n,q)=>n+q.points,0)} 分。左侧选题，逐题提交后查看解析。</p><div class="practice-progress-summary"><span>${g.unlocked?'🔓':'🔒'} 解锁进度 ${g.percent}%（${g.count}/${g.total} 知识点）</span><span>已提交 ${done}/${exam.questions.length} 题</span><span>已评分 ${autos} 分（含自评）</span></div>${exam.description?`<p class="${g.unlocked?'help':'locked-description'}">${esc(exam.description)}</p>`:''}<label for="exam-select">选择试卷</label><select id="exam-select">${!exams.some(e=>e.id===exam.id)?`<option value="${exam.id}">历史作答 · ${esc(exam.title)}</option>`:''}${catalogue().map(group=>`<optgroup label="${group.title}">${group.exams.map(e=>`<option value="${e.id}" ${e.id===exam.id?'selected':''}>${esc(e.title)} · 解锁 ${access(e,null).percent}%</option>`).join('')}</optgroup>`).join('')}</select></header><div class="exam-progress"><div class="track" role="progressbar" aria-label="试卷答题进度" aria-valuemin="0" aria-valuemax="${exam.questions.length}" aria-valuenow="${done}"><i style="width:${100*done/exam.questions.length}%"></i></div><nav aria-label="试卷题号">${exam.questions.map(q=>`<button data-jump-question="${q.id}" class="${q.id===s.current?'current':''} ${access(exam,q).unlocked?'':'locked'} ${submitted(q,s)?'filled':''}">${access(exam,q).unlocked?'':'🔒'}${q.id}</button>`).join('')}</nav></div>${questionMarkup(q)}<footer class="paper-practice-controls"><button data-jump-question="${q.id-1}" ${q.id===1?'disabled':''}>上一题</button><button data-jump-question="${q.id+1}" ${q.id===exam.questions.length?'disabled':''}>下一题</button></footer></section>`;
+  const q=exam.questions.find(q=>q.id===s.current)??exam.questions[0],g=access(exam,null),{done,total}=paperProgress(exam,s,partRecords);
+  const autos=exam.questions.filter(q=>submitted(q,s)||partScore(exam,q,s)!==null).reduce((n,q)=>n+(partScore(exam,q,s)??(isObjective(q)?objectiveScore(q,s.answers[q.id]):q.kind==='sql'?s.sqlResults[q.id]?.score??0:s.manual[q.id]??0)),0);
+  root.innerHTML=`<section class="exam-mode"><header class="exam-cover"><div class="eyebrow">PRACTICE MODE · COMS W4111</div><h2>${esc(exam.title)}</h2><p>逐题练习 · ${exam.questions.length} 道大题 · ${total} 小题 · ${exam.points??exam.questions.reduce((n,q)=>n+q.points,0)} 分。左侧选题，逐题提交后查看解析。</p><div class="practice-progress-summary"><span>${g.unlocked?'🔓':'🔒'} 解锁进度 ${g.percent}%（${g.count}/${g.total} ${g.unit??'知识点'}）</span><span>已提交 ${done}/${total} 小题</span><span>已评分 ${autos} 分（含自评）</span></div>${exam.description?`<p class="${g.unlocked?'help':'locked-description'}">${esc(exam.description)}</p>`:''}<label for="exam-select">选择试卷</label><select id="exam-select">${!exams.some(e=>e.id===exam.id)?`<option value="${exam.id}">历史作答 · ${esc(exam.title)}</option>`:''}${catalogue().map(group=>`<optgroup label="${group.title}">${group.exams.map(e=>`<option value="${e.id}" ${e.id===exam.id?'selected':''}>${esc(e.title)} · 解锁 ${access(e,null).percent}%</option>`).join('')}</optgroup>`).join('')}</select></header><div class="exam-progress"><div class="track" role="progressbar" aria-label="试卷答题进度" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${done}"><i style="width:${100*done/total}%"></i></div><nav aria-label="试卷题号">${exam.questions.map(q=>`<button data-jump-question="${q.id}" class="${q.id===s.current?'current':''} ${access(exam,q).unlocked?'':'locked'} ${submitted(q,s)?'filled':''}">${access(exam,q).unlocked?'':'🔒'}${q.id}</button>`).join('')}</nav></div>${questionMarkup(q)}<footer class="paper-practice-controls"><button data-jump-question="${q.id-1}" ${q.id===1?'disabled':''}>上一题</button><button data-jump-question="${q.id+1}" ${q.id===exam.questions.length?'disabled':''}>下一题</button></footer></section>`;
  }
  function jump(id){if(!exam.questions.some(q=>q.id===id))return;s.current=id;save();if(onQuestion)onQuestion(id);else render();}
  root.addEventListener('click',async event=>{

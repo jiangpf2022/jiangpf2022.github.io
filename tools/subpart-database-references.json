@@ -1,0 +1,305 @@
+{
+  "exam:original-1:5": {
+    "a": "H+=HFGJK and (FG)+=FGHJK. Neither F nor G alone expands to all attributes, so FG is minimal; H is a singleton key. No attribute set avoiding H and FG can derive either determinant, so the complete key list is H and FG.",
+    "b": "The strongest form is 2NF. Prime attributes are F, G and H.",
+    "c": "Neither proper subset of FG determines a non-prime attribute, so 2NF holds. J→K violates 3NF: J+=JK is not a superkey and K is non-prime. Primeness must be judged over all candidate keys."
+  },
+  "exam:original-1:6": {
+    "a": "Write P=patient_id,C=campaign,D=dose_date,H=home_clinic,N=nurse,T=nurse_phone. PC+=PCDHNT; P+=PH; HC+=HCNT; N+=NT. PC is a superkey, while P, HC and N are not; the last three given FDs violate BCNF.",
+    "b": "First P→H splits PCDHNT into PH and PCDNT. In the remaining relation N→T is the first contained violating FD: split into NT and PCDN. PC is a key of PCDN; final PH, NT, PCDN are BCNF.",
+    "c": "Each intersection determines one component: P for PH and N for NT, proving both splits lossless. HC→N is not preserved. Instead split N→T, then HC→N, then P→H, yielding NT, HCN, PH, PCD; all four original dependencies are locally preserved and every component is BCNF."
+  },
+  "exam:original-1:9": {
+    "a": "T1→T2 is caused by w1(P) before r2(P). T1→T3 is caused by w1(Q) before r3(Q) and w3(Q). The reads on R do not conflict.",
+    "b": "The graph is acyclic. Its complete topological orders are T1,T2,T3 and T1,T3,T2.",
+    "c": "r2(P) reads w1(P), but c2 precedes c1, violating recoverability. If T1 aborts, T2 depends on its uncommitted value and must also roll back; this is impossible through ordinary cascading rollback because T2 has already committed."
+  },
+  "exam:original-1:10": {
+    "a": "Request 3 r3(A) is granted because shared locks coexist. Request 4 w1(A) waits for T2 and T3. Request 5 r2(C) waits for T3. Request 6 w3(B) is granted on free B.",
+    "b": "After request 5 the wait-for edges are T1→T2, T1→T3 and T2→T3. There is no directed cycle, so no deadlock.",
+    "c": "Request 6 completes T3; c3 releases C and A. Request 5 then completes T2, whose c2 releases A and finally grants request 4. Commit order is T3,T2,T1. Request 5 is released by c3; request 4 finally by c2."
+  },
+  "exam:original-2:5": {
+    "a": "KL+=KLMNP; M+=MKLNP; NP+=NPKLM. K+=K,L+=L,N+=N,P+=P. KL, M and NP are minimal and form the complete candidate-key list.",
+    "b": "BCNF. Every given nontrivial determinant KL, M or NP is a superkey; every implied nontrivial FD also has a superkey determinant.",
+    "c": "M is itself a candidate key, so M→NP does not violate 3NF or BCNF. An attribute being outside one selected key KL does not make it non-prime; candidate keys and primeness must be checked over the full set."
+  },
+  "exam:original-2:6": {
+    "a": "S is extraneous in QS→T because Q→S lets Q alone reach T. Replace it with Q→T. Remove Q→U as redundant via Q→S→U, and combine the Q dependencies. A canonical cover is {Q→ST,S→U,UV→W}.",
+    "b": "QV is the unique candidate key. Q and V never occur on right-hand sides, so both are mandatory, and (QV)+=QSTUVW.",
+    "c": "Generate QST, SU and UVW from the canonical cover. None contains QV, so add QV. Every cover FD is locally checkable, preserving all original dependencies; the key-containing 3NF synthesis guarantees losslessness."
+  },
+  "exam:dbcourse-midterm2-online:11": {
+    "a": "Remove book_id→author_name because book_id→author_id→author_name implies it. Use {book_id→title,author_id,publisher; author_id→author_name; publisher→pub_city}.",
+    "b": "Use (book_id,title,author_id,publisher), (author_id,author_name) and (publisher,pub_city). Every cover FD is contained in one fragment and the first fragment contains the original key book_id, so key-containing 3NF synthesis is lossless."
+  },
+  "exam:dbcourse-midterm2-paper-1:10": {
+    "a": "V and W occur on no FD right-hand side and therefore are mandatory in every key. (VW)+=VWXYZ, so VW is the only minimal key.",
+    "b": "1NF, assuming the stated atomic relation.",
+    "c": "V→Y violates 2NF: V is a proper subset of candidate key VW and Y is non-prime. Thus the relation fails 2NF and cannot reach 3NF or BCNF."
+  },
+  "exam:dbcourse-midterm2-paper-2:10": {
+    "a": "flight_id and crew_id never occur on right-hand sides, so every key contains both. Their closure reaches all attributes through the three FDs; the pair is the only candidate key.",
+    "b": "1NF, assuming atomic attributes.",
+    "c": "flight_id→departs is a partial dependency of non-prime departs on a proper subset of the key. crew_id→crew_name is another valid witness. Either suffices to disprove 2NF."
+  },
+  "cp:7:L07-p016": {
+    "a": "Under the stated one-data-block-per-match assumption, index cost is height+matches=3+30=33 transfers, compared with a 1,000-block scan. Choose the index in this block-count model.",
+    "b": "The index costs 3+3,000=3,003 transfers; a scan costs 1,000, so choose the scan. Random-access time would make the index relatively less attractive still.",
+    "c": "Solve 3+t=1,000: the tie is t=997 matching rows. The index has fewer block transfers for t<997 and the scan for t>997, under the specified cache and access assumptions."
+  },
+  "cp:7:L07-p026": {
+    "a": "Tuple nested-loop with student outside costs b_student+n_student*b_takes=100+5,000*400=2,000,100 transfers, omitting output writes.",
+    "b": "With takes outside, cost=400+10,000*100=1,000,400 transfers, less than 2,000,100. This tuple-loop choice depends on outer tuple count and inner block count, not only on which relation has fewer blocks."
+  },
+  "cp:7:L07-p033": {
+    "a": "Initial sorted runs=ceil(400/21)=20.",
+    "b": "Merge fan-in=M−1=20; all 20 initial runs fit in one merge pass.",
+    "c": "Run generation reads and writes 400 blocks: 800. The final merge reads 400 and its output write is excluded: 400. Total=1,200 transfers."
+  },
+  "cp:7:L07-p043": {
+    "a": "Omitting final answer writes, materialization reads 1,000 source blocks, writes 50 intermediate blocks, and reads those 50 for projection: 1,100 transfers.",
+    "b": "Pipelining passes each selected tuple directly to projection, so only the 1,000-block source scan is required. It saves the 50-block intermediate write and 50-block reread: 100 transfers."
+  },
+  "cp:8:L08-p006": {
+    "a": "Reserve one input and one output frame; M−2=40 frames hold outer blocks. ceil(500/40)=13 outer chunks, so the full inner relation is scanned 13 times.",
+    "b": "Total=500+13*2,400=31,700 block transfers, excluding output writes."
+  },
+  "cp:8:L08-p015": {
+    "a": "Initial runs=ceil(1,800/16)=113. Merge fan-in=M−1=15.",
+    "b": "113 runs become ceil(113/15)=8 and then 1: two merge passes. Initial run generation costs 3,600, the nonfinal merge 3,600, and final merge read 1,800 without its write. Total=9,000 transfers."
+  },
+  "cp:9:L09-p005": {
+    "a": "r1(X) before w2(X) gives T1→T2 on X; r2(Y) before w3(Y) gives T2→T3 on Y; r3(Z) before w1(Z) gives T3→T1 on Z.",
+    "b": "The three edges form T1→T2→T3→T1, so the schedule is not conflict serializable and has no equivalent serial order.",
+    "c": "All three reads see initial values: no transaction reads another transaction’s write. The recoverability and cascadelessness conditions therefore hold vacuously. In fact strictness holds too; these properties do not imply conflict serializability."
+  },
+  "cp:9:L09-p013": {
+    "a": "w4(Y) gets X(Y); r2(X) and r3(X) get compatible S(X). r3(Y) waits for T4; w1(X) waits for T2 and T3; r2(Y) waits for T4. No releases occur.",
+    "b": "Wait-for edges are T3→T4, T1→T2, T1→T3 and T2→T4. There is no directed cycle, hence no deadlock in this request prefix.",
+    "c": "Under wait-die, each conflicting requester is older than its holder: T3 waits for T4, T1 waits for T2/T3, and T2 waits for T4. Nobody dies. The same waits remain because the problem specifies no commits or releases."
+  },
+  "cp:9:L09-p022": {
+    "a": "With uniform regions and independent continuous-uniform age, selectivity=(1/4)*(63−18)/(78−18)=3/16. Estimated listeners=56,000*3/16=10,500.",
+    "b": "Jazz tracks=2,400/40=60. FK–PK estimates give play⋈Jazz about 1,680,000/40=42,000 rows, versus play⋈selected listeners about 1,680,000*(10,500/56,000)=315,000. Join Jazz first; the subsequent final estimate is 42,000*(10,500/56,000)=7,875.",
+    "c": "The Jazz intermediate is 420,000 rather than 42,000: ten times the estimate. Uniform genre counts in track do not imply uniform frequencies of genres in play. Jazz tracks are referenced disproportionately often; the foreign key alone does not justify uniform referencing frequencies."
+  },
+  "exam:mock-1:5": {
+    "a": "AB+=ABCD; C+=BCD; D+=BD; AE+=AEFG; F+=FG. ABE+=ABCDEFG, closures after removing one attribute: BE+=BE,AE+=AEFG,AB+=ABCD; ACE+=ABCDEFG, closures after removing one attribute: CE+=BCDE,AE+=AEFG,AC+=ABCD; ADE+=ABCDEFG, closures after removing one attribute: DE+=BDE,AE+=AEFG,AD+=ABCD. Candidate keys: ABE, ACE, ADE;",
+    "b": "Prime attributes: ABCDE. Highest normal form: 1NF.",
+    "c": "AE→F is a partial dependency of a non-prime attribute on a candidate key, violates 2NF."
+  },
+  "exam:mock-1:6": {
+    "a": "Reduction: B in AB→C is extraneous: A+ contains C; A→D is redundant: after temporarily removing it, A+ still contains D. Canonical cover: {A→BC; B→D; DE→C};",
+    "b": "Candidate keys: AE.",
+    "c": "Generate X∪Y for each FD and remove contained schemas. No generated schema contains a full key; add AE. Result: ABC, BD, CDE, AE. Each cover FD can be checked in a component, preserving dependencies. The key-containing synthesis guarantees losslessness."
+  },
+  "exam:mock-1:8": {
+    "a": "p=1/800, q=1/5. OR=n(p+q-pq)≈48,240, NOT=n(1-q)≈192,000."
+  },
+  "exam:mock-1:9": {
+    "a": "Edges: T1→T2(A); T1→T3(C).",
+    "b": "Acyclic; all topological orders: T1→T2→T3, T1→T3→T2.",
+    "c": "Read-from relationships: r2(A)←T1; r3(C)←T1. Not recoverable: r2(A) reads from T1, c2<c1; Not cascadeless: r2(A) reads T1 before c1; Not strict: r2(A) precedes c1."
+  },
+  "exam:mock-1:10": {
+    "a": "Ordinary locking: 1 granted; 2 granted; 3 granted; 4 T1 waits for T2; 5 T3 waits for T1; 6 T2 waits for T3.",
+    "b": "Final wait-for edges: T1→T2, T3→T1, T2→T3; cycle, deadlock.",
+    "c": "wait-die: 1 granted; 2 granted; 3 granted; 4 T1 waits for T2; 5 T3 is younger than holder T1, abort; 6 granted. Final wait-for edges: T1→T2; acyclic, no deadlock."
+  },
+  "exam:mock-2:5": {
+    "a": "AB+=ABCDE; C+=ACD; D+=AD; BC+=ABCDE. AB+=ABCDE, closures after removing one attribute: B+=B,A+=A; BC+=ABCDE, closures after removing one attribute: C+=ACD,B+=B; BD+=ABCDE, closures after removing one attribute: D+=AD,B+=B. Candidate keys: AB, BC, BD;",
+    "b": "Prime attributes: ABCD. Highest normal form: 3NF.",
+    "c": "No 3NF-violating FD; C→A has a nonsuperkey determinant but a prime RHS, violates BCNF."
+  },
+  "exam:mock-2:6": {
+    "a": "A+=ABC (violates BCNF); B+=BC (violates BCNF); CD+=CDE (violates BCNF).",
+    "b": "Split ABCDE on A→B into AB and ACDE; Split ACDE on CD→E into CDE and ACD; Split ACD on A→C into AC and AD. Final components: AB, CDE, AC, AD. Each intersection determines the first component, so every split is lossless. Under projected FDs, each nontrivial determinant is a superkey.",
+    "c": "Not preserved: B→C. Alternative order: Split ABCDE on CD→E into CDE and ABCD; Split ABCD on B→C into BC and ABD; Split ABD on A→B into AB and AD; Final: CDE, BC, AB, AD, all dependencies preserved."
+  },
+  "exam:mock-2:9": {
+    "a": "Edges: T1→T3(C); T2→T3(A).",
+    "b": "Acyclic; all topological orders: T1→T2→T3, T2→T1→T3.",
+    "c": "Read-from relationships: r3(C)←T1. recoverable (every reader commits after its writer); cascadeless; strict."
+  },
+  "exam:mock-2:10": {
+    "a": "Ordinary locking: 1 granted; 2 granted; 3 granted; 4 granted; 5 T2 waits for T3; 6 T3 waits for T1,T2.",
+    "b": "Final wait-for edges: T2→T3, T3→T1, T3→T2; cycle, deadlock.",
+    "c": "wound-wait: 1 granted; 2 granted; 3 granted; 4 granted; 5 T2 is older; wounds T3; 5 granted; 6 skip T3 (aborted). Final wait-for edges: none; acyclic, no deadlock."
+  },
+  "exam:mock-3:5": {
+    "a": "A+=AB; BC+=BCD; D+=CD; DE+=CDEF; F+=EF. ACE+=ABCDEF, closures after removing one attribute: CE+=CE,AE+=ABE,AC+=ABCD; ACF+=ABCDEF , closures after removing one attribute: CF+=CEF,AF+=ABEF,AC+=ABCD; ADE+=ABCDEF, closures after removing one attribute: DE+=CDEF,AE+=ABE,AD+=ABCD; ADF+=ABCDEF, closures after removing one attribute: DF+=CDEF,AF+=ABEF,AD+=ABCD. Candidate keys: ACE, ACF, ADE, ADF;",
+    "b": "Prime attributes: ACDEF. Highest normal form: 1NF.",
+    "c": "A→B is a partial dependency of a non-prime attribute on a candidate key, violates 2NF."
+  },
+  "exam:mock-3:6": {
+    "a": "Reduction: B in AB→D is extraneous: A+ contains D; A→E is redundant: after temporarily removing it, A+ still contains E. Canonical cover: {A→BD; D→E; B→E; EF→C};",
+    "b": "Candidate keys: AF.",
+    "c": "Generate X∪Y for each FD and remove contained schemas. No generated schema contains a full key; add AF. Result: ABD, DE, BE, CEF, AF. Each cover FD can be checked in a component, preserving dependencies. The key-containing synthesis guarantees losslessness."
+  },
+  "exam:mock-3:8": {
+    "a": "p=1/880, q=1/7. OR=n(p+q-pq)≈41,423.38, NOT=n(1-q)≈246,857.14."
+  },
+  "exam:mock-3:9": {
+    "a": "Edges: T1→T2(A); T1→T3(B); T2→T1(B); T2→T3(A).",
+    "b": "There is a cycle, so not conflict serializable.",
+    "c": "Read-from relationships: r3(A)←T2; r3(B)←T1. Recoverable (every reader commits after its writer); cascadeless; strict."
+  },
+  "exam:mock-3:10": {
+    "a": "Ordinary locking: 1 granted; 2 granted; 3 granted; 4 T1 waits for T2; 5 T2 waits for T3; 6 T3 waits for T1.",
+    "b": "Final wait-for edges: T1→T2, T2→T3, T3→T1; cycle, deadlock.",
+    "c": "wait-die: 1 granted; 2 granted; 3 granted; 4 T1 waits for T2; 5 T2 waits for T3; 6 T3 is younger than holder T1, abort; T2 pending request granted. Final wait-for edges: T1→T2; acyclic, no deadlock."
+  },
+  "exam:mock-4:5": {
+    "a": "AB+=ABCDE; C+=ABCDE; BC+=ABCDE; D+=DE; E+=DE. C+=ABCDE, closures after removing one attribute: ∅+=∅; AB+=ABCDE, closures after removing one attribute: B+=B,A+=A. Candidate keys: C, AB;",
+    "b": "Prime attributes: ABC. Highest normal form: 2NF.",
+    "c": "No partial dependency; D→E has a nonsuperkey determinant and a non-prime RHS, violates 3NF."
+  },
+  "exam:mock-4:6": {
+    "a": "AB+=ABCDEF (does not violate BCNF); A+=AD (violates BCNF); DC+=CDEF (violates BCNF); E+=EF (violates BCNF).",
+    "b": "Split ABCDEF on A→D into AD and ABCEF; Split ABCEF on E→F into EF and ABCE; Split ABCE on AC→E into ACE and ABC. Final components: AD, EF, ACE, ABC. Each intersection determines the first component, so every split is lossless. Under projected FDs, each nontrivial determinant is a superkey.",
+    "c": "Not preserved: CD→E. Alternative order: Split ABCDEF on E→F into EF and ABCDE; Split ABCDE on DC→E into CDE and ABCD; Split ABCD on A→D into AD and ABC; Final: EF, CDE, AD, ABC, all dependencies preserved."
+  },
+  "exam:mock-4:9": {
+    "a": "Edges: T1→T2(A); T2→T3(B).",
+    "b": "Acyclic; all topological orders: T1→T2→T3.",
+    "c": "Read-from relationships: r2(A)←T1; r3(B)←T2. recoverable (every reader commits after its writer); Not cascadeless: r2(A) reads T1 before c1; r3(B) reads T2 before c2; Not strict: r2(A) precedes c1; r3(B) precedes c2."
+  },
+  "exam:mock-4:10": {
+    "a": "Ordinary locking: 1 granted; 2 granted; 3 granted; 4 T1 waits for T2; 5 T2 waits for T3; 6 T3 waits for T1.",
+    "b": "Final wait-for edges: T1→T2, T2→T3, T3→T1; cycle, deadlock.",
+    "c": "wound-wait: 1 granted; 2 granted; 3 granted; 4 T1 is older; wounds T2; 4 granted; 5 skip T2 (aborted); 6 T3 waits for T1. Final wait-for edges: T3→T1; acyclic, no deadlock."
+  },
+  "exam:mock-5:5": {
+    "a": "AB+=ABC; C+=BC; AD+=ADEF; E+=DEF; F+=DF. ABD+=ABCDEF, closures after removing one attribute: BD+=BD,AD+=ADEF,AB+=ABC; ABE+=ABCDEF, closures after removing one attribute: BE+=BDEF,AE+=ADEF,AB+=ABC; ABF+=ABCDEF, closures after removing one attribute: BF+=BDF,AF+=ADEF,AB+=ABC; ACD+=ABCDEF, closures after removing one attribute: CD+=BCD,AD+=ADEF,AC+=ABC; ACE+=ABCDEF, closures after removing one attribute: CE+=BCDEF,AE+=ADEF,AC+=ABC; ACF+=ABCDEF, closures after removing one attribute: CF+=BCDF,AF+=ADEF,AC+=ABC. Candidate keys: ABD, ABE, ABF, ACD, ACE, ACF;",
+    "b": "Prime attributes: ABCDEF. Highest normal form: 3NF.",
+    "c": "No 3NF-violating FD; C→B has a nonsuperkey determinant but a prime RHS, violates BCNF."
+  },
+  "exam:mock-5:6": {
+    "a": "AB+=ABCDE (does not violate BCNF); C+=BC (violates BCNF); A+=ADE (violates BCNF); D+=DE (violates BCNF).",
+    "b": "Split ABCDE on C→B into BC and ACDE; Split ACDE on A→D into AD and ACE; Split ACE on A→E into AE and AC. Final components: BC, AD, AE, AC. Each intersection determines the first component, so every split is lossless. Under projected FDs, each nontrivial determinant is a superkey.",
+    "c": "Not preserved: AB→C; D→E. Alternative order: Split ABCDE on D→E into DE and ABCD; Split ABCD on A→D into AD and ABC; Split ABC on C→B into BC and AC; Final: DE, AD, BC, AC, not preserved: AB→C."
+  },
+  "exam:mock-5:8": {
+    "a": "p=1/960, q=1/9. OR=n(p+q-pq)≈37,644.44, NOT=n(1-q)≈298,666.67."
+  },
+  "exam:mock-5:9": {
+    "a": "Edges: T1→T2(B); T3→T2(A).",
+    "b": "Acyclic; all topological orders: T1→T3→T2, T3→T1→T2.",
+    "c": "Read-from relationships: r2(B)←T1. recoverable (every reader commits after its writer); cascadeless; strict."
+  },
+  "exam:mock-5:10": {
+    "a": "Ordinary locking: 1 granted; 2 granted; 3 granted; 4 T1 waits for T2,T3; 5 T2 waits for T1; 6 granted.",
+    "b": "Final wait-for edges: T1→T2, T1→T3, T2→T1; cycle, deadlock.",
+    "c": "wait-die: 1 granted; 2 granted; 3 granted; 4 T1 waits for T2,T3; 5 T2 is younger than holder T1, abort; 6 granted. Final wait-for edges: T1→T3; acyclic, no deadlock."
+  },
+  "exam:mock-6:5": {
+    "a": "A+=ABC; D+=DE; E+=DE; BD+=ABCDEF; F+=ABCF. AD+=ABCDEF, closures after removing one attribute: D+=DE,A+=ABC; AE+=ABCDEF, closures after removing one attribute: E+=DE,A+=ABC; BD+=ABCDEF, closures after removing one attribute: D+=DE,B+=B; BE+=ABCDEF, closures after removing one attribute: E+=DE,B+=B; DF+=ABCDEF, closures after removing one attribute: F+=ABCF,D+=DE; EF+=ABCDEF, closures after removing one attribute: F+=ABCF,E+=DE. Candidate keys: AD, AE, BD, BE, DF, EF;",
+    "b": "Prime attributes: ABDEF. Highest normal form: 1NF.",
+    "c": "A→C is a partial dependency of a non-prime attribute on a candidate key, violates 2NF."
+  },
+  "exam:mock-6:6": {
+    "a": "Reduction: B in AB→D is extraneous: A+ contains D; A→E is redundant: after temporarily removing it, A+ still contains E. Canonical cover: {A→BCD; D→E; EF→C};",
+    "b": "Candidate keys: AF.",
+    "c": "Generate X∪Y for each FD and remove contained schemas. No generated schema contains a full key; add AF. Result: ABCD, DE, CEF, AF. Each cover FD can be checked in a component, preserving dependencies. The key-containing synthesis guarantees losslessness."
+  },
+  "exam:mock-6:9": {
+    "a": "Edges: T1→T3(A); T2→T3(B).",
+    "b": "Acyclic; all topological orders: T1→T2→T3, T2→T1→T3.",
+    "c": "Read-from relationships: r3(A)←T1; r3(B)←T2. Not recoverable: r3(B) reads from T2, c3<c2; Not cascadeless: r3(B) reads T2 before c2; Not strict: r3(B) precedes c2."
+  },
+  "exam:mock-6:10": {
+    "a": "Ordinary locking: 1 granted; 2 granted; 3 granted; 4 granted; 5 T3 waits for T1; 6 T1 waits for T2,T3.",
+    "b": "Final wait-for edges: T3→T1, T1→T2, T1→T3; cycle, deadlock.",
+    "c": "wound-wait: 1 granted; 2 granted; 3 granted; 4 granted; 5 T3 waits for T1; 6 T1 is older; wounds T2,T3; 6 granted. Final wait-for edges: none; acyclic, no deadlock."
+  },
+  "exam:mock-7:5": {
+    "a": "AB+=ABC; C+=ABC; D+=DE; E+=DE. CD+=ABCDE, closures after removing one attribute: D+=DE,C+=ABC; CE+=ABCDE, closures after removing one attribute: E+=DE,C+=ABC; ABD+=ABCDE, closures after removing one attribute: BD+=BDE,AD+=ADE,AB+=ABC; ABE+=ABCDE, closures after removing one attribute: BE+=BDE,AE+=ADE,AB+=ABC. Candidate keys: CD, CE, ABD, ABE;",
+    "b": "Prime attributes: ABCDE. Highest normal form: 3NF.",
+    "c": "No 3NF-violating FD; C→A has a nonsuperkey determinant but a prime RHS, violates BCNF."
+  },
+  "exam:mock-7:6": {
+    "a": "A+=ABCD (violates BCNF); B+=BCD (violates BCNF); C+=CD (violates BCNF); AE+=ABCDE (does not violate BCNF).",
+    "b": "Split ABCDE on A→B into AB and ACDE; Split ACDE on C→D into CD and ACE; Split ACE on A→C into AC and AE. Final components: AB, CD, AC, AE. Each intersection determines the first component, so every split is lossless. Under projected FDs, each nontrivial determinant is a superkey.",
+    "c": "Not preserved: B→C. Alternative order: Split ABCDE on C→D into CD and ABCE; Split ABCE on B→C into BC and ABE; Split ABE on A→B into AB and AE; Final: CD, BC, AB, AE, all dependencies preserved."
+  },
+  "exam:mock-7:8": {
+    "a": "p=1/1040, q=1/11. OR=n(p+q-pq)≈35,244.76, NOT=n(1-q)≈349,090.91."
+  },
+  "exam:mock-7:9": {
+    "a": "Edges: T1→T2(C); T2→T3(D); T3→T1(C).",
+    "b": "There is a cycle, so not conflict serializable.",
+    "c": "Read-from relationships: r2(C)←T1; r3(D)←T2. recoverable (every reader commits after its writer); cascadeless; strict."
+  },
+  "exam:mock-7:10": {
+    "a": "Ordinary locking: 1 granted; 2 granted; 3 granted; 4 T1 waits for T3; 5 T2 waits for T1; 6 T3 waits for T2.",
+    "b": "Final wait-for edges: T1→T3, T2→T1, T3→T2; cycle, deadlock.",
+    "c": "wait-die: 1 granted; 2 granted; 3 granted; 4 T1 waits for T3; 5 T2 is younger than holder T1, abort; 6 granted. Final wait-for edges: T1→T3; acyclic, no deadlock."
+  },
+  "exam:mock-8:5": {
+    "a": "AB+=ABCD; C+=ABCD; D+=ABCD; E+=EF; F+=EF. CE+=ABCDEF, closures after removing one attribute: E+=EF,C+=ABCD; CF+=ABCDEF, closures after removing one attribute: F+=EF,C+=ABCD; DE+=ABCDEF, closures after removing one attribute: E+=EF,D+=ABCD; DF+=ABCDEF, closures after removing one attribute: F+=EF,D+=ABCD; ABE+=ABCDEF, closures after removing one attribute: BE+=BEF,AE+=AEF,AB+=ABCD; ABF+=ABCDEF, closures after removing one attribute: BF+=BEF,AF+=AEF,AB+=ABCD. Candidate keys: CE, CF, DE, DF, ABE, ABF;",
+    "b": "Prime attributes: ABCDEF. Highest normal form: 3NF.",
+    "c": "No 3NF-violating FD; C→A has a nonsuperkey determinant but a prime RHS, violates BCNF."
+  },
+  "exam:mock-8:6": {
+    "a": "Reduction: A in AD→E is extraneous: D+ contains E. Canonical cover: {AB→C; A→D; D→E; CE→F};",
+    "b": "Candidate keys: AB.",
+    "c": "Generate X∪Y for each FD and remove contained schemas. A generated schema already contains a candidate key, so no extra relation is needed. Result: ABC, AD, DE, CEF. Each cover FD can be checked in a component, preserving dependencies. The key-containing synthesis guarantees losslessness."
+  },
+  "exam:mock-8:9": {
+    "a": "Edges: T1→T2(B); T2→T3(A/C).",
+    "b": "Acyclic; all topological orders: T1→T2→T3.",
+    "c": "Read-from relationships: r2(B)←T1; r3(C)←T2. recoverable (every reader commits after its writer); cascadeless; strict."
+  },
+  "exam:mock-8:10": {
+    "a": "Ordinary locking: 1 granted; 2 granted; 3 granted; 4 T2 waits for T3; 5 T1 waits for T2; 6 T3 waits for T1.",
+    "b": "Final wait-for edges: T2→T3, T1→T2, T3→T1; cycle, deadlock.",
+    "c": "wound-wait: 1 granted; 2 granted; 3 granted; 4 T2 is older; wounds T3; 4 granted; 5 T1 is older; wounds T2; 5 granted; 6 skip T3 (aborted). Final wait-for edges: none; acyclic, no deadlock."
+  },
+  "exam:mock-9:5": {
+    "a": "AB+=ABCDE; C+=BC; A+=ADE; D+=DE. AB+=ABCDE, closures after removing one attribute: B+=B,A+=ADE; AC+=ABCDE, closures after removing one attribute: C+=BC,A+=ADE. Candidate keys: AB, AC;",
+    "b": "Prime attributes: ABC. Highest normal form: 1NF.",
+    "c": "A→D is a partial dependency of a non-prime attribute on a candidate key, violates 2NF."
+  },
+  "exam:mock-9:6": {
+    "a": "AB+=ABCDE (does not violate BCNF); C+=BCDE (violates BCNF); D+=BDE (violates BCNF); B+=BE (violates BCNF).",
+    "b": "Split ABCDE on C→D into CD and ABCE; Split ABCE on B→E into BE and ABC; Split ABC on C→B into BC and AC. Final components: CD, BE, BC, AC. Each intersection determines the first component, so every split is lossless. Under projected FDs, each nontrivial determinant is a superkey.",
+    "c": "Not preserved: AB→C; D→B. Alternative order: Split ABCDE on B→E into BE and ABCD; Split ABCD on D→B into BD and ACD; Split ACD on C→D into CD and AC; Final: BE, BD, CD, AC, not preserved: AB→C."
+  },
+  "exam:mock-9:8": {
+    "a": "p=1/1120, q=1/13. OR=n(p+q-pq)≈33,586.81, NOT=n(1-q)≈398,769.23."
+  },
+  "exam:mock-9:9": {
+    "a": "Edges: T1→T2(A); T1→T3(A); T2→T3(A/B).",
+    "b": "Acyclic; all topological orders: T1→T2→T3.",
+    "c": "Read-from relationships: r2(A)←T1; r3(B)←T2. Recoverable (every reader commits after its writer); Not cascadeless: r2(A) reads T1 before c1; r3(B) reads T2 before c2; Not strict: r2(A) precedes c1; w3(A) precedes c1; r3(B) precedes c2."
+  },
+  "exam:mock-9:10": {
+    "a": "Ordinary locking: 1 granted; 2 granted; 3 granted; 4 T3 waits for T1; 5 T1 waits for T2; 6 T2 waits for T3.",
+    "b": "Final wait-for edges: T3→T1, T1→T2, T2→T3; cycle, deadlock.",
+    "c": "wait-die: 1 granted; 2 granted; 3 granted; 4 T3 is younger than holder T1, abort; 5 T1 waits for T2; 6 granted. Final wait-for edges: T1→T2; acyclic, no deadlock."
+  },
+  "exam:mock-10:5": {
+    "a": "AB+=ABCD; C+=ACD; D+=AD; AE+=AEF; F+=EF. ABE+=ABCDEF, closures after removing one attribute: BE+=BE,AE+=AEF,AB+=ABCD; ABF+=ABCDEF, closures after removing one attribute: BF+=BEF,AF+=AEF,AB+=ABCD; BCE+=ABCDEF, closures after removing one attribute: CE+=ACDEF,BE+=BE,BC+=ABCD; BCF+=ABCDEF, closures after removing one attribute: CF+=ACDEF,BF+=BEF,BC+=ABCD; BDE+=ABCDEF, closures after removing one attribute: DE+=ADEF,BE+=BE,BD+=ABCD; BDF+=ABCDEF, closures after removing one attribute: DF+=ADEF,BF+=BEF,BD+=ABCD. Candidate keys: ABE, ABF, BCE, BCF, BDE, BDF;",
+    "b": "Prime attributes: ABCDEF. Highest normal form: 3NF.",
+    "c": "No 3NF-violating FD; C→A has a nonsuperkey determinant but a prime RHS, violates BCNF."
+  },
+  "exam:mock-10:6": {
+    "a": "Reduction: B in AB→D is extraneous: A+ contains D; A→E is redundant: after temporarily removing it, A+ still contains E. Canonical cover: {A→BD; B→C; D→E; CF→A};",
+    "b": "Candidate keys: AF, BF, CF.",
+    "c": "Generate X∪Y for each FD and remove contained schemas. A generated schema already contains a candidate key, so no extra relation is needed. Result: ABD, BC, DE, ACF. Each cover FD can be checked in a component, preserving dependencies. The key-containing synthesis guarantees losslessness."
+  },
+  "exam:mock-10:9": {
+    "a": "Edges: T1→T3(A/C); T2→T3(D).",
+    "b": "Acyclic; all topological orders: T1→T2→T3, T2→T1→T3.",
+    "c": "Read-from relationships: r3(C)←T1; r3(D)←T2. Recoverable (every reader commits after its writer); cascadeless; strict."
+  },
+  "exam:mock-10:10": {
+    "a": "Ordinary locking: 1 granted; 2 granted; 3 granted; 4 granted; 5 T1 waits for T3; 6 T3 waits for T1,T2.",
+    "b": "Final wait-for edges: T1→T3, T3→T1, T3→T2; cycle, deadlock.",
+    "c": "wound-wait: 1 granted; 2 granted; 3 granted; 4 granted; 5 T1 is older; wounds T3; 5 granted; 6 skip T3 (aborted). Final wait-for edges: none; acyclic, no deadlock."
+  },
+  "exam:dbcourse-quiz2-version-c:11": {
+    "b": "2NF. The complete keys are AB and BC, so A,B,C are prime and D,E non-prime. No proper subset of either key determines D or E, but D→E violates 3NF because D is not a superkey and E is non-prime."
+  }
+}

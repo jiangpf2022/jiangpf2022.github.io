@@ -60,4 +60,5 @@ assert.match(llm.questions['quiz-1-10'].parts[0].options['2.96'].explanation,/2.
 assert.match(database.questions['exam:dbcourse-final-online:7'].parts[3].options.A.explanation,/324300|324,300|1224|1,224/);
 const escaped=optionAnalysisMarkup({questions:{x:{parts:[{id:'answer',prompt:'<img onerror=bad>',options:{'<':{text:'<script>x</script>',correct:false,explanation:'中文 <b>内容</b>'}}}]}}},'x',{submitted:true});
 assert.doesNotMatch(escaped,/<script|<img|<b>内容/);assert.match(escaped,/&lt;script&gt;/);assert.equal(optionAnalysisMarkup(llm,'missing',{submitted:true}),'');
+const singlePart=optionAnalysisMarkup(database,'exam:original-1:2',{submitted:true,partIds:['b']});assert.equal((singlePart.match(/class="option-analysis-row/g)??[]).length,2);assert.doesNotMatch(singlePart,/inner node of a B\+ tree splits|READ UNCOMMITTED level|star schema/);
 console.log(`Chinese option analysis passed: ${objectiveCount} records, ${optionCount} options, ${tfStatements} True/False statements, ${numericParts} numeric subparts; 40 independent numerical oracles, OCR repair, immutable sources, escaping and submission-only visibility.`);

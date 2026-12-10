@@ -1,6 +1,6 @@
 import {valuesOf,packObjective,objectiveErrors,objectiveScore,objectiveMarkup} from './exam-objective.mjs?v=papers-20261208b';
 import {checkpointSchemaMarkup,examSchemaMarkup} from './schema.mjs?v=final-practice-20261209';
-import {mistakeQueue,summaryMarkup,mistakeRanking} from '../mistake-tools.mjs';
+import {mistakeQueue,summaryMarkup,mistakeRanking} from '../mistake-tools.mjs?v=subparts-20261210d';
 import {gradePracticeSQL} from './exam.mjs?v=final-practice-20261209';
 import {writtenMarkup,writtenComplete,packWritten,unpackWritten} from '../written-parts.mjs?v=checkpoint-20261207';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -8,7 +8,7 @@ let controller;
 export function entries(core,state,courses,exams){
  const all=[];
  for(const t of core.topics)for(const q of t.questions){const a=state.answers[q.id];if(a?.wasWrong)all.push({id:'core:'+q.id,type:'core',q,t,topicIds:[t.id],wrongCount:a.wrongCount||1,pending:!a.history.at(-1)?.correct});}
- for(const c of courses)for(const q of c.questions){const a=state.checkpoints[c.lesson]?.entries[q.id];if(a?.wasWrong)all.push({id:`cp:${c.lesson}:${q.id}`,type:'cp',q,c,topicIds:q.relatedTopics??[],wrongCount:a.wrongCount||1,pending:!a.history.at(-1)?.correct});}
+ for(const c of courses)for(const q of c.questions){const a=state.checkpoints[c.lesson]?.entries[q.id];if(a?.wasWrong)all.push({id:`cp:${c.lesson}:${q.id}`,type:'cp',q,c,topicIds:q.relatedTopics??[],wrongCount:a.wrongCount||1,pending:!(a.corrected??a.history.at(-1)?.correct)});}
  for(const exam of exams)for(const q of exam.questions){const a=state.exams[exam.id]?.mistakes[q.id];if(a?.wasWrong)all.push({id:`exam:${exam.id}:${q.id}`,type:'exam',q,exam,topicIds:[],wrongCount:a.wrongCount||1,pending:!a.corrected});}
  return all;
 }
@@ -22,7 +22,7 @@ export function validate(input,records){
  return s;
 }
 export function unmount(){controller?.abort();}
-export function mount({root,core,state,courses,exams,onSave,onExit,onTopic,explain=()=>'',mapEntries=rows=>rows,access=()=>({unlocked:true}),lock=()=>'',optionExplain=()=>''}){
+export function mount({root,core,state,courses,exams,onSave,onExit,onTopic,explain=()=>'',mapEntries=rows=>rows,access=()=>({unlocked:true}),lock=()=>'',optionExplain=()=>'',partsMarkup=()=>''}){
  unmount();controller=new AbortController();const {signal}=controller,session=state.mistakePractice;
  let busy=false;
  const all=()=>mapEntries(entries(core,state,courses,exams)),current=()=>all().find(e=>e.id===session.ids[session.index]);
@@ -45,6 +45,7 @@ export function mount({root,core,state,courses,exams,onSave,onExit,onTopic,expla
   const done=Object.keys(session.done).length;
   if(session.index>=session.ids.length){const pending=session.ids.filter(id=>all().find(e=>e.id===id)?.pending).length;root.innerHTML=`<section class="mistake-session"><h2>本轮错题重刷完成</h2><p>本轮提交 ${done}/${session.ids.length} 道 · 仍需巩固 ${pending} 道。</p><button data-mp-exit class="primary">返回错题总结</button></section>${summaryMarkup(all(),core.topics)}`;return;}
   const e=current();if(!e){onExit();return;}const q=e.q,result=session.results[e.id],draft=session.drafts[e.id]??[],kind=e.type==='core'?'choice':q.kind;
+  const split=partsMarkup(e);if(split){root.innerHTML=`<article class="mistake-session"><h2>错题重刷 · ${session.index+1}/${session.ids.length}</h2><div class="session-nav"><button data-mp-exit>返回错题记录</button><button data-mp-step="-1" ${session.index===0?'disabled':''}>上一道错题</button><button data-mp-step="1">下一道错题</button></div>${split}</article>`;return;}
   if(!access(e).unlocked){root.innerHTML=`<article class="mistake-session"><h2>错题重刷 · ${session.index+1}/${session.ids.length}</h2>${lock(e)}<div class="session-nav"><button data-mp-exit>返回错题记录</button><button data-mp-step="1">下一题</button></div></article>`;return;}
   const params=e.type==='cp'?state.checkpoints[e.c.lesson]?.parameters??{}:{};
   const replace=t=>String(t??'').replace(/\{\{(\w+)\}\}/g,(_,k)=>params[k]??`{{${k}}}`);

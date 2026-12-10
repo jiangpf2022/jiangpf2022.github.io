@@ -4,7 +4,7 @@ export function mistakeRanking(entries,topics){
   for(const entry of entries)for(const id of new Set(entry.topicIds??[])){
     const topic=topics.find(t=>String(t.id)===String(id));if(!topic)continue;
     const rank=ranks.get(String(id))??{id:topic.id,title:topic.title,errors:0,questions:0,pending:0};
-    rank.errors+=entry.wrongCount;rank.questions++;rank.pending+=Number(entry.pending);ranks.set(String(id),rank);
+    rank.errors+=entry.topicWrongCounts?.[id]??entry.wrongCount;rank.questions++;rank.pending+=Number(entry.pending);ranks.set(String(id),rank);
   }
   return [...ranks.values()].sort((a,b)=>b.errors-a.errors||b.pending-a.pending||String(a.id).localeCompare(String(b.id)));
 }
