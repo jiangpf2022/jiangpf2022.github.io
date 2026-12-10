@@ -2551,7 +2551,7 @@
       "answer": [
         "B"
       ],
-      "rationale": "C=120N^2 gives N=sqrt(4.8e24/120)=2e11; D=20N=4e12. All choices may share a product, but only the first has D/N=20.",
+      "rationale": "C=120N^2 gives N=sqrt(4.8e24/120)=2e11; D=20N=4e12. All choices may share a product, but only the 200B-parameter, 4T-token pair has D/N=20.",
       "id": "hw-exam-3-mc-10",
       "group": "homework",
       "origin": "homework-exam-choice",

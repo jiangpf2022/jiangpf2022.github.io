@@ -1,0 +1,60 @@
+mock-1-a1|ANN recall只测候选邻居，已召回后不能隔离引文错配。|index build时间是系统开销，不检验具体claim。|在成功检索条件下检查citation是否蕴含对应断言，直接定位生成grounding。|chunk数量不说明被引用段落是否支持答案。
+mock-1-a2|每局部均值按样本数ni/Σni加权，恢复每样本同等贡献。|最快worker样本只是子集，可能引速度/类别偏差。|不等batch等权使小batch每样本权重更大，不等全样本均值。|同乘最大batch而不按各ni及总数归一化，不能正确加权。
+mock-1-a3|causal训练仍需mask防未来泄漏。|各位置可并算不等于不存在token依赖，已知输入让依赖可同时满足。|通常训练/推理词表一致，非并行差异原因。|teacher forcing训练gold前缀已知；生成未来token未知，需要先采出再作为后续输入。
+mock-1-a4|每epoch时间.6倍可提升相同epoch工作吞吐，但epoch数2倍使达到目标更慢。|时间变化不能保证每epoch验证loss都更低。|只把.6当总时间比遗漏需2倍epoch。|目标总时间比.6×2=1.2，上升20%。
+mock-1-a9|adapter可有不同r和目标矩阵，参数/显存与kernel需求可不同。|merge改变有效base，移除需恢复原权重或正确撤增量，不是直接关闭一个不存在的支路。|冻结base可共享存储，各请求使用不同adapter增量。|不同adapter改模型hidden/KV，即使token相同也不能无条件共享cache。
+mock-1-a10|train对in-domain holdout查拟合泛化差，再对out-of-domain查额外域偏移，需同指标/样本协议。|只在target test调学习率既不隔离两种原因，又污染测试选择。|显存与训练误差比较不测分布或泛化。|量化吞吐比较是系统速度，不直接区分质量错误来源。
+mock-2-a1|ring仍传梯度并有启动/带宽成本，不随worker多自动为零。|每rank带宽项可能趋常数，但全网络总流量仍随P变，不能混同。|AllReduce语义使每个参与worker最终得到同一聚合梯度。|无独立中心reducer可去单点热点，但仍有链路/拓扑瓶颈。
+mock-2-a2|第二步首token已有.95>.9，无需全部词表。|top-p自适应size，第二步不固定90。|均匀每token.01需90个达.9；尖峰首个.95即可，所以90→1。|首步90候选仍随机采样，不等greedy。
+mock-2-a3|题已说明相关文档被召回，不能反推ANN recall零。|unit norm仅检索度量条件，不证明具体事实支持。|候选可能在token packing时被丢，需查最终送入context的证据。|对每claim做来源支持/entailment检查，定位生成是否越出证据。
+mock-2-a4|模型参数未变0，不能据链路慢假定梯度量消失。|batch为2次幂不消除跨节点启动及带宽差。|可微loss不改变物理互联拓扑。|慢跨节点link、collective各阶段latency与拥塞可让理想带宽模型低估实际耗时。
+mock-2-a8|少数类recall、precision及TP/FP/FN/TN能揭示只猜多数仍高accuracy的问题。|vocab和length不是该分类不平衡误差指标。|2%prevalence只说明基率，不能区分两模型实际少数类表现。|时间与GPU数不检验正类漏检和误报。
+mock-2-a9|温度只改采样分布，不跳过20000token prefill。|兼容token、位置、weights等cache key下复用prefix KV，避免重复相同长前缀计算。|增rank增加适配容量/成本，不复用已有prefill。|更大beam一般增加候选工作，不直接省公共prompt计算。
+mock-3-a3|共享base模型通常不需每请求完整私有副本，adapter身份另需维护。|CUDA runtime可共用，不是每请求都需独立整体runtime。|batch槽位变化时需保持该请求的位置进度与KV block映射不串行。|vocab可共享，非决定动态请求cache身份的私有状态。
+mock-3-a4|P在0到1时logP为负，较长length正幂使负分更接近0，因此正α偏长。|概率相同则单调log后的raw score相同。|length normalization只改评分偏好，不校验语义质量。|greedy通常一条路径，不保证保两beam候选。
+mock-3-a5|有效JSON只证明结构合法，引用仍可虚构。|语法约束管形式；引文存在性与支持关系需另外查证。|JSON成功不说明reranker必错，失败可能在生成编造或packing等。|更复杂schema仍可填入错误文献，类型不等于证据真值。
+mock-3-a6|LN(x+F(x))是PostNorm式位置，非题设PreNorm。|PreNorm先LN再F，但identity residual直接带x，所以x+F(LN(x))。|完全没有+x会移除residual，不符合标准block。|同时LN(Fx)和LNx是另一不同函数，非PreNorm必然形式。
+mock-3-a8|只看最快子集会排除慢失败请求，不能评价总体SLO。|两个边际通过率均值不是“同时通过”的交集概率。|逐请求同时满足TTFT和TPOT的比例直接给joint pass。|goodput/GPU衡量满足完整要求的有效产出相对资源，适合共同评价。
+mock-3-a9|基座4-bit冻结，不对每base weight做optimizer梯度更新。|retrieval index不是此LoRA训练变量。|tokenizer规则并非用该task loss直接优化的低秩参数。|A/B adapter可训练，需梯度；base操作仍可传反向信号至这些因子。
+mock-4-a2|global batch不变时每epoch更新数可保持相同，是可控制的工作量。|通信、小local batch效率与瓶颈使设备翻倍不保证吞吐2倍。|匹配global batch就是保每optimizer update样本数。|均分且无其他累积变化时卡数2倍、local batch一半，可满足题设。
+mock-4-a3|filename不控制生成候选长短的评分偏差。|固定模型epoch数不解释推理解码目标的差异。|明确raw logP或长度归一化及EOS口径，避免按不同长度目标不公平排名。|设备名相同不能保证两个解码器用同一序列评分准则。
+mock-4-a4|query行数3、key列数8，8×3把轴反了。|Q3×d乘Kᵀd×8，score为3×8。|8×8像源self-attention，不是3目标query。|3×3像目标self-attention，漏8个源key。
+mock-4-a5|KL reference锚点与PPO old-ratio clipping作用不同，clip不使reference正则无必要。|A>0且r超1+ε时min选常数上界项，限制继续增r的正激励。|.8到1.2是ratio裁剪区间示例，不是概率可行域，概率本身≤1。|A<0且r低于1−ε时min选(1−ε)A，限制继续压低该动作概率的激励；其他loss仍可影响结果。
+mock-4-a8|所有expert参数需存/可访问，即使一token只用两份。|top2通常仅两expert执行该token的专家matmul，共享层/router另计。|top2与expert形状固定时增expert不必增活跃专家计算，主要增总存储/路由负担。|热门expert队列与all-to-all可主导耗时，负载不均不能忽略。
+mock-4-a10|活跃参数少不消除路由热点与跨卡all-to-all延迟，需实际系统测量。|softmax也有计算与访存，不使其他算术免费。|top2只发两个expert而非全部16，除非另有不同算法。|expert通常可学不同权重，不必相同；即使同shape也可不同值。
+mock-5-a1|span-corruption encoder可产生下游表示，并非不能分类。|预训练模型可进一步instruction-tune，目标不阻止适配。|推理任务可改为classification等，不必每次恢复完整corrupt span。|预训练目标影响学习条件但不唯一锁定所有下游任务，需相应head/提示/适配。
+mock-5-a3|镜像可复现环境不保证Pod有足够资源，调度、quota、runtime peak与eviction需单查。|FROM只给base image，无法单独解释资源驱逐。|embedding维度可能影响资源但不是镜像复现与调度的概念差别。|是否梯度不直接等于Pod调度/驱逐策略，需实际运行资源证据。
+mock-5-a4|两向量L2单位化后dot=cos，去掉正范数幅度影响，隔离角度相似性。|只把query同倍放大不改变document间norm偏差。|每doc乘不同数会进一步改变dot幅度排序。|persona不改变向量度量的范数因素。
+mock-5-a8|step-level verifier可检查无效推导，补充仅终值reward的盲点；检查器也需可靠。|KV块数是内存，不验证推导过程。|长trace仍可错，token数不是逻辑有效性。|optimizer状态量不检验中间步骤。
+mock-5-a9|语法不能证明外部结果新鲜，需timestamp等证据。|numeric类型可正确却超业务合法区间，需值域校验。|工具名可合语法却不适任务，需语义选择验证。|若grammar精确强制禁止字段，该字段不可能仍合法通过；这不是剩余失败类型。
+mock-5-a10|FSDP分片gradient而非永久消除所有gradient。|长输入activation及临时通信buffer仍可使峰值越界。|all-gather可临时物化完整层，静态分片账本低估峰值。|输入长度影响activation/attention/KV等峰值，不能视为无影响。
+mock-6-a2|更广探索增加工作，不保证同时exact且更低latency。|efSearch增加候选探索，通常提升recall并增加延迟，仍需实测。|ANN查询参数不训练tokenizer merges。|query breadth不改变已存embedding维度。
+mock-6-a4|前缀token ID、位置/mask语义一致才可复用同一计算的KV。|suffix可私有不同，只共享分叉前相同prefix即可。|base与adapter版本影响hidden/KV，需作为cache兼容条件。|cache可跨时刻复用，不需请求同时到达，生命周期/有效性另管。
+mock-6-a6|ROUGE不是硬约束计划成功的判定口径。|通过约束的分数是micro/部分合规，不是all-hard macro。|一条硬约束失败则该计划整体0，即使词重合高。|约束文字短不降低其mandatory属性，仍须全部满足。
+mock-6-a7|增beam可能增加工作，不能针对高TTFT排队症状。|删timestamp反而丢诊断信息，不降低真实等待。|只报throughput会隐藏TTFT违约，不能修复首token。|按TTFT SLO控制admission、排队与prefill分块，直接处理首输出关键路径。
+mock-6-a8|差值乘2改变sigmoid置信，非一般不变。|同prompt全部response加共同常数，在每pair差中抵消。|不换标签却交换chosen/rejected会使差反号、概率翻转。|两score同加常数保持差值，因此概率不变。
+mock-6-a10|tiling仍计算dense位置对，算术不自动变linear。|SRAM有限正是需tiling原因，不是无限容量。|额外重算可能比保存/搬运大中间矩阵更便宜，以compute换HBM带宽及空间。|反传仍依赖input及必要状态，重算是重新生成所需中间量。
+mock-7-a3|latency仍是关键指标，不应为单位不一致而删除。|只取最长请求改变评价总体，不能公平比较整个workload。|共同tokenizer重数相同输出，披露负载、计时与质量协议，避免单位粒度虚高。|除参数数得到另一不明确量纲，不修复token切分不同。
+mock-7-a4|schema与execution仅两层，仍可能正确运行错误工具/错误任务。|最终答案需正确理解实际工具值、单位、时效与不确定性。|工具及参数必须对应用户实体与任务约束，否则成功执行也无效。|HTTP成功不支持未由结果提供的每个claim，需要逐claim核验。
+mock-7-a6|dense分数约n²，长度2倍工作通常约4倍而非2倍。|维护running max与exp-sum可稳定合并tile，数值舍入顺序允许微差。|FlashAttention存储/I/O收益不要求以sparse mask丢任意位置对。|分块可不把完整score矩阵写HBM，显著减少中间数据流量。
+mock-7-a8|rank≤8不要求对角结构，BA可dense。|rank9矩阵不可能由rank≤8更新精确表示，是表达能力的秩上界。|base W0可高秩，LoRA只限制ΔW。|W0+ΔW可仍高秩，不能把增量rank上界套总权重。
+mock-7-a9|causal通常允许当前token，禁的是未来位置。|embedding可按所选训练方案更新，并非此架构永不能fine-tune。|逐token分类可接head，不必另加独立decoder。|早期位置只能看prefix，不能像双向BERT利用右侧未见context，这是信息限制。
+mock-7-a10|byte/bit单位应一致，但batch增加不自动改变计量单位。|batch与LR不改变固定架构层数。|样本不要求token全部同一，且这不能验证优化稳定。|线性LR缩放会改变优化动力学，应测validation质量、warmup与稳定性及达到同目标耗时。
+mock-8-a1|内部无矛盾不表示与外部事实一致，二者不同集合。|trace可自洽地重复错误事实，所以self-consistency高而source-consistency低可并存。|source contradiction完全可能发生，内部一致不排除。|与source矛盾仍可共享很长LCS，ROUGE-L不必0。
+mock-8-a2|KL penalty是分布偏离的软代价，不对每token ratio设严格区间。|KL reference不替代reward model，两个信号可同在目标中。|最大化reward−βKL体现收益与偏reference的折中，需独立质量选择β。|reference并非必均匀，KL不会一般使所有token等概率。
+mock-8-a3|同时改规模与长度无法隔离上下文信息量。|不同模型及fine-tuning与zero-shot同时变，不是受控示例多样性实验。|相同token预算比较不同与重复的一致示例，先消除冲突标签再检验信息多样性。|只有最长context无对照，无法区分长度和示例内容收益。
+mock-8-a4|reward全同则r−mean=0，正stabilizer避免除0，relative advantage全0。|可全对、全错或多对，不要求每group恰一正确。|GRPO需采样响应形成组及reward，不能无rollout。|非恒定且std稳定为正时，高于均值分子正，所以advantage正。
+mock-8-a6|链内每状态只允许唯一token，可批量推进确定文本路径，仍维护对应model/KV状态。|grammar只约束可写形式，不证明选的有效项为正确事实。|跳确定路径不意味模型可不要KV等上下文状态。|允许候选唯一不要求所有原始logits相等，是constraint mask限制。
+mock-8-a9|匹配query、索引/负载条件测latency，才能解释recall-cost折中。|不披露换dataset/metric会混淆质量比较。|下游overlap不是ANN exact-neighbor ground truth，不能反推recall。|用相同度量、预处理下的exact top-k集合计算交集，获得明确近邻recall。
+mock-9-a1|ROUGE-L序列重合与entailment/source contradiction度量不同属性，应并列解释。|一句关键否定错仍可多数词重合，不能推“零重合”。|source事实反转可仅改一token而保长LCS，两个观测可同时成立。|高ROUGE不是事实证明，不能直接作正确性证书。
+mock-9-a2|去示例后适配消失且weights不变，支持上下文条件驱动ICL而非持久训练。|optimizer moments变化反而表明有训练/状态更新，不是纯ICL证据。|每prompt无需新checkpoint，模型可冻结复用。|每轮base梯度更新是fine-tuning式学习，不是纯推理ICL。
+mock-9-a4|BF16仍浮点，非仅整数运算。|与FP16位分配不同，范围及尾数精度不相同。|BF16尾数7小于FP32的23，不是更多。|BF16指数8对FP16的5，范围更宽；尾数7对10，精细相对精度更低。
+mock-9-a6|FIFO公平性/防饥饿可能牺牲长prefix命中，需在等待和复用效率间权衡。|prefix cache主要复用prefill计算，不只改变accuracy。|oldest-first不保证所有workload最大goodput，缓存和资源形状也重要。|cache-aware可设计年龄/配额保障，不必把公平降0。
+mock-9-a7|BF16 KV16bit改理想8bit在其他维不变时每token约减半，实际metadata另计。|层数增加使KV按L线性增加，不是减少。|KV头数减半、head_dim不变使KV元素减半。|只改weight precision不改KV dtype/shape，所以不独立减少KV bytes/token。
+mock-9-a9|RRF使用rank，避免直接相加不同量纲raw score，仍需可靠候选列表。|融合不能凭空补候选外文档，仍依赖检索。|rank融合不保证所有相关doc胜过干扰，需评价。|reciprocal rank不是已校准概率，不保持各系统概率含义。
+mock-10-a1|独立留出prompt及偏好标签、长度匹配pair可检验是否仅学到短答捷径。|训练更久仍只看同pair loss会强化过拟合，不能测泛化。|把短答一律gold会加剧待测偏差。|GPU利用率不评价偏好模型的真实质量。
+mock-10-a3|top10集合完全相同，intersection10/10=1，内部顺序不影响set recall。|0表示全不重合，与题设反。|.5需仅5个共同元素，题为全部相同。|rank correlation评价顺序，recall只看成员交集，两指标不同。
+mock-10-a5|来源文本提tool不构成授权，不能自动执行每个提议。|retrieved内容不应升级为system规则，可能有恶意注入。|按不可信data处理，工具动作须符合应用任务、权限和参数边界。|关闭schema校验增加结构错误，不解决来源权限冲突。
+mock-10-a7|权重缩小但KV随长上下文增加，长请求仍可能由KV主导显存。|量化weights不消除attention读取历史KV的数据流量。|权重和KV dtype独立配置，不能假定自动联动。|KV通常随cached token数线性增长，非与长度无关。
+mock-10-a9|执行成功不证明所用来源正相关、最新且支持claim。|工具结果可过时，需按用户要求日期核验timestamp/版本。|题设AST确已通过精确解析验证，不能同时宣称该同一验证已解析失败。|最终回答仍可能漏硬约束，需端到端任务检查。
+mock-10-a10|跨节点带宽、latency和拓扑影响collective及time-to-train。|多卡作业常需gang式同时获得必要设备，避免部分占用等待。|总idle数不表示设备同节点/高速互联/内存满足，placement还有结构约束。|镜像可复现不控制网络拓扑、拥塞或调度，不能保证通信最优。

@@ -1,0 +1,274 @@
+L01-p074|文件占空间不必靠DBMS才能缓解，可压缩或改格式，非核心事务保证。|并发脚本的lost update需协调读写与事务，DBMS并发控制可避免静默覆盖。|DBMS不自动使分析师学会Python，与此系统保证无关。|客户数大只是规模，DBMS不自动改变业务客户数量。
+L01-p075|DBMS只能执行声明约束及事务语义，不能推断并保证任意错误业务代码正确。|仍需看索引、计划、工作负载，DBMS不免除性能思考。|把完整性约束放DBMS层，所有应用写入都需满足，不靠每脚本自觉。|atomicity使多步事务按commit/abort全成或全不成。|恢复机制结合日志与事务可在规定故障模型下恢复一致状态。
+L01-p076|字段可变不意味着完全无结构，JSON键与嵌套仍可解析。|JSON结构随记录自描述，允许carrier可选字段，符合semi-structured。|可加载关系表不改变源事件的分类，不能据转换能力称原数据固定结构。|有语法不等于所有记录共享固定schema，JSON syntax与relational structure不同。
+L01-p077|关系代数可独立定义，ER不是语法前置要求。|ER仍帮助表达需求和约束，不是仅历史遗留。|课中使用ER为概念设计，不因某NoSQL可存图像就变ER原生存储。|先在ER推敲实体联系，再translate成relations，目的在设计沟通与约束表达。
+L01-p078|需求为此提供依据，但题目课程细分把“选哪些事实存”称logical design内business decision，并非只列requirements。|决定是否记录DOB是选事实的业务判断，再由CS映射决定关系结构。|存不存的语义选择不是先比较字节的physical优化。|CS侧决定如何组织已选事实，不是替业务决定要不要记录。
+L01-p079|关系模型不禁止早想物理细节，问题是依赖需求和负载。|schema与目标查询先明确，再以实际负载选存储/index，避免优化猜测。|physical design重要性不能以排最后等同最低。|index可在载入前创建，最后阶段并非技术上只能等数据加载。
+L01-p080|姓名已拆应用需要的原子字段，符合课程例。|若需单独处理姓/名/中间名，逗号拼一列迫查询解析，不符合此应用的原子域要求。|Comp. Sci.是一个部门名称值，不因含空格标点就非原子。|salary数字按所需金额粒度可为原子值。
+L01-p081|关系为无序tuple集合，改变显示行序不构成不同relation，故True错误。|False：同一schema同tuple集合仍是同relation，查询要排序需ORDER BY。
+L01-p082|7是DISTINCT dept_name或集合投影的行数。|无aggregate或限制的SELECT不会自动缩成1行。|普通SQL保12个输入tuple对应值，哪怕dept重复，所以返回12行。|84=12×7没有第二关系作Cartesian product，不能相乘。
+L01-p084|普通NULL=NULL为UNKNOWN，不是TRUE。|−1可能是合法值并破坏统计语义，不能普遍替代缺失标志。|NULL可表达未知或不适用，实际含义应在业务中明确。|NULL<>'A'为UNKNOWN，WHERE只保TRUE，所以该行被过滤。|numeric NULL不是0，算术及aggregate行为不同。
+L01-p086|当前instance唯一不足以保证所有未来合法room容量不同。|NOT NULL只排空值，不排两room同capacity。|声明UNIQUE会额外限制可存实例，但不能从样本推断原业务中capacity已是candidate key；题意按允许同容量房间判断。|key要对所有合法instance唯一；两个room可同容量，所以样本巧合不证明key。
+L01-p087|完整4属性组合标section，单course/semester等一般不唯一，是composite key。|加building仍能唯一，但已有4属性key足够，所以非minimal candidate。|同course可有不同sec_id/学期/年份，course_id单独不唯一。|key已唯一，再加building只冗余，不提高识别的必要性。|同course同semester可有不同sec_id，复合key允许多个section。
+L01-p089|data independence处理物理变更与逻辑程序，不直接解决同时保存覆盖。|优化计划提升查询成本，不提供这个丢失更新保证。|并发控制/事务按安全顺序协调两更新，避免整个文件后保存覆盖先前独立编辑。|去冗余与并发lost update不同，不是此案例主保证。
+L01-p090|SQL能存text不使其内容自动有字段schema。|仅有scan/text配对的容器关系，不使图像和自由文字内容自描述为半结构字段。|图像及自由OCR文本缺少直接可查询字段schema，本题将内容归unstructured。|表单视觉模板相同仍需提取、解析字段，原始scan不天然变relation。
+L01-p091|按date聚集存储以优化月扫描，属于physical access layout。|把哪些事实分配到表是logical CS层，此处已确定表、改物理顺序。|业务存哪些事实未变，不是business逻辑选择。|概念ER描述实体联系，不规定clustered layout。
+L01-p092|电话号码有前导零和符号且不用算术，不应一概整数。|问题在多号码拼串需解析，不是必须超出text长度。|应用需一个个号码查询，分号列表非该粒度原子，适合独立子表。|固定separator仍需自写解析，不能代替关系多值建模。
+L01-p093|NULL不是算术0，不能直接当0加。|NULL+1000仍未知，SQL结果NULL。|IS NULL显式测缺失，因为普通= NULL给UNKNOWN。|WHERE salary=NULL永不为TRUE，故没有行通过。|两个未知值可能不同，普通等值不是TRUE；GROUP BY同组是另一规则。
+L01-p096|passenger_id可跨不同departure出现，不唯一标一座位分配。|flight/date/seat已最小标该departure座位，是candidate而非题要nonminimal superkey。|完整座位key加passenger_id仍唯一但冗余，故superkey非candidate。|flight_no/seat缺dep_date，同航班不同日期可重复。
+L01-p097|FK引用由声明指定，可用i_ID引用ID而不要求同名。|未声明NOT NULL时可空表示无导师，需和业务约束一起理解。|DBMS在相关写入/删除时维护FK，不等到join才检查。|每个非NULL i_ID都需在instructor中存在；SQL的可空引用例外不能误解为NULL也需一个NULL主键。|被引用列需相应PK/UNIQUE等可引用唯一约束，不能任意非唯一列。
+L01-p098|insert增加tuple改变instance，schema列及约束未变，故True不成立。|False：schema是结构定义，插入普通行只改变当前数据。
+L02-p081|多instructor、room、time的组合事实不是单一instructor内简单值可充分表达。|没有参与关系与属性的孤立entity不表达办公室时段安排。|domain只规定一个字段合法值，不记录哪个老师在哪何时。|office_hours关联instructor、room及time，最自然表达为多参与者关系。
+L02-p082|advisor是relationship set名称，非某一具体relationship instance。|Zhang与Katz这一有序角色pair是该集合中一个具体relationship。|student是entity set，非连接两对象的具体事实。|Katz是参与的实体，而非两实体间关系本身。
+L02-p083|department端bar为每instructor恰一department；instructor端circle+crow允许部门0..many老师。|bar限制一department，不是每老师可多部门。|department端非optional，不能说两侧都可0。|crow's foot允许多老师，非每department恰一。
+L02-p084|紧凑系统ID减少index/引用宽度及比较成本，是常见代理key优势。|surrogate只保证ID唯一，同现实人仍可能录成两个不同ID，需业务唯一约束。|无业务语义的ID不因email等业务属性变化而失去原意；不代表数据绝不会出错。|设计为immutable的代理ID变化少，避免引用随自然key变更；这是选用的设计属性而非任意ID天然保证。|仍需对email等自然唯一事实另加UNIQUE，不能仅靠surrogate免除。
+L02-p085|SQL无DISTINCT仍12，不能第二项写7。|集合投影消重为7，两个值次序颠倒。|关系代数π为set，不能保12个重复dept。|πdept得7distinct，SQL普通SELECT保12行，对应7和12。
+L02-p089|product为12×14=168，不是14。|product168；teaches每行FK命中instructor PK一次，因此join14。|26为两表行数相加，非product。|join会过滤不匹配pair，不保全部168。
+L02-p093|inner natural join不保未匹配instructor，也不是只省去右列。|无teaches匹配就无joined pair，故该instructor不出现在结果。|补NULL保left属于LEFT OUTER JOIN，不是普通natural inner join。|inner join允许零匹配，不因不total而语法出错。
+L02-p094|同nurse可多次给药，时间依具体给药关联，不仅依nurse。|timestamp描述哪位护士对哪患者用哪药的事件，应放该关系/关联实体。|患者可有多次事件，时间不是patient单值属性。|同药被多次使用，timestamp不只是medication固有属性。
+L02-p096|属性多少不决定strong/weak。|sec_id需结合course owner等标识，识别依赖owner是关键证据。|生命周期频率不等于弱实体识别依赖。|strong entity也可有FK，单有course FK不足以证明弱实体。
+L02-p098|vehicle当前价可变且不同rental可不同协议价，不应只存车。|daily_rate依该customer-vehicle租约/预订关系，保存当时约定价格。|同customer多租约不同价，非客户固有单值。|放不同实体改变FD并丢联系上下文，并非无差别。
+L02-p099|逗号列表难表达每号码用途及独立查询，不适本题实体属性需求。|单号码值虽可原子，但每employee有多个带purpose的号码，需表示多个对象。|固定三类列限制数量/用途变化，不如规范化多行表示。|把号码建子实体/关联表，每项含purpose与owner，保多值及自身描述事实。
+L02-p100|course端恰一、section端0..many，表示每section恰属一course而course可暂无线下section。|course owner对每section不是可选，不能说两端可0。|section端含circle允许0，不强制至少一section。|反向且错上界；一course可多section，每section不能属于多course。
+L02-p101|key含student_id与section_id两属性，是composite。|按课程compound定义，两列各为FK，所以也是compound。|整个enrollment标识来自已有业务参与对象组合，而非专为enrollment新造ID，故此处natural；组成ID可各自是代理不冲突。|没有单独新造的enrollment surrogate，不能只因组成ID无语义就把整个组合key判surrogate。|simple指单属性key，不是每属性值原子；此key有两属性。
+L02-p102|关系代数π消重只3，SQL保15，次序颠倒。|SQL无DISTINCT不会自动压成3。|π采用set不能保15个重复semester。|πsemester为3个distinct，普通SELECT为15行。
+L02-p104|117的product正确，join非全配对，只9个advisor命中student。|13×9=117，advisor s_ID为非NULL PK/FK，每row恰命中student一次，join9。|13只数student，非product。|至多13虽弱上界不假，但题要精确行数，FK给恰9，不能用宽松上界代替。|22是加法，不是Cartesian product。
+L02-p107|natural join若有同名列就按等值，非总笛卡尔积。|新增一个同名列会静默新增等值谓词，可能改变匹配，显式ON更可控。|SQL支持NATURAL JOIN，风险不是不能写。|是否较慢依计划，核心问题是schema变化引起语义漂移。
+L02-p108|三条pair只证两两相关，不能恢复哪个doctor-drug-patient三者共同处方，会产生伪组合。|不只date可能丢，三元关联本体也丢。|二元表仍可加FK，问题不是完全不能引用。|三条二元投影通常不能无损恢复三元事实，需额外约束才可能。
+L02-p109|line_no仅order内唯一，不能单独全局key，非strong依据。|owner order加line_no识别，无order无身份/意义，符合weak entity。|一order多line且各含quantity等事实，非一个原子order属性。|同order同product可多行，单order-product关系不足区分line事件，weak line更精确。
+L02-p110|映射通常PK含owner key与discriminator，表明识别依赖。|每weak entity必须有owner，故对identifying relationship total。|描述weak对象的事实通常放weak实体，identifying关系不通常另承载此类属性。|依赖owner生命周期时ON DELETE CASCADE是自然映射选择，但具体动作仍按业务。|weak仍可有自己的描述属性，并非无属性。
+L03-p069|一对一会禁止学生多导师及导师多学生，违背描述。|mapping cardinality按允许的业务实例，不由当前学生人数决定。|instructor→student一对多仍限制每student至多一instructor，题中允许多。|两端都可多关联，故many-to-many。
+L03-p070|导师端允许0，所以不要求每instructor至少一student。|按本题课件的参与读法，instructor可对应0个student。|student端最低1，student总参与。|同一最低1且最高1表每student必须有且仅有一advisor。|最高1不允许两advisor；需注意具体ER/UML端点记法不同，本题按课件语义读取。
+L03-p071|识别关系有没有额外描述属性不是弱实体必须有owner的原因。|many侧是常见结果，但不是身份依赖的根本逻辑。|discriminator只在owner内唯一，无owner就不能唯一识别该弱实体，因此必须参与。|无owner的weak instance不具定义的身份，不可将其当可选识别关系。
+L03-p072|合法样本已有student未参与，故student端非total；如另声明total才会构成违例。|关系是否存在不由未参与样本变成student属性，仍可建relationship。|是否允许多advisor还需上界规则，零参与不推出M:N。|题目将sample当合法，未给total强制规则，不能擅自判数据错误。
+L03-p074|非NULL course_id必须存在于course，插不存在owner违反FK。|CASCADE沿parent course删除到child section，不是反向删course。|删除course时ON DELETE CASCADE删除引用它的section。|在课程section的非NULL标识假设下，每section需有效course，表达owner存在依赖。|FK限制child引用，不要求每course必须至少一个section。
+L03-p075|SET NULL允许course保留但无department；CASCADE表section随course消失，表达不同生命周期依赖。|动作语义不同，不能以一定更快解释业务设计。|删除频率未给出，不决定此约束含义。|不需假定不同作者，声明动作本身已有明确语义。
+L03-p077|email不是从其他属性必可推导的derived值。|多email逗号串违反所需原子查询粒度。|固定email1/2/3限制数量并引入空列，不是一般多值映射。|独立表(customer_id,email)标每个owner的一项值，支持任意数量及FK。
+L03-p078|生日为稳定事实，age依日期变化，存年龄会很快过时，适合动态派生。|age整数可建index，不能说技术上不可索引。|SQL可做日期运算计算age，非无能力。|年龄和日期字节数依类型，不是此选择更本质的一致性理由。
+L03-p079|parent+子表合法但类型查询需join，题目total/disjoint且跨类少，额外parent不是最好拟合。|单表对类型字段产生NULL，类型专用访问场景不如子类独立自然。|每vehicle恰一类且多数查本类，subtype-only保所有合法对象并减少按类join，代价是共享事实/统一引用另处理。|不同数据库过度割裂共享约束和统一业务，非必要ER reduction。
+L03-p080|子表→parent FK不保证每person至少在一个子表，total未自动实现。|student的person key为PK，限制同person在student至多一行。|分别子表PK不阻止同person也出employee，未自动disjoint。|题示parent FK有CASCADE，删person向student/employee传播。|student FK保证每行引用现存person，非NULL PK/FK成立。
+L03-p081|独立parent可存neither对象，两个子表可同时引用同parent，覆盖partial与overlap。|employee必须也student会强加非业务的包含关系，不能表示仅employee。|单一student/employee二选一type既不能both也不能neither。|仅子表无parent无法保存neither，overlap还会重复父属性。
+L03-p083|union可去重，但兼容性首先确保tuple各列有同一解释，不只是消重。|SQL规定反映类型逻辑，题目问更根本关系模型原因。|结果需要同一属性数量与相容域，才能构成一个有明确schema的relation。|这是合法性/语义要求，不只是性能快慢。
+L03-p085|普通SQL bag保重复而π set消重，重复dept存在时行数不同，所以“always”错误。|False：无DISTINCT可返回12而π仅7；偶尔相同不等于恒同。
+L03-p086|无ON/WHERE连接条件的FROM二表是12×14=168种组合。|14需PK/FK等值join筛选，题中没有条件。|26为行数加，不是笛卡尔积。|SQL允许FROM多表无条件，产生product而非syntax error。
+L03-p090|COUNT*包括有NULL grade的一行，不能22。|COUNTgrade忽略那一个NULL，应22。|COUNT*和COUNTgrade方向反了。|共23行COUNT*=23，非NULL grade22所以COUNTgrade=22。
+L03-p091|DBMS不自动把未分组name改NULL。|PostgreSQL不任选first name来混过分组规则。|dept_name不唯一决定name，name既未group也未aggregate，query被拒。|若要每instructor附部门平均需window；GROUP BY不会保每行。
+L03-p093|WHERE可用另一个子查询的aggregate值，但不能直接在本层按尚未形成的dept组放AVG条件；本题指后者。|WHERE逻辑先于group/select，不是after SELECT。|本层WHERE筛行时group平均尚不存在，应在HAVING avg(salary)>70000。|WHERE可含算术，禁的是相同查询层的group aggregate放错阶段。
+L03-p096|join找配对且可能乘重，不等于顺次并入两来源出现次数。|UNION ALL保每侧重复及跨侧重复，符合后续计数要求并省dedup。|INTERSECT只共享值，不包含两边所有出现。|UNION会去重复，破坏题目要求保留的multiplicity。
+L03-p102|每employee只一dept，employee→department应many-to-one而非反。|员工端恰一故total，department可暂无人故partial；多employee可同dept。|新department可0员工，不能total both。|department多员工不表示employee也多dept，非M:N。
+L03-p103|total是至少1，at most1是上界，不应混淆。|业务允许基数约束跨所有合法实例，不由当前tuple多少定。|1:N只限定上界，两侧最低仍可0，所以都partial可成立。|按课程min..max记法，min1要求每对象参与，是total。|教材有向箭头指向最多一个对象的“one”侧，是该符号的含义。
+L03-p104|固定编号列限制ingredient数量，也不方便存各自quantity。|ingredient可用于多recipe，一个recipe名列无法表达M:N与每对quantity。|拼列表需解析且难绑定每项数量，非标准映射。|以(recipe_key,ingredient)为key存quantity，描述每配方中某原料的用量。
+L03-p105|简单日期差可实时计算，不能无测量断言每页算都过贵。|夜更仍在边界可陈旧，并引入维护；无必要时存到期日更稳。|store expires_on，按参考日计算剩余天数，避免冗余派生计数过时。|同时存并事后reconcile增加不一致来源，不如保一个稳定事实。
+L03-p106|subtype表加UNION view可行，但几乎每query跨全部员工、子属性各一列时不如单表简洁。|两个独立子表跨类需union，重复共享结构，非此负载最佳。|parent+两子表要join获取少量新增列，此场景额外成本未必划算。|单employee表加nullable类型字段，跨全体查询容易，付出少量不适用NULL列。
+L03-p107|存在neither对象，所以partial。|可同时student与employee，所以overlapping。|允许neither反驳total。|映射必须能存未在任何subtype的person，通常需parent表或同等父对象载体。|允许both与disjoint相冲突。
+L03-p108|只写many-to-one未同时表达patient至多一bed，题目更精确1:1。|两端都at most1，不能M:N。|bed→patient和patient→bed上界都1，故one-to-one；下界是否0另定。|只写one-to-many丢掉两端同时最多一的约束。
+L03-p109|按本题课件语义，manager可0..many employee。|employee最低0，可没有manager。|employee允许0，所以partial participation。|employee至多1manager，不能M:N。|employee上界1，至多一manager；注意端点记法按该课件解释。
+L03-p110|删instructor沿i_ID的SET NULL，3个advisor保留并把i_ID清NULL。|删student沿s_ID的CASCADE会删其advisor row，不把PK s_ID置NULL。|s_ID的CASCADE只在student删除时触发，不影响此处instructor删除的SET NULL。|若i_ID为默认拒绝策略且仍有引用，删除instructor会违反FK而被拒，按题默认语义。|student不是被删除instructor的child cascade目标，三student row保留。
+L03-p111|COUNT*包括8个NULL score行，应40不是32。|AVG忽略NULL输入，不会因部分NULL就整体NULL。|COUNTscore忽略NULL且AVG不把NULL当0。|COUNT*=40，COUNTscore=32，AVG以32个非NULL值求和/32。
+L03-p113|MAXcapacity不自动把room_number绑定最大那行，需window或join回。|PG不任选任意room_number，未分组列违反规则。|building不能唯一决定room_number，后者既未group也未aggregate，故拒绝。|GROUP BY本欲每building一行，并非每room附值的window。
+L03-p116|可有一个PK及其他UNIQUE候选约束，表合法。|默认普通UNIQUE允许多NULL，因为NULL不按普通等值视为同一非NULL键。|UNIQUE不自动NOT NULL，需另声明required。|相同非NULL email违反UNIQUE，不能两成员共享。|PRIMARY KEY包含NOT NULL，member_id不可空。
+L03-p118|self-product需ρ或alias区分两copy，才能分别指外层prereq与下一层course。|关系可与自己join，需rename不是禁止。|相同schema本身兼容，问题是名字歧义而非类型不兼容。|union只并行不构造两步先修路径，需要self join。
+L03-p120|group dept后HAVING count*>1合法，dept也是group列，不应选为拒绝。|本层WHERE在group前不能使用count* aggregate，被拒。|avg在SELECT及HAVING合法，dept已group，不被拒。|HAVING中的salary既未group也未aggregate，部门内可能多值，被拒。|WHERE salary>50000筛个体后再group/avg语法合法，虽任务语义不同但不被拒。
+L03-p121|无统一vehicle parent，rental不能用一个普通FK引用“car或truck任一表”，会需重设公共标识/引用。|car本类属性已在car表，无需额外join才能查本类。|total规定无neither对象，不能将本不合法case称映射缺陷。|disjoint规定不能both，不需为不合法重叠对象设计存储。
+L03-p122|168是product，无ON筛选；实际join用PK/FK。|12数instructor，但教师可多个teaches且有4个零，不决定结果12。|14个teaches非NULL FK各命中instructor恰一次，所以输出14。|4教师不教不能简单从teaches14减4，他们本来没有teaches行。
+L04-p109|与某不相等section配对不能证明没有任何相等section，存在反例会误选。|s.course_id=NULL为UNKNOWN，不能筛补NULL行，应IS NULL。|按building+room完整匹配LEFT JOIN，WHERE右侧非NULL key IS NULL仅留下无匹配教室。|INNER JOIN不产生未匹配补NULL行，因此不能再按非NULL course key为空找无section。
+L04-p110|不是任意WHERE都变inner，关键该谓词拒绝NULL。|LEFT JOIN补NULL后，NULL='active'为UNKNOWN，WHERE仅TRUE，所以无匹配a消失。|逻辑上WHERE在join后，不能说先删b导致无法补NULL。|NULL比较不是FALSE；NOT UNKNOWN仍UNKNOWN，同样被过滤。
+L04-p115|另建关系可表达但1:N通常能直接N侧FK，题目标准缩减不需新表。|FK放department只能方便限制一名instructor，不能表达多教师归同部门。|在many侧instructor存department FK，需按参与要求决定NOT NULL。|合并会重复部门属性，非一般1:N标准映射。
+L04-p116|复合属性通常拆原子列，不单独新表。|weak entity需自己的relation，含owner key与discriminator。|derived属性通常不存而计算，不必须新表。|M:N联系建association relation，保存两端key及联系属性。|多值属性单独child relation，每owner可多值。
+L04-p117|FK放哪边应考虑total/partial以少NULL并实现约束，不完全任意。|space可无人，强制每space NOT NULL employee反而要求不该有的total。|employee总参与，在其放NOT NULL space FK较自然，还需UNIQUE确保1:1。|junction表可记录但不自动要求每employee参与，且不如total侧FK直接。
+L04-p120|window保留12个instructor行，只附每部门平均值。|84是无关行数乘积，window不做7部门Cartesian join。|7行是GROUP BY dept_name的形态，非OVER。|全表aggregate无group可一行，但window不同。
+L04-p121|DENSE_RANK不在tie后留gap，应为2非3。|RANK为1,1,3；DENSE_RANK为1,1,2，所以87000分别3与2。|RANK会跳过并列占据的名次，不是2。|两函数的tie-gap特性次序反了。
+L04-p124|默认RANGE含peer，storage order不决定两个相同salary的不同累计值。|含CURRENT ROW在RANGE语义下包括同order值peer，不只自己。|两位同薪处于同peer组，默认累积范围都包括两人，所以累计值相同。|此聚合RANGE结果对peer范围明确，不因物理顺序随机变化。
+L04-p126|Wu第二字符u，不匹配第二位a。|LIKE通常大小写敏感，KATZ第二位A不等小写a；若ILIKE另论。|Brandt第二位r，不匹配_a%。|Katz第二位a，_匹配K，%匹配余下tz。|Califieri第二位a，满足首字符任意、第二字符a、余长任意。
+L04-p127|VARCHAR能存slash，问题不是字符不允许。|月/日/年字符串按字典序比较，'10/…'可排在'9/…'前，与真实时间序不同。|格式一致也不保证此非补零年月顺序字符串按时间排序。|存储差是另一成本，但最先影响题中日期比较语义的是字符序。
+L04-p129|EXCEPT去集合重复，B含Physics即全去，第二应0。|ALL仍保3−2=1，不是0。|EXCEPT ALL重数max(3−2,0)=1；EXCEPT只要B出现就删该值，0。|ALL也要扣B的2份，不保原3。
+L04-p130|UNION ALL可用于递归，若显式界限也可终止。|有限可达tuple下UNION去重，使工作表不再有新tuple而到fixed point；前提tuple不含无限变化状态。|去重有开销，不保证比ALL更快；这里是结果/终止语义。|ALL可引用CTE，否则许多有界递归无从表达。
+L04-p132|DROP TABLE才移除schema，DELETE保table定义。|无默认仅第一行删除规则。|DELETE可合法省WHERE，表示所有行。|删除takes所有row但保空table，仍受约束/trigger等执行规则。
+L04-p134|95000仅第二谓词>80000成立，不会先获5%。|60000×1.05=63000仍≤80000，只5%符合分档意图。|78000先变81900，再满足第二条件变84357，获得双涨，需单条CASE按旧值决定。|两个独立statement之间值可变，原来互斥条件不保证跨语句不重叠。
+L04-p136|单条INSERT原子失败，不默认保第一个已处理row。|PK不执行默认overwrite，重复Mudd1使错误。|普通INSERT不自动skip duplicate，需明确ON CONFLICT等。|两个Mudd1同PK，整statement失败，三row均不插入。
+L04-p137|base salary可更新，view没salary列不妨碍读其余字段。|ordinary view每次读执行定义查询，显示当前ID/name/dept等，不独立冻结旧row。|合法base update不自动invalidate这个view。|冻结创建时结果是物化/快照式概念，非ordinary view。
+L04-p139|单表直接列view通常自动可更新，INSERT还需满足未列字段的default/NULL及底层约束。|单表带WHERE可更新，是否要求新row满足过滤还看CHECK OPTION。|GROUP BY聚合行对应多个base row，不通常自动可插入。|多表join view不属于此普通自动updatable单表情形，需特定额外机制。|DISTINCT去重使一view row无法唯一映射一个base row，非自动可插入。
+L04-p140|读极多、改极少可物化subtotal，刷新付写成本且change到refresh间可能stale。|手工冗余列需额外维护一致性，并非本题最自然的可刷新结果机制。|ordinary view可行但每读重聚合，在此读写比例通常浪费相比物化。|materialized view不因名字就自动实时更新，必须安排refresh策略。
+L04-p141|function可返回标量/table用于query；procedure经CALL执行动作，是题目重点。|function同样可读表，不只有procedure。|两者可用不同支持语言，不能仅按SQL/PLpgSQL划分。|调用方式与返回/事务约束有差别，不是完全同义词。
+L04-p142|PG可有同名参数，但函数体需避免歧义，非声明必报错。|本题SQL-language解析中列名优先，条件成instructor.dept_name自身比较，返回所有非NULL dept教师数；可用$1或限定参数名修复。|只有正确引用参数才筛Music，题中同名误解析没有做到。|列与参数比较本可相等，不存在“永不相等”规则。
+L04-p143|按所示credits规则F不获学分，不能将所有新letter一律加。|FOR EACH ROW对40个updated row各调用一次，共40。|每次有对应row的OLD.grade与NEW.grade，初始NULL和新letter可用于判断。|一次整个set是statement trigger，不是此FOR EACH ROW。|事件绑定takes.grade update，不因student.tot_cred变化自动同样触发。
+L04-p144|salary>0可用CHECK/NOT NULL直接表达，通常先用constraint。|至少一instructor是跨行/跨表下界，普通FK不保证，可用正确并发控制的trigger等检查拒删最后一人。|引用真实department用FK比trigger更直接。|发email宜由应用/提交后事件处理，避免数据库事务回滚与外部副作用不一致。
+L04-p145|COUNT可用于outer join，关键选择计什么表达式。|inner join会删0item类别，与保留目标相悖。|group c.id可防同名混组但不修COUNT*数补NULL行问题。|补NULL仍一row，COUNT*为1；COUNT(i.id)忽略NULL，0item时正确为0。
+L04-p149|book可多author，单FK不足完整M:N且share依具体pair。|royalty_share依author-book联系，不可按访问频率随意放某实体。|author也可多book，单FK仍不能表达任意M:N。|独立writes表含author与book FK组合key及royalty_share，每row描述一对关系。
+L04-p150|derived值常由稳定事实计算，不必另存易陈旧列。|复合属性按需拆分子属性为原子列。|编号列限制数量，不是一般multivalued规范映射。|经典ER到平关系映射拆原子列，不将整个复合值一列保留。|多值属性建独立relation，用owner+value等key表达多项。
+L04-p151|window不压行，首项应13。|两个结果顺序反了。|GROUP BY按7dept聚合，不会仍13行。|OVER每course保13行；GROUP BY dept返回7组。
+L04-p153|window在WHERE后计算，先子query/CTE算rank再外筛rank1。|window可在ORDER BY等合法位置，非只限SELECT。|ROWS frame不改变window在逻辑求值阶段的位置，不能直接使WHERE可见。|HAVING仍在window之前，且非按排名结果筛选的替代。
+L04-p155|递归项可join其他非递归表扩展路径，不应全禁。|ORDER BY限制有实现细节，但本题要考递归非单调的NOT EXISTS。|在子查询中负向引用recursive relation会非单调：增输入可删输出，违反课件限制。|递归WHERE可给深度/终值边界，是正常有界递归做法。
+L04-p160|无WHERE的UPDATE选全体student，所以每行tot_cred置0，按事务/约束执行。|SQL不默认仅首行。|WHERE可省略，语句合法但危险在作用范围。|省WHERE不表示等补齐才执行，立即作用全表。
+L04-p161|INTERSECT ALL min(4,1)=1对，但EXCEPT ALL仍3非0。|intersection保min4,1=1，difference保max(4−1,0)=3。|差集应扣1份，非原4。|交集需两侧都有那么多份，B只有1，不能4。
+L04-p162|SET NULL不删instructor，CASCADE才会传播删。|明确SET NULL且列可空时无需拒绝该delete。|FK动作会清引用，不允许留下不合法Physics指向。|删department row后两个instructor仍在，dept_name按声明置NULL。
+L04-p163|当地时间字符串未编码统一时区语义，字典序不可靠比较真实时刻。|TIMESTAMP WITH TIME ZONE表示可比较的实际时刻，按会话时区显示，适合跨区排序。|DATE只有日期，丢秒和具体时刻。|TIME只有时刻无日期，无法区分跨日订单。
+L04-p164|SQL不会凭NULL在输出额外生成一row，也不可靠返回无导师集合。|NOT IN可含NULL，结果三值而非语法错误。|有NULL时已匹配ID为FALSE，未匹配也因NULL成UNKNOWN，都不为TRUE，故WHERE无row。|如要可靠找无关联应NOT EXISTS或先排除NULL；原query不能这样返回。
+L04-p165|需求明确保所有department，没高薪教师仍应有NULL扩展行。|再AND IS NOT NULL更严格，不能恢复已丢的无匹配行。|RIGHT JOIN改变保留方向，未解决salary谓词放错位置。|WHERE在join后拒NULL；将salary>80000置ON限制matches，让无高薪教师的dept仍被保留。
+L04-p167|weak entity仍需relation存自身属性，不变成一组course固定列。|discriminator仅owner内唯一，缺course_id不能全局识别。|section PK=(course_id,sec_id,semester,year)，course_id还作FK；owner识别已嵌入，不需另表记录identifying关系。|再建sec_course重复已有owner识别信息，非标准weak reduction。
+L04-p168|无箭头且date仅描述属性时，标准ternary表以三个participant key组合标联系，date非自动key。|三binary表会丢三者共同出现的组合，可能产生伪处方。|一patient的单drug FK无法表达多doctor、多drug组合。|把date加入key额外允许同三者多次关系事件，改变原题把date作普通属性的ER语义；若业务需重复事件应另明确模型。
+L04-p169|结果方向反了；inner join空目标不会生成student group。|double NOT EXISTS没有反例时对所有student真，所以不都空。|计数版先inner join目标空则无group，返回0；从student出发双NOT EXISTS因空集全称真返回所有student。|计数版若没单独保candidate/处理empty target不会自动返回所有。
+L04-p170|ROW_NUMBER四行1..4；RANK1,2,2,4；DENSE1,2,2,3，98对应4,4,3。|RANK需在并列110后跳到4，不是3。|98物理排序第四，ROW_NUMBER不能3。|DENSE_RANK不留gap，98应3非4。
+L04-p171|只存有限reachable pair时UNION会去重复并停止，不必两个都永远跑。|UNION允许循环可达关系并去重，不自动报cycle错。|有限pair closure用UNION到fixed point；ALL重复循环路径无边界可不终止，假定没有不断变化depth列。|PG不默认替UNION ALL记录visited并自动终止此循环。
+L04-p173|join按teaches匹配复制instructor，计的是授课row；EXISTS或COUNTDISTINCT i.ID才数至少教一课的不同教师。|i.ID非NULL时COUNT(i.ID)仍每joined row计1，不能消除教师重复。|题要至少教一课，left join会引入零授课教师，且仍需正确计数。|一teacher多teaches会多行，不能假设一joined row/teacher。
+L04-p174|base1也在结果，1+2+3+4+5=15，不是10。|ALL不去重但显式n<5限制增长，能有界终止。|VALUES可作为非递归base，语法合法。|递归生成2至5，n5不再通过n<5，空下一工作表终止，sum15。
+L04-p175|无CHECK OPTION的简单可更新view允许写base，Biology row进instructor但不满足History筛选所以view中不可见。|ordinary view不物化但可映射插入到base，不是一律拒绝。|DBMS不自动把给定Biology改成History来迁就view。|要求写后仍满足view predicate需CHECK OPTION，本题未声明。
+L04-p176|avg90000不能唯一决定每个工资，DBMS不自动全设同值。|同幅上调是一种可能业务选择，但不是该view自动更新规则。|ordinary aggregate view没有独立存储单元可直接改这一值。|聚合组row对应多base rows，默认无唯一更新映射，故拒绝此UPDATE，需明确底层策略。
+L05-p113|%由Python先插字符串再交driver，输入仍可成为SQL语法，需execute(sql,(value,))等值绑定。|外观%s不够，若Python%已替换就不是driver参数绑定。|SELECT是否commit不解决注入风险。|改双引号可能改变标识符语义，不是安全值绑定方案。
+L05-p114|没有CASCADE默认RESTRICT，存在依赖转授时不能自动全撤。|撤销检查不以等当前session结束为前提。|Ravi授权依赖Satoshi的grant option链，默认RESTRICT使REVOKE失败；若明确CASCADE才连依赖撤。|默认不会留下不再有来源的依赖grant并只撤上游。
+L05-p115|add10每次成功增加一次，盲重试可多加，不幂等。|有幂等的PUT设置绝对值可重试，不能说所有都不安全。|PUT同URI设相同完整email，重复预期最终状态相同；仍需正常权限和并发设计。|POST新建enrollment可重复创建/冲突，除非另有幂等机制，不能仅据方法保证。
+L05-p116|当前name无重复只能未反驳，不能证明所有合法实例name→ID。|Finance出现salary90000与80000，同dept不同salary直接反驳该FD。|即使ID当前唯一，光这几行不足证明业务FD，需已声明key等约束。|salary80000对应Finance与Elec.Eng.，已有反例，不能称此依赖成立。
+L05-p117|A→B→C，得A⁺={A,B,C}；无D所以CD→A不能增D。|A能推B后还可推C，闭包未完成。|A→B已可增属性，不只A。|没有任一FD可由当前ABC产生D，不能全schema。
+L05-p118|dept_name决定building但不决定course_id/title，非superkey LHS，违反BCNF。|course_id决定title、dept再经传递得building，为key，该FD不违规，所以非both。|dept_name→building已给反例，非BCNF。|course_id为superkey，允许决定其他列，不是violating FD。
+L05-p119|同名两员工的ID会各配两个地址，name不决定任一组件，产生spurious tuples。|join投影不保证恢复原组合，除非交集满足无损判据。|join可在非key列执行，不因多匹配语法报错。|同名反而增加交叉匹配，不是自动消失。
+L05-p121|SQLite嵌入应用进程、以文件存数据库，符合无独立server的题设。|DBeaver是客户端，不是此嵌入式数据库引擎。|PostgreSQL常见架构需server进程，不是本题单文件嵌入。|MySQL也常为client-server，非SQLite式应用内运行。
+L05-p122|数据在同DB server，不是每client私有一份。|已commit数据无需server重启才对新client可见。|按题已提交/默认完成事务的前提，两client连同server同database，看到同table及三row。|多客户端访问是DBMS基本能力，不因换工具报错。
+L05-p123|cursor不按定义自动commit，事务要单独管理。|cursor把query结果提供给宿主程序逐行/批fetch，便于用循环处理集合。|cursor不是保证查询更快的优化器。|防注入靠参数化等，cursor对象本身不阻止拼接SQL。
+L05-p124|name被拼入语法不再只作一个字面值，所以不能按完整恶意名字找人。|driver收到的已是拼好的SQL，不会自动重解析转义攻击输入。|此payload可形成合法OR真条件，不必被当malformed拒绝。|输入闭合引号并加入OR '1'='1'，谓词对所有row真，造成注入。
+L05-p125|最小权限不消除语法注入，但限制成功攻击可读写范围。|黑名单SELECT可绕过且误伤合法词，不能可靠解析所有注入。|prepared参数把值与语法分开，是主要防注入。|隐藏原始DB错误减少schema/执行细节泄漏，是减损措施而非替代参数化。|手工拼接转义易漏编码/上下文，题目不认作可靠通用防线，应使用driver绑定。
+L05-p126|普通grant不含转授权，需WITH GRANT OPTION等。|PUBLIC涵盖当前及将来的所有用户角色成员，是广泛授权需慎用。|某些SQL权限可限定列，提供更细粒度授权。|CASCADE可影响依赖下游用户，不能说撤销从不连带。|可只授view查询，按其定义与安全语义暴露部分row而不授base直接读。
+L05-p127|role权限同样可撤销，可管理性不来自不可撤销。|将权限绑定职责角色，人员变动只调membership，减少逐人重复授予。|检查速度非题目主要管理优势，也无无条件更快保证。|SQL可grant给用户/role，非禁止个人授权。
+L05-p128|把delete写进POST路径不利用DELETE方法的资源语义。|action参数式RPC可实现功能，但不如资源URI加HTTP method符合REST。|GET应读/安全，不应通过/delete路径执行删除。|DELETE /enrollments/98765以资源URI定位并用方法表示删除。
+L05-p129|可直接构造HTTP请求绕过JavaScript，前端不是可信边界。|服务端重验grade与权限，DB CHECK再守住所有写入口，形成统一完整性。|HTTPS保护传输，不保证客户端输入合法。|只一个应用server检查可能被其他入口遗漏，schema constraint不是一般冗余；题目问充分保护应多层。
+L05-p130|ID为key可决定多RHS，RHS数量本身不违规。|building不一定唯一决定budget，未给此FD不能当冗余来源。|每dept的building/budget随多instructor重复，dept_name非整表key，形成update/delete/insert异常。|ID,name→name为平凡FD，不造成实质额外冗余约束。
+L05-p131|当前无同名只是缺反例，不能证明业务上所有人永不同名。|False：FD需适用于所有合法instance，样本偶然唯一不足。
+L05-p132|join仍可查询，并非因冗余就完全不能做。|一个dept budget存于多instructor row，更新需同步改多处。|删最后instructor也删掉唯一承载department事实的row。|name仍可存，问题是不一致与生命周期耦合。|无instructor时缺ID等key，不能独立插入department事实，是插入异常。
+L05-p136|course_id是复合key真子集，决定non-prime title/dept，属于partial。|dept_name非candidate key子集，属于传递链一部分，不是本题partial determinant。|完整(s_ID,course_id)→grade是full key依赖，不是proper subset。|s_ID是真子集且决定non-prime name，属partial。
+L05-p137|A→C已部分决定non-prime，连2NF不满足。|唯一keyAB，A真子集决定C，违反2NF。|每属性由key决定只是superkey本质，未排除partial依赖。|题中属性可atomic，给定FD不证明1NF失败，最高不达2NF不等于不1NF。
+L05-p138|building名称可为原子，违规不是值结构。|单属性key course_id不存在proper nonempty子集决定non-prime的此类partial，通常可2NF。|course_id经dept推building并决定全部，是superkey。|dept不是superkey且building不是prime，dept→building违反3NF两个允许分支。
+L05-p139|3NF允许non-prime属性，不要求每列在key。|对non-prime RHS的非平凡FD必须superkey LHS，正是3NF限制；平凡依赖应另看定义。|可多个candidate key，范式不要求恰一个。|范式层级3NF蕴含2NF。|3NF亦包含1NF前提。
+L05-p143|3NF有prime RHS例外，BCNF更强，不等价。|蕴含方向反了，3NF不必BCNF。|BCNF所有nontrivial LHS superkey，当然满足3NF；反向可有prime RHS例外。|两者有严格蕴含关系，非互无关系。
+L05-p144|i_ID只决定dept，不能决定s_ID，故i→dept违反BCNF。|已有non-superkey i_ID的非平凡FD，不是BCNF。|candidate keys为(s,i)与(s,dept)，所以dept prime，i→dept被3NF允许。|至少上述两组可推全，非无key。|分i,dept与s,i后局部FD不能推出(s,dept)→i，检查原约束需join或额外逻辑。
+L05-p145|独立多值事实仍可有MVD冗余，FD无异常不代表完全无冗余。|ID↠child且ID非superkey，违反4NF；无相应非平凡FD时仍可BCNF。|BCNF只约束FD，不能推出4NF。|一instructor可多child，ID→child_name不成立，不应凭多值依赖改成FD。
+L05-p148|无交集通常Cartesian重连，不能一般无损。|属性并集等原R仅保证没丢列，不保证无伪tuple。|两组件各BCNF不说明交集能重建正确配对。|二元FD无损判据是交集决定至少一整个组件，即交集为该组件superkey。
+L05-p149|手工escape不足可靠通用防护，需driver参数化处理不同语法上下文。|只暴露受限view可缩小注入成功后能访问的row/column范围。|browser校验可被绕过，非可靠server防线。|least privilege将可达读写范围限定到实际需求。|prepared参数保持输入为值，不参与SQL语法构造。
+L05-p150|明确CASCADE会处理依赖grant，非等待另手动撤。|下游grant依赖被撤来源，不因有单独GRANT语句就独立有效。|依赖SELECT本身被撤，不只是grant option降级。|Satoshi仅经Amit取得该权，CASCADE撤销其依赖权限；若有独立其他来源需另评。
+L05-p151|GET语义只读，不应为修重试将创建订单藏在GET。|server不必自动认识两次POST是同一请求，需幂等键等机制。|POST创建重复可出第二单；客户选定URI的PUT设同资源使重复预期效果幂等。|风险是副作用非幂等，不是cache是否绕过。
+L05-p152|一个instance无重复只能未反驳email→ID，无法证明所有合法instance约束。|False：需业务语义或声明UNIQUE等保障，不能仅据当前巧合建立FD。
+L05-p155|AB为key，C→B的B属prime，满足3NF；C不能推A故非superkey，违反BCNF。|所有属性prime仅帮3NF，不是BCNF的LHS superkey判据。|prime RHS允许C→B，所以不能说连3NF都失败。|BCNF不接受C非superkey而决定B的例外。
+L05-p157|分解属性并集仍R，可无丢列却重连错误，losssy不必是列缺失。|投影忘记某些原配对限制，join可制造原来不存在的tuple，具体体现信息丢失。|原tuple各投影再join一般都可回现，问题是多出伪tuple而非原row消失。|不能局部查FD是dependency loss，与lossless join独立性质。
+L05-p160|room组合非整class superkey而决定non-prime capacity，违反3NF。|room→capacity完整保在第一个组件，没有丢。|由key决定全部是必要但不充分，仍有non-key determinant→non-prime。|交集building,room_number决定room-capacity组件，二元无损。|同一room可多class，所以room组合不是整表superkey，FD违反BCNF。
+L05-p161|无损分解仍可join恢复原关系并答query，不是失去可查询性。|丢FD无法只靠局部约束实施，相关更新可能需join检查、trigger或应用逻辑，增加一致性维护成本。|无损明确排除spurious rows，不能把dependency loss混为lossy join。|各组件仍可BCNF，丢依赖不使其自动降范式。
+L05-p162|--可从SQL行中间开始注释，非必须行首。|admin后引号闭合name，--注释剩余password谓词，可绕过密码条件，取决实际账号与query。|注释后的引号不参与SQL解析，不能按它判未闭合。|输入被拼进语法，不再只当name值；DB不自动按完整恶意字符串验证身份。
+L05-p163|注入不能跳过DB权限检查，影响仍受执行账号授权。|CHECK OPTION限制view写入，不控制无权限base直接SELECT。|view权限不自动授base所有访问，只通过view定义路径生效。|app无student权限，直接SELECT被拒；默认view owner权限只用于执行其定义的受限访问，安全配置须按实际视图规则。
+L05-p164|重复未创建新资源不应报201 Created，须表达冲突。|正常不存在/重复业务结果非一概服务器500。|200空body会掩盖明确不存在与冲突的状态区别。|missing student404，duplicate enrollment409符合资源与冲突语义。
+L05-p167|第一交集C闭包不足任一组件；第二交集A能推ABC，所以仅第二无损。|C出现在FD里不代表能决定组件，C单独不能触发CD→E。|交集只需为一个组件superkey，不必是整R candidate key。|投影再join总含原tuple，但可多伪组合，并非所有分解天然无损。
+L05-p168|原(s,dept)→i分散两表，投影依赖无法局部推出，通常需join检验。|丢此FD所以非dependency preserving。|交集i决定(i,dept)，满足无损判据，非lossy。|共同i为第一个组件key，分解无损。|i,dept中i为key；s,i中无相关nontrivial违规FD，均BCNF。
+L05-p169|前两row同AB=(1,4)但C7/8不同，违反AB→C。|C7对应A1/3，违反C→A。|B4两row均A1，B5为A3，当前instance未违反B→A；这不证明全局成立。|A1对应C7/8，违反A→C。|A1对应B4一致，A3对应B5，当前未反驳A→B。
+L05-p170|view WHERE仍过滤Geology，owner可读全部不使view忽略定义。|已获SELECT on view，可查询该视图路径。|未授base权限，直接SELECT instructor仍被拒。|grant view不自动grant base任意访问。|若无base权的geo_staff自己建定义，缺基础读取权限仍不能凭自建view越权。
+L05-p171|prepared可复用解析/规划，避免每次从文本全做；具体PG可在custom/generic plan间选择，不保证每次同一plan。|是否事务内执行由连接/事务管理，不是prepared独有保证。|prepared缓存执行计划不是自动缓存query结果。|结果集合到宿主类型的impedance mismatch仍需映射处理。
+L05-p172|第二式把dept作为独立值参数交driver，输入不能成为新SQL语法；第一式拼接仍注入。|可看到最终文本不等于安全，恰可能把攻击当语法。|dropdown可被绕过，来源UI不使拼接安全。|%s式driver placeholder可绑定文本值，不限number，不应手工加引号替代。
+L06-p123|optimizer比较可用access path及估计成本，决定index或full scan计划。|buffer manager管理页缓存，不作完整逻辑/物理计划选择。|应用写声明式SQL通常不直接指定最终访问算法。|transaction manager维护并发/commit等，不是路径成本优化器。
+L06-p124|小随机读传输数据少，机械定位通常比transfer占更大比例。|seek移动磁头、rotation等目标扇区，通常主导小随机磁盘I/O。|漏掉rotation而强调小transfer，不如B准确。|漏掉寻道这个重要随机定位开销。
+L06-p125|flash写/擦寿命有限，wear leveling分散损耗。|无机械seek/rotation使随机读通常明显优于磁盘。|不能任意原位改写flash位，需按较大erase block擦除后program page，或重映射新位置。|flash为nonvolatile，断电不应丢正常持久内容。|SSD随机/顺序虽差距小于磁盘，也不保证完全相同，控制器与并行性仍有差异。
+L06-p126|RAID5单parity可容一盘故障，不是毫无容错。|RAID处理盘故障冗余，不挽回被合法同步删除、逻辑破坏或错误迁移，仍需备份。|parity不保历史版本，错误删除更新也会同步进parity。|小写代价是性能问题，不是“不需要backup”论断的核心漏洞。
+L06-p127|RAID5也striping，并非不能分散写。|可容一盘故障，不是任一盘坏立刻全丢。|小随机read-modify-write需读旧data/parity再写两者，额外parity I/O影响写密集OLTP。|单parity约用一盘容量，不总raw一半；两盘RAID5也非通常定义。
+L06-p128|slot尺寸小不构成稳定引用的主要原因。|slot号保持，compaction时只改offset，因此record页内移动不破坏RID。|固定长度定位可简单，但slotted page重点支持可移动/变长记录的稳定标识。|跨页FK是逻辑约束，不靠slot号机制自动实现。
+L06-p129|夹杂department等记录可能使纯instructor扫描多读或分散，按课件设计是其代价。|相关dept与教师相邻，目标join可少I/O，收益依负载。|物理布局优先共同访问，意味着接受部分单表扫描的代价。|聚集不保证所有dept_name查找无需index，取决访问需求。|记录靠近不自动少存事实，总容量未必降低。
+L06-p130|LRU可实现，失败源自访问模式而非buffer太大不能实现。|MRU计算是否便宜不是此处提高hit的理由。|重复同序扫描时刚读完的页在下一轮最后才再用，MRU可先淘汰它而保留更早即将复用页。|两策略相同frame数，区别是保留哪些页，不是MRU凭空更多容量。
+L06-p131|DBMS同受内存资源限额，不靠超越OS可分配量取胜。|DBMS确实缓存page，不能说因不cache而快。|query plan提供未来扫描/重用模式，可用于prefetch、toss-immediate等定制。|不经driver不必更快，核心优势是数据库访问语义信息。
+L06-p132|pin表示算子仍在使用，不可仅因空间压力把其frame替换。|False：需等所有pin引用释放，evict会使活跃访问失效。
+L06-p133|key插入/删除/更新仍需维护clustering index。|按本课有序data-file索引模型，sparse需文件按同search key排序，故依赖clustering/order。|一份数据只能有一个主要物理排序次序，故最多一个该模型下的clustering order。|可按非PK属性聚集，主键与物理排序不是同义。|range key邻近对应data page通常连续/靠近，可批量顺序读。
+L06-p134|正确index维护不会要求每read全表核对stale entry；主要代价在写与存储。|写入、删除和key变化需维护index，若收益少于写成本整体可更慢。|optimizer仍可忽略index选scan，不被强制。|不用index的query不必先穿过它，不能据此说每read必慢。
+L06-p135|3只定位到首match，漏数据读取。|5000是full file，clustered小范围不需全扫。|500row/50perpage=10page，加定位3约13读，忽略边界。|503是每row一随机read的unclustered近似，非此clustered场景。
+L06-p136|8层对应更大条目级数，本题100⁴约10⁸。|27更像binary tree log₂量级，但此fanout约100。|100是fanout不是所需层数。|100⁴=10⁸，约4层数量级；具体树高需叶容量与根计数约定。
+L06-p137|内部仍存child pointers，不能完全无指针。|不放大record payload可容更多separator/child，提高fanout降树高。|内部变小不保证全index存储总字节必更低，叶仍需数据/RID。|删除仍可能造成叶/内部underflow，需merge或redistribute。
+L06-p138|name不在此key中，无direct search prefix。|只有salary非leading、name不含，通常不能高效有界dept前缀seek。|salary非leading可能全index扫描但不如同时约束dept+salary选择性定位。|先dept等值定位一段，再salary range顺序扫描，是该复合顺序最适合的谓词。
+L06-p139|static hashing不每insert全rehash，问题是固定桶逐渐拥挤。|bucket数固定而数据增长会出现overflow chains，使查找多I/O。|hash不要求按search key排序。|hash函数每key成本不因总文件变大必增，增加的是桶链负载。
+L06-p140|bits固定keys3倍使占用饱和，误报率不能仍约1%。|近似p=(1−e^(−kn/m))^k，原m/n10变3.33，k7得约(1−e^−2.1)^7≈.40，远超3%；正确插入仍无false negative。|增负载升false positive，不自动产生false negative，前提无不安全删除。|误报非随key数线性增长，非简单从1到3%。
+L06-p141|30两hash均0，0已置1，结果maybe而非certain absent。|11映1和3，两位均1，结果maybe。|23映3和9，两位均1，虽未插也是假阳性maybe。|已置{0,1,3,9}，14映4与2有0bit，故certainly absent。
+L06-p142|B+树最右边可找max，hash无顺序需另扫描。|name条件不在salary index上，不能仅靠此树/哈希解决。|salary等值两者均可支持，不符合“树能而hash不能”的区别。|range可从B+树首匹配沿叶扫描，hash不保相邻值。|B+树有序遍历可支持ORDER BY salary，hash bucket序不等数值序。
+L06-p143|RAM地址容量不是commit必须nonvolatile的根本原因。|RAM断电丢内容，确认commit前需把必要日志等耐久信息放nonvolatile以满足durability。|即使整库能放RAM，故障仍会丢volatile数据，大小不是关键。|内存通常更快，不能以disk写更快解释持久性要求。
+L06-p144|两种主要贡献反了：mirror保副本，stripe分散并行。|mirror某些读取也可并行，但题目要区分各自主贡献，应C。|mirror提供冗余容错，stripe跨设备分摊数据以增加并行吞吐。|stripe本身无redundancy，不能说两者都容错。
+L06-p145|heap不保持search-key顺序，insert可放有空间页。|任意适合空闲空间的block可接新record，按FSM等管理。|无index时按值找record通常需scan，已知RID直接取是另外情形。|heap适合某些插入/全扫描负载，不是永远慢于sequential。|key-order输出通常需sort或ordered index访问，heap物理序不保证。
+L06-p146|force负责持久写page，unpin只释放使用引用，二者不能等同。|False：unpin后的dirty page可仍未写盘；force后page也可能仍被pin使用。
+L06-p147|pin全扫描页会挤压buffer且无复用收益，甚至容量不足。|一次不再访问无需为缓存全relation扩内存。|toss-immediate在最后tuple用完即释放/降低保留优先，防扫描污染缓存。|刚用过不代表将再用，LRU保扫描页可能挤掉有复用数据。
+L06-p148|只存部分search-key entry，通常小于同key dense index。|sparse先找前驱entry后到data查具体key，不能一般不触data。|entry只覆盖选定key，区别于dense覆盖每值/记录。|经典sparse靠data按key有序，才能由一个entry定位其后范围。|无物理有序性则跳过未索引key无法可靠定位，不可任意建。
+L06-p149|leading date先range后，country难形成一个窄等值前缀区间。|两列都存在不代表两顺序相同，B-tree按字典序使用。|两单列可交RID但通常多额外操作，不如符合谓词的一个复合范围。|country等值锁定前缀，signup_date在该country内做range，最贴合查询。
+L06-p150|满叶会split而非普通情况拒绝合法insert。|局部分裂并向上传播，不需每插重建整树。|叶separator为copy，40必须保留叶级数据entry，不能从叶消失。|四key排序后2/2分[15,35]/[40,45]，父copy40作导航。|题定标准平衡split要求两个叶各2key，3/1使一叶低于最小占用，不是所用算法。
+L06-p151|range通常只descend首端200，再沿leaf链直到>900，不需再次从root查终点。|height4指一次下降访问4层，不是从root下降4次。|一次根到首匹配leaf，再顺序扫相连leaf，记录/I/O数另计。|每match独立root查浪费已排序链结构，不是典型range算法。
+L06-p152|逐个全文件shift代价极大，课程sequential file用overflow机制避免每插全移。|可放overflow，不必等全重组才能插。|任意空block若无维护顺序/overflow链会丢有序访问语义。|满目标block可接overflow chain，逐渐增长使扫描跳页变差，后续需reorganization。
+L06-p153|date可hash，不是类型禁止。|更多bucket改善等值拥挤，不恢复相邻日期有序性。|B+树可有序range，hash不具同样区间定位。|hash把连续日期散到不同bucket，不能只按起止值顺序读相关连续key范围。
+L06-p154|DBMS经逻辑block接口，不需为每类设备自己写physical track地址。|SSD、磁盘、网络卷physical layout可不同。|无需启动时全量读入RAM，逻辑抽象本身支持按需I/O。|逻辑block编号接口由设备/存储栈映射到底层位置，隐藏不同介质细节。
+L06-p155|modified可evict但先回写，并满足WAL等规则，不必永远换另一victim。|page置dirty不要求事务abort，依buffer policy可正常回写。|直接覆盖dirty frame会丢尚未持久的修改。|先安全写dirty block再复用frame，若相关日志未durable需先满足WAL；pin限制也必须已满足。
+L06-p156|scan是否便宜需匹配率、随机/顺序延迟与cache，不能按表大小一律决定。|secondary常dense，不应当成需有序文件的sparse。|secondary B+树可range，只是data分散可能贵。|5000分散row可触发近5000随机page fetch；虽少于10000顺序block，随机定位延迟可能使scan更快，不能混同只计transfer的简化题。
+L06-p157|3层100³仅约百万规模，50M需更高数量级。|4只计root到leaf层数，题另计record data页一次。|fanout100、约100entry/leaf需4层index覆盖50M，cold lookup4 index page+1record=5。|26不符合100的高分支树高度，应按log而非线性猜。
+L06-p158|典型RAID5小写read old data+parity、write new data+parity，4×1000=4000I/O/s。|1000只计逻辑data写，遗漏parity和两读。|3000少一项，read-modify-write共四项。|2000仅两写，遗漏旧data与parity读取。
+L06-p159|10页工作集大于9frame，LRU循环同序会每次都miss，不是全命中。|少1frame可引发全链逐出，不是只一page miss。|下一轮先读已被淘汰首page，依次逐出马上需要的页，每轮10个都需读。|9是buffer容量，不等每轮miss数，需跟踪reuse distance。
+L06-p160|index含dept和salary，筛dept及返回salary均覆盖；题的index-only模型不计额外MVCC可见性heap检查。|name不在该index，需要读base row取值。|ID未列在索引提供字段中，不能擅自假定所有secondary index都带该PK可输出。|SELECT*还需ID、name等未覆盖列，不能只index。
+L06-p161|两种成本方向反：clustered多row共page，secondary散布。|range不必全表扫描，选择性足够时可只读目标数据。|4000/25=160连续数据页，加lookup3；secondary最坏近4000散页，加3。|相同row数不代表相同page局部性，nonclustered可能每row独立I/O。
+L08-p122|等价须在schema允许的每个合法数据库上同结果，才可作为普遍重写规则。|estimated cost可不同，成本不定义语义等价。|单一当前instance同结果不足证明所有合法数据。|相同算子集合也可因谓词/顺序不同而有不同结果。
+L08-p123|natural与theta区别本身不证明pushdown必慢，需看谓词与规模。|语义安全不等于物理总成本必降，昂贵低选择性filter可浪费。|若filter很贵且几乎不删行，提前对大量base row求值可能比先join缩小后再算更慢。|输入已排好可能让join便宜，但不足单独说明filter下推会变慢，C给直接成本原因。
+L08-p124|有无index只改访问成本，不能修复OR变AND的语义。|selection交换只针对合取链，不能把跨表OR拆成两个必需filter。|两个输入各筛后只保salary高且year2017的pair，原OR还应保仅一侧成立者。|各子谓词单表可算不意味着OR可独立强制两侧都满足。
+L08-p125|DP可限定left-deep或探索bushy，节省不只来自只看一种形状。|对子集的有用最优plan缓存复用，避免重复解相同子问题；物理属性可能需多候选。|子集数量仍指数，不能说变为linear。|仍需估cost比较候选，不是消除估计。
+L08-p126|city='New York'与state='NY'强相关，乘独立选择率会重复压低，导致低估。|未给小表证据，且相关性本身已直接解释。|可有单列统计但缺联合分布，不能假定完全无统计。|selectivity统计不要求先建city index，缺index不等于无法估计。
+L08-p127|1200000是product全pair，没除distinct factor。|2000只数r，与一般非key join平均匹配不同。|12000用较小100作分母，非标准containment估计。|nrns/maxV=2000×600/300=4000，依均匀与值域重叠假设。
+L08-p128|durability由DBMS日志/持久层主要提供，非应用自行确保每块落盘。|DBMS隔离协议提供所选并发保证，应用应正确选择但非全靠手写。|事务原子执行/回滚由DBMS提供。|业务一致性需程序正确表达业务规则，DBMS只能执行已声明constraint与事务保证，不能推断所有业务含义。
+L08-p129|isolation涉及并发互不干扰，不直接保证断电后保commit。|consistency涉及合法状态/业务规则，题目特征是已确认持久。|durability保证已ack commit在规定故障模型下恢复其效果。|atomicity决定全成全撤，已commit不丢的特定性质是D。
+L08-p130|命题把durability错叫atomicity；A是全成或全撤。|False：commit后故障仍保存属于durability，不能混淆两个ACID维度。
+L08-p131|commit log已写是否durable还看flush；data页未写在no-force下不妨碍commit完成，非普遍定义。|partially committed指最后statement已执行，不是仍有部分语句未运行。|逻辑操作完成但持久commit保证尚未建立，因此还能失败，需独立状态。|不需要等用户再二次确认才构成该状态，这是系统恢复边界。
+L08-p132|REDO需要new value，不是old作为重放后值。|UNDO用before-image恢复未commit事务写前状态，只有new无法一般倒算old。|冲突控制主要按同item读写/锁/版本，不要求比较old image来定义conflict。|durability重放需要after-image等，old主要用于撤销。
+L08-p133|串行次序可影响输出但各自仍为合法完整执行，不因不同就必有一错。|每事务正确且从一致状态开始时，不同serial结果仍可都一致，不需同数值。|合法事务不同串行顺序可有不同最终状态，serializability要求等价其中一个而非全部。|serial schedule本身当然可串行化，有conflict也不让它变非serializable。
+L08-p134|共享读写决定跨事务数据依赖，简化后保这些及commit/abort便于分析。|是否可观察内部计算不是根本，关键它不直接形成其他事务的shared-data冲突。|不是以每次算术监测太贵来定义等价简化。|内部计算顺序可影响该事务结果，不能随意重排；schedule仍保每事务原顺序。
+L08-p135|两事务同A写写冲突，改变顺序影响最终writer。|先写A再他人读A影响read-from，冲突。|先读A再写A也影响读值/可交换性，冲突。|read-read均不改变A，互换不影响这两个读的值，非冲突。
+L08-p136|precedence环是历史依赖，不等于当前锁等待环，可能已执行完。|有环正违反conflict serializability。|view结果可与某serial相同，如blind write情形，不能由conflict环推出所有final都不同。|无拓扑串行顺序满足所有conflict先后，所以不是conflict serializable。
+L08-p137|cascadeless禁止读取其他未commit写，故无dirty read。|cascadeless约束恢复依赖，不保证冲突图无环。|没有dirty-read依赖，writer abort不会因这些脏读迫其他事务连锁abort，按课程级联回滚含义。|reader晚commit只满足recoverable，不能使早先dirty read变cascadeless。|既然read已在writer commit之后，后续reader commit当然也在其后，蕴含recoverable。
+L08-p138|r2读T1但c2先c1，连recoverable都不满足。|precedence仅1→2，无环，所以可冲突串行化。|r2发生c1前是dirty read，不cascadeless。|T2依赖未commit T1却先提交，若T1随后abort无法安全撤T2，非recoverable。
+L08-p139|view条件较弱，blind writes可有view-equivalent serial但conflict graph环，命题不真。|False：conflict serializable→view serializable，反向一般不成立。
+L08-p142|2PL可在growing阶段upgrade，禁释放后再取锁不妨碍所有升级。|释放后再获得会破坏lock-point排序证明，可能产生precedence环，失去conflict serial保证。|2PL本就可能deadlock，该限制不以杜绝deadlock为原因。|防dirty read要持X到end，是strict额外条件，不是basic 2PL阶段限制本身。
+L08-p143|strict延长X锁持有，不是更早释放。|开头取得全部是conservative 2PL思路，不是strict定义。|X锁持至commit/abort，其他事务不能读未commit写，也防覆盖。|仅持S不能阻止他人读取已释放X写出的dirty value；关键为exclusive。
+L08-p144|timeout用等待过长作近似怀疑并abort，可能误杀但可打破等待。|wait-die/wound-wait按时间戳约束等待/回滚方向，可预防环。|strict 2PL仍可双方各持X等另一item，不能保证无deadlock。|basic 2PL保证serializability却允许deadlock。|wait-for graph检测环，再选择victim abort释放资源，是检测恢复方式。
+L08-p147|第二值已commit，不是读未提交的dirty read。|同一row两次读到不同已提交值，属non-repeatable read。|phantom重点是predicate返回成员新增/减少，不是单row值变。|只有read无后写覆盖，不构成lost update。
+L08-p148|两doctor改不同row，并非同一旧值写覆盖。|各自读取合法snapshot而非未commit数据，不是dirty read。|共享跨row invariant被并发独立写共同破坏，典型snapshot write skew。|不是重跑range时出现新row的phantom描述。
+L08-p149|同等级名的产品实现可能强于/不同于标准最低保证，应看MVCC与冲突规则。|RC/RR等广泛实际使用，不能忽略。|产品常使用相同标准名称但语义细节不同，不是每家命名都完全自创。|isolation决定可见结果及允许异常，不只是性能变化。
+L08-p150|PG snapshot RR仍可能两个事务读共同条件写不同row，发生write skew。|稳定snapshot防题述同row重复读变化。|同row并发写有冲突失败规则，不是自由丢失更新。|PG RR的snapshot也避免标准定义的可见phantom，不能仅套标准最低RR说法。
+L08-p151|隔离控制并发交错，题述单事务崩溃撤回部分效果不是主要I。|一致性是目标状态规则，但全成全撤的直接ACID机制是A。|durability保护已commit，本题未完成转账要回滚，非保留部分写。|atomicity要求debit/credit作为整体，未commit转账崩溃后undo已落盘debit。
+L08-p152|其他事务可见与isolation有关，单个crash原子性即使无并发也会失败。|顺序写也可在两次写之间崩溃，问题不只页写顺序。|没有before-image或其他恢复机制时，中途crash留下部分效果无法undo，直接写盘不自动原子。|速度快慢不是逻辑原子保证，慢disk也可通过日志正确恢复。
+L08-p153|不同事务的start先后不要求所有后续操作按同一整体串行顺序。|schedule是各事务操作的交错，但必须保每事务原有内部先后。|可以访问同item，冲突需协调，不是全部禁止。|合法schedule可含abort，不要求每事务commit。
+L08-p154|precedence有方向表达先后，非undirected。|跨事务同A且一写即冲突，不能说无edge。|w2(A)先r1(A)，所以T2→T1约束等价串行次序。|不按read优先写的操作种类排序，要按实际发生顺序。
+L08-p156|cascadeless不保证无lock deadlock，恢复读依赖与等待机制不同。|若reader提交，读源writer应先commit，才recoverable；reader最终abort不要求自己commit。|读发生在writer commit后，reader后续commit顺序必安全，所以蕴含recoverable。|无其他事务未提交值可读，是cascadeless定义。|w1r2c2c1有acyclic冲突图却非recoverable，是反例。
+L08-p157|basic 2PL可释放X后让T2 dirty read，T1 abort触发T2级联，是允许风险。|锁兼容规则不允许两事务同item同时X，与是否strict无关。|basic 2PL仍保证conflict serializable，precedence不能环。|2PL可各持一锁再请求对方，形成wait-for cycle。|首次释放后不得再加新锁，这是2PL定义，不是可允许行为。
+L08-p158|wait-die老requester遇年轻holder可wait，保持年龄等待方向。|规则不要求两者一起rollback。|abort老者是把wait-die年龄方向反过来。|老者抢占年轻holder是wound-wait，不是wait-die。
+L08-p159|同一row值改变是nonrepeatable；这里新增匹配row，需更具体phantom。|未说明读未commit值，不能判dirty read。|同predicate结果成员因他人insert增加，是phantom。|只有查询成员变动，没有基于旧值写覆盖，非lost update。
+L08-p160|一致snapshot可保持本事务重复读，不是主要缺口。|同row写写检查阻止典型覆盖型lost update，并非任意最后写胜。|snapshot不读未commit版本，非dirty read。|不同row更新可绕过写写冲突却破坏共同读取的跨row invariant，即write skew。
+L08-p161|c1先c2，T2读源T1已先commit，recoverable满足。|r2在c1前是dirty read故非cascadeless，但c1<c2满足recoverable。|precedence1→2可串行，但此项非recoverable的断言错。|读时writer未commit，不能称cascadeless。
+L08-p162|RC可在两statement看到不同committed版本，不防nonrepeatable。|Serializable也防，但不是最弱足够等级。|RU更弱，连dirty read都可被标准允许。|标准RR首次禁止nonrepeatable，同时标准最低保证仍可phantom；区分PG具体实现。
+L08-p164|保必要列的projection pushdown可以等价，并非必改变结果。|关键不是抽象地“不结合”，而是提前丢属性可能使predicate不可算。|projection可以下推，但需保join/filter/output所需列。|join需要比较key，提前π若删key就无法保持原语义。
+L08-p165|optimizer内部各层都可能估计，并非只查leaf。|top误差不保证runtime一定能自动修正，且非本题区别。|bottom算子不必每个都比top昂贵，位置不决定单算子cost。|底层行数误差进入上层join乘积和distinct估计，逐层传播并可能放大；不意味着每层必额外再乘固定10，需看公式。
+L08-p166|buffer fit需row/page数量与宽度，distinct count不够。|block size是存储设定，不由单列distinct直接决定。|当前V等row数也不能证明未来业务key，需唯一约束语义。|均匀等值选择率约1/V(A,r)，用于估row数和后续plan成本。
+L08-p167|takes-course有join predicate可先做，不是被避免的cross product。|student-course没有直接条件，不能说所有pair等同。|System R风格常避免先做无谓词Cartesian product，此处student与course无直接join。|student-takes有ID谓词，是可用的先join pair。
+L08-p168|400是学生数，每个可多takes，不能当join行数。|400×20000=8M是product未施ID等值。|均匀每student约20000/4000=5条，400×5≈2000；是估计非无条件精确值。|过滤仅保10%学生，一般估计takes也缩至10%，不保全部20000。
+L10-p045|同一宽表读不同列不必每属性join，问题不是join数量。|可能列很多但未给实际达PG上限的证据，非最直接设计代价。|各类别适用少量字段导致大量NULL，新类别/字段还需schema迁移，异构稀疏数据不便。|NULL常有bitmap等开销，不是每空值总占完整列类型宽度。
+L10-p046|schema-on-read通常正获得灵活改变形状，不是放弃该能力。|写入不统一强制业务shape，consumer可能遇不支持的版本/类型。|JSONB等仍可索引字段，不必放弃索引能力。|失去的是按业务schema在统一写边界拒不合规shape的保证；仍会校验JSON语法，不能误读为接受非法JSON文本。|各消费者可有不同解释/版本，缺少统一权威shape约束需额外治理。
+L10-p047|children为多对象array，不只是单个复合name拆几列。|嵌套可表达owner-child但不自动等于两现有表之间的FK constraint。|child对象为需记录事实，非由parent必可派生。|关系模型通常独立child表存多值/复合孩子信息，array将这组子row嵌入parent。
+L10-p048|jsonb不精确保留输入key顺序和whitespace，json文本型才保。|jsonb重复key保最后，不保所有重复。|jsonb类型验证JSON语法，不自动按用户业务schema检查每字段。|解析后的存储支持索引与高效算子，适合频繁查询；具体成本依负载。
+L10-p049|missing key与存在且为JSON null结构不同，不能因为->>均NULL就等同。|False：?存在性、->的JSON null等可区分，区别对更新/业务语义重要。
+L10-p053|->回JSONB；直接'Physics'按JSON解析缺双引号而不合法，->>取text可与普通SQL text比较；也可用'"Physics"'::jsonb比较JSON值。|两者不是分别大小写敏感/不敏感，默认text比较也区分case。|两者都按key取value，只是返回类型不同。|->同样支持object，不只array。
+L10-p055|jsonb_path_ops不支持key-existence ?的该index访问，需default ops或别index。|普通update需维护index，不必每次full rebuild。|path_ops正支持@>，不能说containment不可用。|其常更小，不是选它必变大；主要代价为operator支持范围。
+L10-p056|嵌套order不要求每改customer属性就migration。|仍可用JSON算子独立查询order内容，虽可能更麻烦，非完全不能。|题述customer包含orders，不必每order都复制全customer details，不能凭空假设。|每customer不断新增order使doc无界增长，影响更新、大小与独立历史访问，是直接风险。
+L10-p057|子对象无独立生命周期，随parent消失，适合嵌套归属。|总一起读可减少额外join/查询，支持嵌套。|子项远更频繁独立更新可能增加整doc写成本，通常支持分离而非嵌套。|多parent共享对象嵌套会重复事实与更新，通常支持normalize。|小且有界数量控制doc增长与array操作成本，是嵌套有利信号。
+L10-p058|JSONB可索引，hybrid不是技术强制要求。|仍需决定哪些事实用typed constraint、哪些可稀疏，不能免设计。|价格/类别保类型完整性，异构category字段用JSONB避免全表大量NULL，符合各部分需求。|无设计对每种query都更快，需按访问、写入与约束评估。
+extra-l05-01|C不在任何RHS故必需；A或B互推，AC与BC闭包全且最小，是全部candidate keys。|A⁺=AB、B⁺=AB，都推不出C/D，不是superkey。|ACD包含已足够的AC，非minimal，且遗漏另一个BC。|CD不能推A/B，故非key。
+extra-l05-02|删A→C后无法从A推C，失去原依赖。|A→C与C→B可推出A→B，因此等价原A→BC、C→B且无冗余。|B→C不是原F所蕴含，且删C→B失约束。|C原本只推B不能推A，C→AB引入未给依赖。
+extra-l06-01|需投影F⁺，中间B移除不使已推得A→C失效。|由A→B→C得A→C，投影AC上A决定全部，是key。|原F不能从C推A，投影也不能凭空反转FD。|两列relation可BCNF，如AC仅A→C且A为key。
+extra-l06-02|5只计heap ceil(170/40)，遗漏未cache index页。|170/40=4.25需5page，不能向下取整为4再加2。|未cache index4−2=2页；aligned heap ceil170/40=5页，合7。|9计了4层index全读，题中上2层cache可免I/O。
+extra-l07-01|EXPLAIN ANALYZE实际执行DELETE，不只是预测。|需真实执行取actual rows，应在适当安全事务/测试环境处理，以免误删生产数据。|估计可因统计/相关性错误偏离actual，不必相等。|ANALYZE timing来自执行，并非把所有执行工作排除。
+extra-l07-02|只P候选会漏Q真而P假的row。|intersection要求P且Q，改了OR语义。|完整评估每OR分支，union row identities并消重，保所有且仅一次候选，再按需要验证。|Q是否selective不能使P index覆盖Q独有行。
+extra-l07-03|660仅最终读两表，遗漏partition读写。|1980=3×660仅一层partition，但R首次分区12页>10，放不下。|fanout11：132→每12页仍大于10，再一层才fit；两层读写加final read=(4+1)×660=3300。|4620=7×660算成三层partition，题中两层已够。
+extra-l08-01|90初始9run一merge；100初始10run超过fan-in9需两merge，不同pass数。|90总2pass cost2×90×2=360；100总3pass cost2×100×3=600，含最终输出写。|将初始run生成与merge轮数混淆，两者merge分别1和2不是2和3。|外部排序可多轮merge，超过一次fan-in并不意味着不可排序。
+extra-l08-02|561用floor51/10=5，实际需ceil6个outer chunk。|R outer651数对但S outer610更便宜，所以不应选为最小方案。|S outer100+ceil100/10×51=610，小于R outer51+6×100=651。|700不符合两方向公式，不应把内外行/块混算。
+extra-l08-03|r1X先w2X给1→2；w3Y先r1Y给3→1，图为3→1→2无环。|T1读T3未commit Y且c1先a3，已commit依赖后来abort，非recoverable。|r1Y发生T3未commit期间，确是dirty read。|拓扑序3,1,2满足两edge，可冲突串行化但不因此可恢复。
+extra-l09-01|RAM丢失、data/log盘完好属于system crash，区别media failure。|data盘被毁需backup重建缺失基线再用logs，日志不普遍代替完整备份。|WAL确保对应update log先durable再允许dirty data页写，便于故障恢复。|no-force可在commit log持久后确认，不强制所有data页立即落盘，之后REDO补齐。
+extra-l09-02|no-steal使loser未到data盘，不需UNDO这些页。|no-force允许winner页尚未写盘，需REDO恢复commit效果。|不是每事务必两操作，需求由落盘状态和policy决定。|已commit页可能未持久，不能说完全不需恢复。
+extra-l09-03|steal可使loser未commit效果在盘，需UNDO。|force保证committed页在盘，基本模型不强制重做每winner。|有未commit页在盘的可能，不能排除UNDO。|force约束commit时刷页，不禁止此前steal写出dirty page。
+extra-l09-04|checkpoint不提交T1，之前的loser更新仍可能需撤销。|T1为active loser，undo可跨checkpoint向前追；T2 no-force winner可能需redo缺页。|checkpoint列表通常正含active事务，不等同已committed。|多个update、commit及checkpoint状态共同决定恢复，不能只看最后record。
+extra-l09-05|update log耐久只记录事实，不代表commit耐久。|无durable commit为loser，若其效果已installed到data则需撤销。|redo历史可能暂重放loser，但不能因此当winner最终保留。|WAL允许先持久update、之后commit前crash，正是undo要处理的合法故障状态。
+extra-l09-06|已反映较新LSN的page再重复套旧record可能破坏，不应apply两次。|pageLSN95≥record80表示该页已含此更新，redo跳过，提供幂等。|page较新不说明需立刻undo，undo依loser事务状态。|把pageLSN降80会丢应用进度信息，恢复不应回退。
+extra-l09-07|CLR为redo-only，不能作为普通update再次undo。|重启可redo CLR恢复已做撤销，再用undoNextLSN继续剩余undo，避免重复原动作。|CLR记录回滚补偿，不表示正常commit。|durable CLR保留undo进度，不需抛弃已完成全部撤销。
+extra-l09-08|warehouse常整合清洗结构数据服务分析，符合课程架构。|lake可保多格式raw数据，为后续不同读者解释。|文件入lake不自动建立权限、质量与统一语义治理。|schema-on-read推迟解释到reader，不消除结构/含义要求。
+extra-l09-09|只需两列的大扫描可少读无关列，列内同类型值也利于压缩。|row store也可有index，不应绝对否定。|列式不使维表关联或其他join需求消失。|lakehouse不是对任意warehouse query都更快的性能定理。
+extra-l09-10|product可在多order/line出现，按product key覆盖会丢重复业务事件。|order可多line，order_id单列无法标一行粒度。|一事实row=order line，用order+line_number并各存本行quantity/amount一次，遵守grain。|把整单total重复每line后SUM会按line数多算，应另存单级事实或正确去重。
+extra-l09-11|65为两组average等权(80+50)/2，忽略样本数2和8。|总体=(2×80+8×50)/10=56，需按count加权。|50只取第二组平均，忽略第一组。|130为average直接相加，ratio/average非additive。
+extra-l09-12|6漏部分单维或grand total组，需分层逐项数。|7通常漏grand total一行。|detail3、first distinct2、second distinct2(含真实NULL)、total1，共8。|12不是将已给3row任意乘4层，每层distinct group数量不同。
+extra-l09-13|CUBE3维含8种subset，比仅3层要求多。|ROLLUP含(a,b)额外层，不满足only指定三组。|GROUPING SETS显式列((a,b,c),(a),())，只生成所需层级。|普通GROUP BY只detail，不给a subtotal和grand total。
+extra-l09-14|IS NULL看不出真实空键与汇总占位空，需GROUPING标志。|GROUPING(col)=0时列参与当前group，可有source NULL；=1表示该维被汇总掉。|COUNT*=0不是subtotal标记，实际group可含非零row。|NULL可来自source或不同subtotal层，不必grand total。

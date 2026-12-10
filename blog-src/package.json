@@ -24,7 +24,8 @@
     "test:llm-exam-practice": "node ../tools/test-llm-exam-practice.mjs",
     "test:llm-written-guide": "node ../tools/test-llm-written-guide.mjs",
     "test:database-final-refresh": "node ../tools/test-database-final-refresh.mjs",
-    "test:practice-access": "node ../tools/test-practice-access.mjs"
+    "test:practice-access": "node ../tools/test-practice-access.mjs",
+    "test:option-analysis": "node ../tools/test-option-analysis.mjs"
   },
   "hexo": {
     "version": "7.2.0"

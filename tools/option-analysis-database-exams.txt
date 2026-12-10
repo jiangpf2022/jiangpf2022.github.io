@@ -1,0 +1,305 @@
+exam:mock-1:1:a|复合PK只要求(a,b)组合唯一且非空；a可在不同b下重复，例如(1,2),(1,3)，不推出a单独UNIQUE。
+exam:mock-1:1:b|NULL>5为UNKNOWN，CHECK只拒FALSE，所以允许；NOT NULL再单独禁止空值。
+exam:mock-1:1:c|keys为AB与AC，B是prime，C→B被3NF允许；C不是superkey，所以该FD违反BCNF。
+exam:mock-1:1:d|右key在真实row非空，LEFT JOIN后其IS NULL只标无match的补NULL行，可表达anti-join；ON要含完整匹配条件。
+exam:mock-1:1:e|UNION ALL不去重，循环可重复产生同node/路径而不终止，除非明确visited或深度界限。
+exam:mock-1:2:a|声明式只描述结果；等价重写、index、scan、join算法可产生不同plan，结果应同而成本可异。
+exam:mock-1:2:b|leaf split复制右叶起始separator到parent，数据key仍留leaf，供全部数据entry在叶及range遍历。
+exam:mock-1:2:c|basic 2PL只禁shrinking后再取锁，可提前释放X让他人dirty read；strict才持X至end以防此情况。
+exam:mock-1:2:d|每日库存是snapshot，跨日sum重复计同一库存状态，不等于月末值；应取适当期末snapshot。
+exam:mock-1:2:e|@> array模板内同一object放多个键值，可要求某element同时含这些字段，而不是不同element分别满足。
+exam:mock-2:1:a|DISTINCT在消重时把多个NULL归同一类，因此单列a最多返回一NULL行，尽管NULL=NULL普通比较为UNKNOWN。
+exam:mock-2:1:b|total participation限定minimum≥1，不是只约束maximum；上界one/many是另一独立维度。
+exam:mock-2:1:c|每属性prime时，每个非trivial FD的RHS都满足3NF prime例外；不因此保证BCNF。
+exam:mock-2:1:d|未匹配候选与子查询NULL比较得到UNKNOWN，NOT IN不能TRUE，WHERE可将本应无匹配者排除。
+exam:mock-2:1:e|默认RANGE包含当前order值的全部peers，同值行得到同一累计范围，不必逐物理行变化。
+exam:mock-2:2:a|internal split的middle separator提升并从split child移出；与leaf的copy-up保留不同。
+exam:mock-2:2:b|最后merge直接stream到join可省把最终排序run写盘；若对照方案随后读物化结果，还可省其再次读取，按题计账。
+exam:mock-2:2:c|precedence来自已执行conflict，wait-for来自当前被锁阻塞，两图不是同一对象，一个有环不必另一个也有。
+exam:mock-2:2:d|本课basic redo重放历史含redo-only补偿，即使原事务已abort，补偿效果仍可能需恢复到data page。
+exam:mock-2:2:e|jsonb_path_ops支持的核心是containment等，不支持? key-existence的该索引路径；default ops支持范围不同。
+exam:mock-3:1:a|N侧NOT NULL FK使每N row必须引用一个存在的1侧row，因而N侧至少参与一次；不保证1侧total。
+exam:mock-3:1:b|三binary投影只保两两关系，join可能造从未成立的三元组合，一般不保证无损。
+exam:mock-3:1:c|Y⊆X时同X自然同Y，正是trivial FD定义；不需额外业务限制。
+exam:mock-3:1:d|未group的b若不由已group key等确定且不aggregate，query通常不合法；“任意关系”过强。
+exam:mock-3:1:e|若每次循环depth变大，(node,depth)始终不同，UNION按整tuple去重仍可一直产生新row。
+exam:mock-3:2:a|Bloom正结果可由bit碰撞产生，说明possibly present而非已证明存在，需实际后端查找。
+exam:mock-3:2:b|题定M缓冲要留probe/input与output等，build partition需fit M−2页；否则还需递归或其他策略。
+exam:mock-3:2:c|rigorous 2PL把S与X都保持到commit/abort；strict通常只要求X到end。
+exam:mock-3:2:d|SCD Type1覆盖旧值，不为每版本保新key；Type2才增加历史row和新surrogate key。
+exam:mock-3:2:e|缺key与显式JSON null结构不同，但->>提text时两者均SQL NULL，需?及JSON层比较区分。
+exam:mock-4:1:a|NOT NULL/UNIQUE FK确保每referencing row恰有一目标且目标最多被一个引用，不要求每目标一定被引用。
+exam:mock-4:1:b|bag difference每值重数为max(left_count−right_count,0)，例如3减2余1。
+exam:mock-4:1:c|无损保证join恢复数据，依赖保持保证可局部实施FD，二者独立；BCNF分解可无损却丢FD。
+exam:mock-4:1:d|ordinary view保存query定义，通常读时执行，因此反映base当前可见数据而非创建时快照。
+exam:mock-4:1:e|当前巧合唯一不能证明业务所有合法instance唯一，还需约束语义与minimality。
+exam:mock-4:2:a|聚集key邻近row往往共/邻page，range可批量读；unclustered匹配可每row随机fetch，通常更贵但依具体负载。
+exam:mock-4:2:b|独立时P(A∩B)=pq，由容斥P(A∪B)=p+q−pq；相关或NULL条件需另分析。
+exam:mock-4:2:c|SQL标准RR最低保证仍允许phantom，PG snapshot RR更强的具体行为不能反推标准定义。
+exam:mock-4:2:d|steal允许loser页先落盘需UNDO；force在commit写全部修改页，使winner无需缺页REDO，按基本页模型。
+exam:mock-4:2:e|同member可跨多个partition出现，sum各distinct会重复计；需union去重，除非已证明互斥。
+exam:mock-5:1:a|GROUP BY对NULL用同组语义，与普通NULL=NULL的三值比较不同，多个NULL不必分成不同组。
+exam:mock-5:1:b|parent可保neither对象，两个subtype可同时引用同parent，恰可表示partial及overlap。
+exam:mock-5:1:c|X⁺=R只证明superkey，若X有可删除属性就非candidate，仍需minimality。
+exam:mock-5:1:d|空target无反例，forall条件真；从完整candidate表出发的double NOT EXISTS可返回每candidate，包括无匹配者。
+exam:mock-5:1:e|普通参数绑定数据值，table/column标识符是语法元素，需白名单与正确identifier构造，不能任意placeholder替代。
+exam:mock-5:2:a|典型RAID5 read-modify-write读旧data、旧parity，再写新data、新parity，共4I/O；full stripe等不同路径另计。
+exam:mock-5:2:b|EXPLAIN给估计plan；加ANALYZE会实际执行并测actual，写语句也可能产生真实修改。
+exam:mock-5:2:c|recoverable可r2在c1前dirty read但c2等c1后，因此不一定cascadeless；后者要求读时writer已commit。
+exam:mock-5:2:d|CLR记录undo的补偿效果，可REDO而不再UNDO，undoNextLSN用于跳过已撤销工作。
+exam:mock-5:2:e|default GIN jsonb_ops支持@>及?等相应算子，不能说不支持containment。
+exam:mock-6:1:a|关系无固有返回顺序，只有ORDER BY明确要求才有保证；计划变化可改显示顺序。
+exam:mock-6:1:b|FK与目标属性名可不同，声明REFERENCES明确映射即可，需类型和目标唯一性等相容。
+exam:mock-6:1:c|A→B、B→C已由传递推出A→C，若其另列可暂删再用闭包验证冗余。
+exam:mock-6:1:d|若score来自右表，补NULL行score>0为UNKNOWN，WHERE会删，不保无匹配left。
+exam:mock-6:1:e|默认RANGE到CURRENT ROW含全部相同order值的peer，所以同值row范围一致。
+exam:mock-6:2:a|RID可由page+slot稳定标识，页内移动只改slot offset，不必改RID。
+exam:mock-6:2:b|普通hash build/probe需等值key把匹配归同桶，纯BETWEEN不等条件不能直接套用。
+exam:mock-6:2:c|wound-wait中年轻requester遇年老holder等待；年老requester可wound年轻holder，年龄方向防环。
+exam:mock-6:2:d|三维CUBE有2³=8种grouping set，但每set可含多个实际group，所以结果row数不固定8。
+exam:mock-6:2:e|@>比较匹配路径上的对象/array结构，右侧所需key/value必须在相应结构中满足，非只任意位置出现。
+exam:mock-7:1:a|组合值UNIQUE且NOT NULL、并已minimal，可唯一识别合法tuple，能作为candidate key而非冗余superkey。
+exam:mock-7:1:b|CHECK只在表达式FALSE时违反，UNKNOWN可通过；如需排NULL要另NOT NULL。
+exam:mock-7:1:c|从不在有效FD RHS的属性无法由别属性推出，任何覆盖R的closure初始必须含它，故每candidate key必需。
+exam:mock-7:1:d|LEFT JOIN无匹配仍产生一条右侧NULL扩展row，COUNT*=1；COUNT右非NULL key才0。
+exam:mock-7:1:e|surrogate只给技术标识，业务自然唯一事实仍需UNIQUE等约束，不能放任重复现实实体。
+exam:mock-7:2:a|secondary/unclustered匹配row可能分散不同page，最坏每row一次data fetch，需考虑缓存去重。
+exam:mock-7:2:b|跨表OR分成两输入filter后变成AND，漏只满足一支的pair，不是普遍等价重写。
+exam:mock-7:2:c|conflict equivalence保更多先后关系，故conflict serializable必view serializable；view类包含前者。
+exam:mock-7:2:d|no-steal使未commit effects不在data盘，no-force可能缺winner页，故基本模型REDO而无需UNDO。
+exam:mock-7:2:e|ETL的目标可为warehouse以外的数据存储/平台，不由三个阶段名限制“only warehouse”。
+exam:mock-8:1:a|atomic依应用是否需分解使用，字符串也可能装多个号码；不能只按SQL类型断言1NF。
+exam:mock-8:1:b|无输入SUM返回SQL NULL，若需0要COALESCE；COUNT空输入0，不能类推给SUM。
+exam:mock-8:1:c|3NF允许non-superkey决定prime RHS，BCNF不接受此例外；因此该FD可与3NF兼容。
+exam:mock-8:1:d|仅交集非空不够，需交集在F⁺决定至少一整个组件，否则可spurious join。
+exam:mock-8:1:e|dense_rank将并列看一个不同order值组，后一组接下一编号不留gap，如1,1,2。
+exam:mock-8:2:a|sparse只给部分key入口，靠按key排序data补查，不能对无序heap跳过未索引row而任意定位。
+exam:mock-8:2:b|高匹配率下散布heap fetch及导航成本可能超过顺序扫，即使index存在也可选Seq Scan。
+exam:mock-8:2:c|lock point为取得最后一锁时刻，2PL下conflict edge与锁点顺序一致，可据此给等价串行次序。
+exam:mock-8:2:d|GROUPING0表示该列包含在当前grouping key里，真实NULL组也为0；汇总省略该维才1。
+exam:mock-8:2:e|->>为text，'10'与'2'按字符串不等数字序，需安全cast数值再比较，处理缺失/非法类型。
+exam:mock-9:1:a|独立(owner,value)表每多值一row，不设固定phone1/phone2槽，支持任意合法数量。
+exam:mock-9:1:b|M:N一侧key可重复出现，对方也可重复，通常需两端key组合才能标每关联pair。
+exam:mock-9:1:c|BCNF只约束FD，不排独立MVD造成的cross-product冗余；4NF处理相应更强问题。
+exam:mock-9:1:d|COUNTDISTINCT expr先忽略NULL，再对非NULL值去重计数，不把NULL当另一distinct score。
+exam:mock-9:1:e|ordinary view存query定义；materialized view才存结果，二者更新与新鲜性策略不同。
+exam:mock-9:2:a|hash无key顺序，邻近范围散落bucket，不适有序range；B+树支持顺序叶扫描。
+exam:mock-9:2:b|均匀且FK分布与所选PK独立时，保一半PK近似保一半referencing matches；不是任意相关数据精确保证。
+exam:mock-9:2:c|PostgreSQL RU按RC执行，不读并发未commit并最终rollback的插入。
+exam:mock-9:2:d|ARIES fuzzy checkpoint记录事务/dirty-page等状态，不强制先刷全部dirty页，与本课flushing checkpoint要区分。
+exam:mock-9:2:e|无界array不断追加使doc增长并增加读写/独立访问代价，是考虑normalize的信号。
+exam:mock-10:1:a|NULL=1为UNKNOWN，WHERE仅保TRUE，因此空x不返回。
+exam:mock-10:1:b|weak discriminator仅需同owner内唯一，不同owner可重用，整体owner+discriminator才识别。
+exam:mock-10:1:c|两属性AB上无非trivial空LHS时，任何非trivial FD只可能A→B或B→A，其LHS自动为该schema key，故BCNF。
+exam:mock-10:1:d|outer join无match也有一NULL扩展row，COUNT*=1不能证明有一个真实right match。
+exam:mock-10:1:e|数据绑定不参与语法可防注入；prepared机制还可能复用parse/plan，具体优化器计划策略另定。
+exam:mock-10:2:a|BNLJ含ceil(br/(M−2))，取整可使大outer更便宜，需两方向实际代入而非仅比大小。
+exam:mock-10:2:b|covering使所需列可从index取得，是index-only条件之一；仍可能需MVCC visibility heap检查。
+exam:mock-10:2:c|w1(A),r2(A),c2,c1仅edge1→2无环，却reader先commit，非recoverable，说明两性质独立。
+exam:mock-10:2:d|star fact row通常含指向dimension key的FK，维表描述测量上下文，方向非反向。
+exam:mock-10:2:e|JSONB解析duplicate object key时保最后值，不保原始文本中两次出现；json文本型不同。
+exam:original-1:1:a|无ORDER BY不承诺admitted_on排序；不同访问plan可返回不同顺序而仍是同一合法结果集。
+exam:original-1:1:b|bed_no仅在同一ward内作discriminator，不同ward可有相同号码，整体ward key+bed_no识别。
+exam:original-1:1:c|NULL>=admitted_on为UNKNOWN，CHECK不拒；其他NOT NULL等约束按题均已满足，因此可insert。
+exam:original-1:1:d|_恰匹配一字符，Mc_只能在Mc后再一字符；McCoy后有Coy三个，不能完整匹配。
+exam:original-1:1:e|独立language和certification在nurse内产生MVD交叉积；无违规非trivial FD时BCNF，但nurse_id非全表superkey的非trivial MVD违反4NF。
+exam:original-1:2:a|内部split中median移至父并从child内部移除；叶split才copy separator且仍保叶数据key，不能一概类推。
+exam:original-1:2:b|BNLJ可对每候选pair测BETWEEN等任意谓词；普通hash join需等值key，不直接处理这个纯时间区间关系。
+exam:original-1:2:c|PG RU按RC实现，不允许读他人未commit且后来rollback的row，这是dirty read。
+exam:original-1:2:d|star通常fact含维度FK并引用dimension，非每dimension向fact引用；先看row grain和依赖方向。
+exam:original-1:2:e|jsonb解析重复bed键保最后4，不回读两次键；保原文本的json类型与其不同。
+exam:original-2:1:a|district=NULL为UNKNOWN而非判断空值的TRUE，WHERE无此匹配；需district IS NULL。
+exam:original-2:1:b|三pair无法一般保哪位mechanic在何station修哪bike的共同事实，重连会引入伪三元组合。
+exam:original-2:1:c|minutes>90筛后空输入，SUM返回SQL NULL非0，可COALESCE成0但原query没有。
+exam:original-2:1:d|无额外重复事件语义的M:N关系每(member,bike)一row，通常组合两端PK作联系key。
+exam:original-2:1:e|两个属性且无非trivial空LHS时，非trivial FD只能一列决定另一列，其LHS已决定全schema，故BCNF。
+exam:original-2:2:a|free-space map记录各heap page大致空闲量，insert可先定位候选空间而不遍历整个file。
+exam:original-2:2:b|EXPLAIN只显示估计plan/rows；EXPLAIN ANALYZE才执行并报告actual，不能把估计当测量。
+exam:original-2:2:c|2PL防conflict环但不防wait-for环，两事务可各持一个X锁请求对方而deadlock。
+exam:original-2:2:d|按课程一般架构：lake保raw并schema-on-read，warehouse加载时按声明schema整合；实际混合平台可有不同层。
+exam:original-2:2:e|->>提取时，存在JSON null与缺key都转SQL NULL；?存在性和->的JSON值仍能区分。
+exam:dbcourse-final-online:1:a|guest_id或email各自唯一，组合加另一列非minimal，只是superkey，不是candidate key。
+exam:dbcourse-final-online:1:b|weak room_no仅同hotel内唯一，PK需hotel_id+room_no，不能只room_no。
+exam:dbcourse-final-online:1:c|UNION去重后城市集合{Lisbon,Porto,Oslo}共3，输入重复不影响最终set。
+exam:dbcourse-final-online:1:d|RANK在两个215并列1后跳到3，结果1,1,3；1,1,2是DENSE_RANK。
+exam:dbcourse-final-online:1:e|若此grant链是ben唯一来源，撤ana CASCADE会同时撤依赖下游ben，不可继续读；其他独立grant需另分析。
+exam:dbcourse-final-online:2:a|40块循环工作集>30frame，同一块再用前已有39其他块，被LRU逐出；warm后仍每次miss。
+exam:dbcourse-final-online:2:b|ceil(2300/21)=110初始run，fan-in20，110→6→1，正好两轮merge，不含run生成轮。
+exam:dbcourse-final-online:2:c|theta仅引用hotel且无outer join等语义障碍，可先筛hotel再natural inner join，结果等价。
+exam:dbcourse-final-online:2:d|基本force策略在commit前刷全部修改data页，winner效果已在盘，crash无需为缺页REDO；未commit是否UNDO另由steal定。
+exam:dbcourse-final-online:2:e|jsonb重复floor保最后5，->>返回text '5'，不是3。
+exam:dbcourse-midterm2-online:3:a|对(a=1 AND b>5)，leading a等值后b有序range比先b range再a筛通常更贴合单区间定位，按课程成本假设。
+exam:dbcourse-midterm2-online:3:b|recoverable只要求reader提交在writer后，读时可尚未commit；cascadeless才禁止dirty read。
+exam:dbcourse-midterm2-online:3:c|clock用reference bit/循环指针近似最近使用，避免精确LRU每次维护完整次序的较高开销。
+exam:dbcourse-midterm2-online:3:d|普通Bloom共享bit，删除时清位可让其他仍在key测试阴性；需counting等扩展才可安全删。
+exam:dbcourse-midterm2-paper-1:3:a|本课slotted layout记录从block尾向前长，slot directory从header后向后长，非记录都紧随header排前部。
+exam:dbcourse-midterm2-paper-1:3:b|dense覆盖每search-key值/record相应entry，一page一个代表更接近sparse模型，不能混淆。
+exam:dbcourse-midterm2-paper-1:3:c|若filter昂贵且几乎不删行，先对大base求值可比join缩小后再算贵，语义下推安全不代表总提速。
+exam:dbcourse-midterm2-paper-1:3:d|covering更宽且含更多输出列，相关列写入需维护，存储与更新开销可能高于窄index。
+exam:dbcourse-midterm2-paper-2:3:a|flash擦写次数有限，wear leveling分散物理写/擦避免少数cell过早磨损；“均匀”作策略目标而非每时刻完全同数。
+exam:dbcourse-midterm2-paper-2:3:b|PG serializable可在commit时报告serialization failure并abort，应用需按正确事务语义重试，不能只到commit调用就保证成功。
+exam:dbcourse-midterm2-paper-2:3:c|按题snapshot isolation，每事务读取其开始时可见已提交snapshot，自己的写等具体可见规则另计。
+exam:dbcourse-midterm2-paper-2:3:d|demand-driven/pull由parent next请求child下一row，数据逐层按需求返回。
+exam:mock-final-01:1:a|无ORDER BY没有排序契约，同一SQL可因plan/cache等变化呈不同row顺序而结果仍合法。
+exam:mock-final-01:1:b|无right match仍有一补NULL输出row，COUNT*计1；应COUNT右非空key才计真实matches。
+exam:mock-final-01:1:c|全称覆盖的反例集合为空时，NOT EXISTS为真；以全部candidate为外层可保无记录者。
+exam:mock-final-01:1:d|FK目标可为符合SQL/DBMS引用条件的声明UNIQUE key，不限被选作PRIMARY KEY的那一组。
+exam:mock-final-01:1:e|普通NULL=NULL为UNKNOWN，不能当已知相同；检测缺失用IS NULL，分组去重规则另有定义。
+exam:mock-final-01:2:a|定位首range key只走一次root→leaf，之后沿有序leaf links扫描直到超上界。
+exam:mock-final-01:2:b|确定性hash同一key必同桶，换函数仍将全部相等热key放一起，无法单靠同key再hash拆散该热点。
+exam:mock-final-01:2:c|覆盖只要求index含全部所需列；即使非leading谓词需扫更多index entry，仍可供值，selective seek与coverage不同。
+exam:mock-final-01:2:d|read-read不改变数据可交换，无conflict edge；需不同事务同item且至少一write。
+exam:mock-final-01:2:e|recoverable可允许dirty read但reader须等writer commit后再提交；cascadeless更强，要求读时writer已commit。
+exam:mock-final-02:1:a|用t>=10月1且t<11月1覆盖10月31日所有时刻，避免把截止日午夜当整日终点。
+exam:mock-final-02:1:b|不同member可同名，只GROUP BY name会合并其行与指标，应包括实体key。
+exam:mock-final-02:1:c|如WHERE right.salary>0对补NULL得UNKNOWN，WHERE仅TRUE，会删无匹配left row。
+exam:mock-final-02:1:d|逻辑上aggregate已对输入多重度求值，最后DISTINCT只消输出重复，不倒回改SUM/COUNT输入。
+exam:mock-final-02:1:e|PRIMARY KEY的每个组成列都NOT NULL，不能其他列非空就让一部分空。
+exam:mock-final-02:2:a|每初始run最多M块，最后不足M仍一run，所以数量ceil(B/M)。
+exam:mock-final-02:2:b|final merge边读边交join时，同一stream无需再从disk全扫一遍；不能重复计原本已在merge中的读取。
+exam:mock-final-02:2:c|rigorous保所有S/X至commit或abort，保证读锁也不早释；需与只保X的strict区分。
+exam:mock-final-02:2:d|wait-die年轻requester遇老holder应die/abort，老requester才可等年轻；本项把方向倒置。
+exam:mock-final-02:2:e|upgrade请求可保原S等待其他S holder释放以获X；双方保S升X甚至可deadlock，需协议处理。
+exam:mock-final-03:1:a|NULL grade可表示尚未评分，不等于无enrollment；是否存在以完整takes row/key判断，除非schema另禁NULL。
+exam:mock-final-03:1:b|minimal是按属性包含关系，不要求所有candidate key大小相同；A单列与BC组合可同时minimal。
+exam:mock-final-03:1:c|每nontrivial FD的LHS为schema superkey，就是BCNF判据，平凡FD不形成违例。
+exam:mock-final-03:1:d|无损可恢复tuple，依赖保持可局部检验约束，两性质不同，BCNF可无损却丢某FD。
+exam:mock-final-03:1:e|UNION ALL保留多重度，不去输入/跨输入重复；去重需UNION或显式DISTINCT等。
+exam:mock-final-03:2:a|M-frame空buffer顺扫M+1块后保末M块；立即逆扫先全部命中，只最后最初首块miss，故逆扫1miss。
+exam:mock-final-03:2:b|BNLJ有ceil(br/(M−2))，buffer跨chunk边界可使inner扫描次数整轮下降，成本非连续变化。
+exam:mock-final-03:2:c|总build小不保证每partition均匀fit，热key可让一partition超M−2，需看实际/假定分区大小。
+exam:mock-final-03:2:d|有限无环有至少一拓扑序，该序满足全部conflict先后，是conflict-equivalent serial order。
+exam:mock-final-03:2:e|先发生一个T2操作不决定所有conflict edge次序；只要交换非冲突操作可能得到T1等其他开头的serial order。
+exam:mock-final-04:1:a|EXISTS只关心子query是否产生row，SELECT1/NULL等常量不改变非空性，勿与scalar取值混淆。
+exam:mock-final-04:1:b|排除零ride members会缩分母，不能称all-members平均；需保候选并把零值计入适当定义。
+exam:mock-final-04:1:c|section完整key含course、sec_id、semester、year时，sec_id可跨学期/年份重用，匹配不能漏key字段。
+exam:mock-final-04:1:d|set π只保所选属性后消去重复tuple，SQL默认bag SELECT需DISTINCT才完全对应。
+exam:mock-final-04:1:e|superkey可能含多余属性，某proper subset可失去唯一性；只有去仍足够的冗余属性才可保superkey。
+exam:mock-final-04:2:a|root已cache则不发生该页physical read；逻辑访问仍有但I/O账应按题cache条件扣除。
+exam:mock-final-04:2:b|leaf separator是copy-up，所有数据key保在叶，parent只用它导航。
+exam:mock-final-04:2:c|internal split通常move-up median，从child内部移出；leaf split copy-up，两规则不可混用。
+exam:mock-final-04:2:d|题定单实例锁资源wait-for有向环意味着每参与者等环内另者持锁，形成deadlock；多实例资源一般需更细分析。
+exam:mock-final-04:2:e|wait-die等遇年龄不允许的请求可直接abort以防未来成环，不必等实际检测到cycle。
+exam:mock-final-05:1:a|以全部entity为外层、NOT EXISTS过滤completed row，可保没有任何row的entity，区别先inner join的候选丢失。
+exam:mock-final-05:1:b|两个不同合法事实可金额同为10，SUMDISTINCT会误合并它们；修fanout应按事实key预聚合/去重而非按measure值。
+exam:mock-final-05:1:c|目标unique key最多一row，每非NULL referencing row不能因这一匹配生成多目标pair；FK有效时还至少一。
+exam:mock-final-05:1:d|实例符合FD只能未反驳，不能证明所有合法数据同样满足；需业务语义/constraint支持。
+exam:mock-final-05:1:e|prime定义为属于任意candidate key，不能只看被挑为primary的一组，否则漏其他key属性。
+exam:mock-final-05:2:a|成本题要遵明示的read/write边界，实际输出需物化时不能擅自漏计；题已说忽略result writes才排除。
+exam:mock-final-05:2:b|若过滤减少outer tuple/chunk数量，可避免相应inner重扫；收益取决选择率和ceil边界，不承诺每filter必减少整轮。
+exam:mock-final-05:2:c|非key多对多同值可产生m×n配对，如两侧各3同key得9，大于任一输入3。
+exam:mock-final-05:2:d|全部先提交写再被读可无dirty read，但仍可有读写反依赖构成precedence环；恢复读依赖条件不等于conflict serial条件。
+exam:mock-final-05:2:e|basic repeat-history先按log重放原update，后重放其rollback补偿，最终撤回；最终abort不意味着可跳过所有中间历史而不看补偿。
+exam:mock-final-06:1:a|按排名=1筛选时DENSE_RANK给所有相同最大值同rank1；ROW_NUMBER给唯一编号，可只挑一人，tie-break须明确。
+exam:mock-final-06:1:b|left自身条件在WHERE会删不满足left row；放ON只限制match但LEFT JOIN仍保这些left为补NULL，所以一般不等价。
+exam:mock-final-06:1:c|3NF允许superkey LHS或prime RHS，故非trivial违规须两者都不满足，即LHS非superkey且RHS non-prime。
+exam:mock-final-06:1:d|->>为text，'10'<'2'可在字典序成立而数字10>2，应按合法值cast numeric再比。
+exam:mock-final-06:1:e|无GROUP BY的COUNT aggregate即使输入空也输出一row值0；若GROUP BY则可能零group零结果row，要区分。
+exam:mock-final-06:2:a|clustered描述heap局部性，covering描述index含哪些列；邻近data不让缺失输出列自动加入index。
+exam:mock-final-06:2:b|非NULL且均匀等值概率1/V，补集NOT等值为1−1/V；NULL使三值补集不能照套。
+exam:mock-final-06:2:c|独立时交集pq通常非零，OR应p+q−pq；只相加会重复算overlap。
+exam:mock-final-06:2:d|如w1A,r2A,c1,c2有dirty read但reader等writer后commit，recoverable成立；不能把dirty read等同不可恢复。
+exam:mock-final-06:2:e|flushed checkpoint已保证此前页持久，已commit事务的这些更新不必无条件redo；active loser历史undo是另一问题。
+exam:mock-final-07:1:a|仅patient key会配同一病人不同ward的admission，题要同ward还需等ward条件及不同admission ID。
+exam:mock-final-07:1:b|ID PK只约束ID，不使name唯一，多个ID可同名；业务需唯一应另声明UNIQUE。
+exam:mock-final-07:1:c|NOT IN含NULL可给UNKNOWN过滤未匹配者，NOT EXISTS按是否有row，不具同一NULL陷阱，替换需条件。
+exam:mock-final-07:1:d|2NF排除key proper subset→non-prime的partial，但可有key→dept→building等transitive，3NF进一步约束。
+exam:mock-final-07:1:e|冗余去除顺序可产生不同字面cover，只要F⁺一致且无多余属性/FD，都可canonical，不要求唯一文本。
+exam:mock-final-07:2:a|build全体fit M−2即可在内存建hash，再顺扫probe，无需先写partition，基本读br+bs而非一层3倍。
+exam:mock-final-07:2:b|每个完整再分区层需读写该层参与两输入，共额外2(br+bs)；局部再分区只计对应子集。
+exam:mock-final-07:2:c|index nested loop通常outer扫描加每outer tuple的probe及匹配fetch，需nr、index height、选择性与缓存，不只br。
+exam:mock-final-07:2:d|checkpoint刷盘不提交active loser，若其precheckpoint before-image应恢复，undo需追更早记录而不能停checkpoint。
+exam:mock-final-07:2:e|完整abort表示回滚已结束，应从active/undo-list移除；未完成rollback或恢复中断需按相应日志另分析。
+exam:mock-final-08:1:a|一致时区/月份定义下date cast与半开timestamp可同结果，但对列包函数可能需expression index，访问成本可不同。
+exam:mock-final-08:1:b|全称course set每required course需至少一次覆盖，重复完成不把一个要求变两个；COUNT应distinct目标key。
+exam:mock-final-08:1:c|超集仍唯一但可能有冗余，candidate key的minimality不随添加属性保留。
+exam:mock-final-08:1:d|标准3NF synthesis若现有schema都不含candidate key，需要添加key关系以确保无损保证，不能只保FD表就停。
+exam:mock-final-08:1:e|NATURAL JOIN把所有同名列作等值，业务无关同名列会错误限制match，显式ON更可控。
+exam:mock-final-08:2:a|ROLLUP(year,month)逐次删末维，产生(year,month),(year),()，不是(month)单独层。
+exam:mock-final-08:2:b|二值维度子集共2²=4种：(a,b),(a),(b),()；row数由每层distinct决定。
+exam:mock-final-08:2:c|一人在多日出现会被日distinct sum多次，全局需跨日去重，除非已知各日人员互斥。
+exam:mock-final-08:2:d|end-of-day库存是snapshot，跨日sum不是期末库存；可沿某些非时间维加，属于semi-additive。
+exam:mock-final-08:2:e|active list表当时尚未结束的事务，其start/update可早于checkpoint，checkpoint不等同事务开始或提交边界。
+exam:mock-final-09:1:a|NULL既可为原数据group值也可标该维被rollup，须用GROUPING区分0/1角色。
+exam:mock-final-09:1:b|inner join每row需两侧配对，任一侧空就无pair，所以结果空；outer join另论。
+exam:mock-final-09:1:c|RHS可处于循环依赖，如A→B、B→A且需另C，AC/BC均为candidate，A/B虽在RHS仍可prime，不能一律省略。
+exam:mock-final-09:1:d|二元分解覆盖R时，交集→R1或→R2在F⁺成立，是标准FD无损充分必要判据，不能只看交集非空。
+exam:mock-final-09:1:e|?只测试key存在，{"k":null}对?k为真，{}为假；与->>两者都NULL的提取不同。
+exam:mock-final-09:2:a|leaf split若沿满父级传播至root，可增加树高度；有余量时可能不变，“never”不成立。
+exam:mock-final-09:2:b|同item不同事务S-S兼容，共享读取可同时进行。
+exam:mock-final-09:2:c|X需独占，与其他事务S/X均不兼容；若同事务升级需另判断其他holders。
+exam:mock-final-09:2:d|一个X请求可能同时被多个S holder挡住，wait-for要连每conflicting holder，不可只选一个而漏环。
+exam:mock-final-09:2:e|upgrade requester自己的S不算另一个阻挡事务，真正需等待其他不兼容holders；不能加无意义self-wait edge。
+exam:mock-final-10:1:a|ID区分实体，GROUP BY ID及显示名使同名不同ID不会合并；同时注意join fanout仍可能影响measure。
+exam:mock-final-10:1:b|补NULL行的right PK为NULL，COUNT(right PK)忽略它，所以无匹配可为0，真实匹配key非空。
+exam:mock-final-10:1:c|两个一对多detail独立join会交叉复制fact，m和n匹配可放大m×n，需按grain预聚合或分别统计。
+exam:mock-final-10:1:d|Armstrong传递：同A必同B，同B必同C，所以A→C被F蕴含。
+exam:mock-final-10:1:e|redundant FD已可由其他FD推出，删除后F⁺不变；若闭包真减少则该FD并不冗余。
+exam:mock-final-10:2:a|GROUPING SETS(year),(month)不含(year,month)或()；ROLLUP含detail、year、total，不同层集合。
+exam:mock-final-10:2:b|互斥事实组且amount每事实只计一次时，可将各SUM相加；重叠group或join复制需防重复。
+exam:mock-final-10:2:c|组大小不同须按count加权，或汇总sum/count；简单均值会让小组和大组等权而失真。
+exam:mock-final-10:2:d|#>>按路径取text，普通缺失路径返回SQL NULL，不默认抛错；数据类型/cast错误是另一情况。
+exam:mock-final-10:2:e|模板两个分开的partial object可由两个array element分别满足；要同一object同时x与y，应把两字段写同一模板object。
+exam:dbcourse-quiz2-version-c:2:a|顺扫M+1后buffer保最后M个，立即逆扫先命中这M个，只有最早被逐出的首block一次miss。
+exam:dbcourse-quiz2-version-c:2:b|原条件为院系等于Physics或年份等于2017，任一条件成立的连接行都应保留。分别过滤两个输入再连接，相当于要求两个条件同时成立，会丢掉只满足其一的行，因此不等价。
+exam:dbcourse-quiz2-version-c:2:c|index含dept_name与salary，所有筛选及输出值已覆盖；salary非leading可能需全index scan，不等同有效前缀seek，MVCC visibility另计。
+exam:dbcourse-quiz2-version-c:2:d|相等join key在任意确定性hash下仍相同桶，换同key hash函数无法拆单一热值，需别的skew处理并保正确匹配。
+exam:dbcourse-final-online:5:a|VX缺W，且W从不在RHS无法推得，不是key，多列了VX。|VW确为key，但WX经X→V亦为key，此项列表不完整。|W⁺=WZ，推不出VXY，不能独立标全schema。|W必需；VW由给定FD推全，WX先X→V再VW推全，两者最小，全部keys为VW、WX。
+exam:dbcourse-final-online:5:b|W→Z中W非superkey、Z non-prime，连2NF都失败，不能3NF。|同一FD已违反BCNF且更弱2NF，不能最高BCNF。|假定原子1NF，W是key真子集决定non-prime Z，违反2NF，所以最高1NF。|partial W→Z排除2NF，不可只看完整key可决定全部。
+exam:dbcourse-final-online:5:c|W是VW/WX真子集，Z不在任何key，W→Z正是partial non-prime依赖。|VW是完整key，决定XYZ不构成partial依赖。|已有W→Z反例，不能选none。|X→V的V为prime，且本题2NF排的是non-prime部分依赖，非此项。
+exam:dbcourse-final-online:5:d|2NF违规须key proper subset决定non-prime，W→Z同时满足。|仅LHS非superkey可违反BCNF但不必2NF，缺少proper key subset与non-prime条件。|W属于所有key是prime，不是non-prime→non-prime描述。|Z non-prime必要但不充分，若完整key决定Z仍允许，需结合partial LHS。
+exam:dbcourse-final-online:7:a|BNLJ=bo+ceil(bo/(M−2))bi；guest外M56时1224+ceil(1224/54)×14100=1224+23×14100=325524。
+exam:dbcourse-final-online:7:b|stay外时14100+ceil(14100/54)×1224=14100+262×1224=334788，不要把原orientation的chunk数复用。
+exam:dbcourse-final-online:7:c|M112使outer chunk110块，ceil(1224/110)=12，1224+12×14100=170424；ceil使成本不严格减半。
+exam:dbcourse-final-online:7:d|guest外inner reads23×14100=324300，反而多于stay外262×1224=320688，不是此收益来源。|guest首次外扫1224远少stay14100，这12876节省超过inner多读3612，所以总成本低9264。|题定cost已用block数，不应拿row宽泛说法代替两项完整I/O比较。|两种方案均需读取outer和重扫inner，不是只读outer。
+exam:dbcourse-final-online:8:a|非NULL stay.guest_id FK命中未过滤guest PK恰一次，故输出恰297000，引用人数distinct25000不改变每stay一match。
+exam:dbcourse-final-online:8:b|non-key等值估计=42500×216/max(1250,54)=7344，基于uniformity与小值域containment。
+exam:dbcourse-final-online:8:c|实际交集12city，每homecity42500/1250=34guest，每hotelcity216/54=4hotel；join=12×34×4=1632。
+exam:dbcourse-final-online:8:d|hotel有54city但只有12出现在guest集合，违反小值域全包含containment。|题目已明确每homecity同样guest，uniformity保留，不能选此。|题只join home_city与city，是否每guest实际stay不是该列集合重叠假设。|这里反例直接识别值域containment缺失，不是把join两列“独立事件”当同一selectivity概念。
+exam:dbcourse-final-online:9:a|P/Q合并给1→2，Q给2→3，R的r3在w1前给3→1；按distinct事务有向pair共3edge，不按每冲突次数重复计。
+exam:dbcourse-final-online:9:b|1→2→3→1成环，不存在满足全部edge的T1,T2,T3顺序。|该序仍违反2→3等环上约束，不可serial等价。|明确环1→2→3→1排除conflict serializability，是正确理由。|同一pair在两item上冲突本身不必有环，重复冲突不是非serial的充分理由。
+exam:dbcourse-final-online:9:c|T2读T1写P而c2<c1，reader先commit，违反recoverable。|全都最后commit不够，须读依赖writer先reader后。|读在writer commit前只证非cascadeless，若提交次序正确仍可recoverable。|T1最后只有结合谁读它才能构成违例，仅最后身份非普遍判据。
+exam:dbcourse-final-online:9:d|需要c1<c2<c3；将c1移到c2紧前满足两条read-from提交依赖，虽conflict环仍在。|把c2移末会使c3<c2，而T3读T2的Q，留下新的recoverability违例。|交换c2/c3仍都早于c1，T2依赖T1问题未修。|recoverability与conflict serializability独立，可只修commit次序而保冲突环。
+exam:dbcourse-final-online:10:a|T1/T2都持S(V)，T3请求X(V)不能直接获准。|X(V)与两个S holder都冲突，T3同时等T1及T2。|漏T2的S(V)，会漏wait edge。|漏T1的S(V)，同样不完整。
+exam:dbcourse-final-online:10:b|req5加3→1、3→2；req6 T1等T3的X(W)加1→3；req7 T2等T1的X(U)加2→1，共4个distinct edge。
+exam:dbcourse-final-online:10:c|1↔3是一个环，但还有1→3→2→1，T2也在环，不能说only两人。|已有双向1/3及三事务环，不是none。|T3是多个等待链关键holder，也必在环，不能只1/2。|1→3→2→1覆盖全三，且1↔3另成环，三者均参与deadlock。
+exam:dbcourse-final-online:10:d|这更像误套wait-die；wound-wait年轻T3在req5等，不立刻abort，T2 req7也可等老T1。|req6老T1请求年轻T3的W，会wound/abort T3并释放锁；只T3 abort。|年轻T3不能wound年老T1/T2，年龄方向反。|T1最老不表示无人abort；正因它可wound较年轻阻挡者而T3被中止。
+exam:dbcourse-final-online:11:a|checkpoint active{T2,T3}；后T2 abort移除，T4 start再commit移除，故redo后undo-list只T3，数量1。
+exam:dbcourse-final-online:11:b|checkpoint8已flushed旧data，basic redo自其后第一update record9开始，后还重放10补偿及13更新。
+exam:dbcourse-final-online:11:c|只undo T3：record9恢复D70、record6跨checkpoint恢复C8，各记一补偿，再记T3 abort，共3新record。
+exam:dbcourse-final-online:11:d|T2已正常rollback使B50且abort完成，redo补偿10后T4更新13令B57并commit；不再undo T2，所以最终57。
+exam:dbcourse-final-online:12:a|detail有Portugal3city、Spain2city共5，country subtotals2，grand total1，ROLLUP共5+2+1=8row。
+exam:dbcourse-final-online:12:b|Portugal第一夜31+18+25+12=86，第二夜29+20+23+14=86，subtotal两夜86+86=172。
+exam:dbcourse-final-online:12:c|night_key仍区分两夜，不是一hotel跨两夜一row。|同city可多个hotel，事实key含hotel而非仅city。|每row由night_key及hotel_key定位，表示一hotel一night售房数，是正确grain。|rooms_sold是多个房间总数，未以具体room编号为一row。
+exam:dbcourse-final-online:12:d|ROLLUP(city,country)有5个city-country detail、5个city subtotal、1total=11；即便city决定country也要计不同grouping层的两row。
+exam:dbcourse-midterm2-online:1|分布parity仍占等价一盘容量，不因分散而免费。|将parity写分到不同disk，避免每个写都竞争同一专用parity盘的瓶颈；不代表整体永无其他写瓶颈。|单parity仍只容一盘故障，双容错需RAID6等。|机械盘读仍可能seek，parity分散不取消定位动作。
+exam:dbcourse-midterm2-online:2|inner loan_id索引无法按外层member_id找全部loan。|每个outer member用其member_id探inner loan.member_id index，是indexed nested-loop所需。|outer一般扫一次，只有member自身key索引不提供inner匹配定位。|无需两边都建以执行此方向indexed loop，核心在inner join key。
+exam:dbcourse-midterm2-online:4:a|loan_id unique secondary height4，加该匹配record heap fetch1，cost4+1=5。
+exam:dbcourse-midterm2-online:4:b|out_date clustered range从page边界起，72000/40=1800数据块，树下降4，共1804，忽略已说明的其他开销。
+exam:dbcourse-midterm2-online:4:c|member_id index只取30候选，再逐row测日期，总3+30=33，最选择性。|query没有loan_id条件，PK index不能按member有效定位。|日期单条件命中640000/40=16000 clustered data块，加height4，远贵33。|全表64000块读远贵33，题定模型选member index。
+exam:dbcourse-midterm2-online:4:d|height3加30个secondary record fetch，3+30=33；对已取row测date无需再另扫date index。
+exam:dbcourse-midterm2-online:5:a|tuple NL以fine外：bo700+no21000×bi2600=54600700，别把outer tuple数换成block数。
+exam:dbcourse-midterm2-online:5:b|M52留outer50块，ceil700/50=14轮inner扫描，700+14×2600=37100。
+exam:dbcourse-midterm2-online:5:c|全部700块fine需占outer buffers，另留inner1及output1，M至少700+2=702。
+exam:dbcourse-midterm2-online:5:d|outer全fit只扫inner一次，两输入各读一遍700+2600=3300，不计result writes。
+exam:dbcourse-midterm2-online:6:a|按题连续range插值(11−1)/(41−1)=.25，genre均匀1/35；63000×.25/35=450，非离散端点精确计数。
+exam:dbcourse-midterm2-online:6:b|non-key equijoin估计63000×2700/max(9000,1500)=18900，基于uniformity/containment。
+exam:dbcourse-midterm2-online:6:c|只有V35且均匀时Fiction估计63000/35=1800，未使用histogram。
+exam:dbcourse-midterm2-online:6:d|真实Fiction占20%而非1/35，直接反驳每genre频率相同的uniformity。|每book一个genre与某genre占20%不冲突，不是单值约束失败。|数据可无重复而genre分布不均，duplicate不是必需原因。|给定总row63000保持，偏差可完全由分布非均匀解释，不需假定row统计旧。
+exam:dbcourse-midterm2-online:7:a|w2P与w1Q不同item，不conflict。|r2P与w2P同事务，不是intertransaction conflict edge。|w1Q先r2Q，跨事务同Q且含write，是唯一冲突pair。|r1Q/r2Q双read可交换，不conflict。
+exam:dbcourse-midterm2-online:7:b|w1Q在r2Q前给T1→T2，所以等价serial必须T1先。|存在明确有向edge，不能任一顺序。|单edge无环，存在serial1,2，并非none。|T2先会反转唯一conflict pair，非等价。
+exam:dbcourse-midterm2-online:7:c|把r1Q越过前面的r2P需1swap，再把w1Q越过r2P及w2P需2swap，合3；这三跨事务逆序都非冲突。
+exam:dbcourse-midterm2-online:7:d|不同item的write/read可交换，不是一概不能。|操作数多少不决定可交换性，需看same item及write。|允许的相邻交换只动非冲突pair，无法反转w1Q→r2Q，故不能到serial2,1。|schedule本无commit也可分析swap，commit位置不是这里障碍。
+exam:dbcourse-midterm2-online:8:a|commit在最后unlock前只说明某锁持到结束，不足证明2PL；关键是否release后又取新锁。|持Q锁时可在unlockP后writeQ，2PL禁止的是新取锁而非所有后续读写。|T1最后取XQ后才首次释P，之后无新lock，所以2PL。|S和X可合法混用，2PL不要求同一种锁。
+exam:dbcourse-midterm2-online:8:b|T2先unlockP再lockSQ，shrinking后重新acquire，违反2PL。|unlockP后读取已持Q并非本身违规，真正问题是Q锁取得更晚。|每锁何时相对取其他锁才关键，写后解锁仍可能再取而违规。|每项只lock一次不排除release后取别项，不能据此判2PL。
+exam:dbcourse-midterm2-online:8:c|lock-XQ是T1最后一次acquisition，即lock point。|unlockP是shrinking开始，已晚于最后取锁点。|commit是事务完成边界，不定义lock point。|lockSP是第一次但非最后取得，不能作lock point。
+exam:dbcourse-midterm2-online:8:d|unlockP后还writeP且再lockQ，既可能无锁访问又违2PL。|就是原T2，先释P再取Q，仍违规。|先持XP写P，再取SQ，之后释P读Q并commit，取得阶段在释放前结束，符合2PL。|先读Q后取SQ违反lock-before-access，也在释P后取新锁。
+exam:dbcourse-midterm2-online:10:a|ST不能推Q，Q从不在RHS，缺Q故ST非key，多列了。|Q单独闭包Q，不能推PST。|Q必需；PQ经S→T推全、QS经T→P推全、QT经P再S推全，三组均minimal。|遗漏QT，其closure同样全且minimal。
+exam:dbcourse-midterm2-online:10:b|可达更高3NF，1NF虽成立但非highest。|P,Q,S,T各在PQ/QS/QT之一，全部prime，使各FD满足3NF；S/T非superkey使不BCNF。|S→T与T→P的LHS缺Q不是superkey，违反BCNF。|2NF也成立但既已3NF，不是最高范式。
+exam:dbcourse-midterm2-online:10:c|S、T均推不出Q，所以不是每LHS superkey。|全部属性prime，故每FD RHS满足3NF prime分支，这是正确理由。|多个key本身不保证3NF，需看每FD及prime。|有S→T→P传递链，3NF允许prime RHS而非禁止所有传递依赖。
+exam:dbcourse-midterm2-online:10:d|PQ为superkey所以其FD允许；S→T、T→P各LHS缺Q而非superkey，BCNF违规共2。
+exam:dbcourse-midterm2-paper-1:1|同row两次读到不同已commit值，正是non-repeatable read。|第一事务只读没有更新，未形成写覆盖，所以不是lost update。|另一事务已commit，不是读未提交dirty value。|phantom是同predicate新增/减少匹配row，这里同一row价格变化。
+exam:dbcourse-midterm2-paper-1:2|已确认成功的订单断电后消失，违反durability。|atomicity聚焦未完成事务全成全撤，本题已经报告commit成功。|未描述其他并发事务干扰，非isolation案例。|未指出业务约束被错误事务逻辑破坏，直接违反的是确认commit不丢。
+exam:dbcourse-midterm2-paper-2:1|requester比holder老，wait-die允许老等，不应abort老者。|不需要双方都abort，规则只处理年龄不允许的等待。|older requester等待younger holder，wait链统一年龄方向以避免环。|wound抢走年轻holder锁属于wound-wait做法，wait-die不这样抢占。
+exam:dbcourse-midterm2-paper-2:2|同flight_id的hot key均hash到同partition，可能大于build内存，是skew。|hash可处理重复key，但集中量太大造成桶过载，不是函数完全不能处理。|其他partition仍可正常hash join，非全表所有pair都必须比较。|相同key不能散到所有桶，否则普通同桶匹配会失去正确性。
+exam:dbcourse-quiz2-version-c:1|T2 snapshot早于T1改变，同row UPDATE将serialization failure并rollback，不会保170。|T1提交250；T2尝试更新已被他人改变的snapshot row失败且不重试，所以最终250。|T1已成功commit不会因T2失败而被撤回初始200。|220没有对应成功写入，也不能把两个事务写值随意相加/合并。

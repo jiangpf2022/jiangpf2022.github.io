@@ -6,7 +6,7 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 let exams=[],retired=[],refresh,interval,controller,active=0,worker,busy=false,sequence=0;
 const pending=new Map();
 export async function initialise(){
- const banks=await Promise.all(['./source-exams.json?v=papers-20261208b','./exams.json?v=exam-groups-20261209','./final-refresh.json?v=final-practice-20261209'].map(async url=>{const r=await fetch(url);if(!r.ok)throw new Error('试卷数据加载失败');return r.json();}));
+ const banks=await Promise.all(['./source-exams.json?v=papers-20261208b','./exams.json?v=zh-options-20261209b','./final-refresh.json?v=final-practice-20261209'].map(async url=>{const r=await fetch(url);if(!r.ok)throw new Error('试卷数据加载失败');return r.json();}));
  refresh=banks[2];retired=banks[1].exams.filter(e=>e.id.startsWith('mock-'));exams=[...banks[0].exams,...banks[1].exams.filter(e=>!e.id.startsWith('mock-')),...refresh.coursePapers,...refresh.exams];return exams;
 }
 export function list(){return exams;}
@@ -16,6 +16,13 @@ export const submitted=(q,s)=>Boolean(s?.submittedAt||s?.submittedQuestions?.[q.
 export function catalogue(){
  const order=['original-1','original-2','dbcourse-final-online','dbcourse-midterm2-paper-1','dbcourse-midterm2-paper-2','dbcourse-midterm2-online','dbcourse-quiz2-version-c'];
  return [{id:'papers',title:'试卷',exams:exams.filter(e=>!e.id.startsWith('mock-')).sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id))},{id:'mock-papers',title:'模拟卷',exams:exams.filter(e=>e.id.startsWith('mock-'))}];
+}
+export function progressTotals(records={}){
+ return Object.fromEntries(catalogue().map(group=>{
+  const total=group.exams.reduce((n,e)=>n+e.questions.length,0);
+  const done=group.exams.reduce((n,e)=>n+e.questions.filter(q=>submitted(q,records[e.id])).length,0);
+  return [group.id,{done,total,papers:group.exams.length,percent:total?Math.round(1000*done/total)/10:0}];
+ }));
 }
 export function validateRecords(input) {
  const result={};

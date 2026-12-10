@@ -1,0 +1,312 @@
+001-1|压缩只是可能的存储优化，未涵盖并发、约束、权限与恢复。|普通文件本身不自动给多脚本操作提供事务保证。|DBMS集中管理完整性、事务、恢复及访问控制，减少应用各自实现的不一致。
+001-2|数据独立性正允许部分物理改变不重写逻辑SQL，而不是每改index必改query。|应用通常不需知道磁盘block地址，DBMS负责映射。|逻辑请求可不变而底层索引/布局改变，体现物理数据独立性。
+001-3|数据、软件与结构定义职责不同，不能三个术语等同。|database是数据集合，DBMS是管理软件，schema是结构/约束定义。|当前行集合是instance，schema描述允许的结构而非当前内容。
+002-1|关系表按schema，JSON携带键/层次，文本图像缺少同样直接的关系字段结构，符合课程分类。|JSON可有可选键与嵌套，不要求每文档固定关系列。|图像可编码信息但不是天然带关系schema的一张表。
+002-2|Variety指格式/来源多样，如表、文档、文本、图像。|Velocity指产生/到达速度，不是格式种类。|Veracity指可信度/质量，不是数据格式多样性。
+002-3|磁盘索引是物理设计，ER处于更早概念阶段。|ER表达实体、联系和业务约束，再映射到逻辑数据模型。|ER不规定确切page、block或磁盘布局。
+003-1|先需求→概念ER→逻辑schema→按工作负载物理设计，阶段有输入依赖。|不知道业务需求先选存储可能优化错误目标。|索引属于较后物理设计，不应先于所需事实与逻辑schema。
+003-2|normalization根据FD等把已选事实合理分配到关系，控制冗余与异常。|磁盘吞吐是物理系统问题，不是范式判断目标。|业务应有哪些事实由需求分析决定，不能靠规范化凭空确定。
+003-3|每列建index增加写入与存储成本，未知工作负载时无依据。|按实际查询、更新、选择性及资源限制选择索引/布局。|ER图符号数量不说明哪些路径需要加速。
+004-1|schema、key、instance不是tuple/attribute/domain对应定义。|tuple是行而非列，attribute是列，不能倒置。|tuple行、attribute列、domain允许值集合，分别描述记录、字段和取值范围。
+004-2|字符串、日期等也可原子，不限整数。|如应用需单独查姓/名，整姓名字符串可有需要分解的结构，非所有string天然原子。|原子性依应用所需操作粒度，值不需再有意义拆分时可视为原子。
+004-3|schema定义合法结构，instance只是某时刻符合结构的数据。|关系无固有行序，换显示顺序不改变集合关系。|schema与当前contents区分；结果排序必须显式指定，关系本身不保序。
+005-1|SQL通常不规定先读哪个disk block，执行计划由优化器选择。|SQL还支持查询、DDL等，不只是物理设计语言。|用户描述要什么结果而非具体算法，体现声明式。
+005-2|普通SQL保重复，只有DISTINCT才把12行压为7个不同dept。|不带聚合的SELECT不会自动只回1行。|SELECT dept保留12个输入行的dept值；DISTINCT后7种。
+005-3|DISTINCT去重不保证输出排序，不能依赖某实现排序过程。|ORDER BY给出排序要求，必要时加唯一tie-breaker使并列稳定。|插入顺序不构成关系查询返回顺序保证。
+006-1|与NULL作普通等值判断不是FALSE，而是未知。|两个NULL不代表已知同一值，NULL=NULL不是TRUE。|三值逻辑下NULL=NULL为UNKNOWN，判断空值应使用IS NULL。
+006-2|WHERE只保留TRUE，因此FALSE与UNKNOWN都被过滤，虽逻辑值不同。|UNKNOWN不被通用转换为数值0来求布尔结果。|保留UNKNOWN会破坏SQL的WHERE三值规则。
+006-3|NULL可表示缺失、未知或不适用，需按业务解释。|0是已知数值，不等同未知。|空字符串是已知字符串值，一般与NULL不同。
+007-1|superkey的子集不一定仍能唯一标识，必须验证且最小。|一个样本偶然唯一不证明所有合法instance都满足。|candidate key是最小superkey：能唯一标识且去掉任何属性都不再保证。
+007-2|FK与目标列名称可不同，关联由声明的引用决定。|FK可重复也可非主键，不必自身唯一。|引用目标须有相应候选唯一约束；可空FK可能表示无关联，具体NULL规则依声明。
+007-3|实例只能反驳已违反的FD，不能证明所有未来合法实例都唯一。|key是跨所有合法instance的约束，capacity当前唯一只是巧合证据不足。|排序不增加唯一性约束，重复值排在一起仍可能存在。
+008-1|长可变描述增索引与引用负担，不是优选稳定标识。|频繁变更key会影响引用与维护成本。|短、稳定、尽量不可变标识减少引用变更和索引成本，同时仍需唯一。
+008-2|room可在不同building重用，复合唯一不推出单列唯一。|组合(building,room)需唯一；各组成属性可分别重复。|一个building可有多个room，复合key不要求building单独唯一。
+008-3|默认不能留下非法引用，显式CASCADE/SET NULL等动作可改变处理方式。|删除也受FK约束，不能一律忽略。|只有声明CASCADE等相应动作才传播删除，并非所有FK自动级联。
+009-1|entity/relationship是概念事实类别，不对应行与磁盘页差别。|实体对象与对象间联系有不同语义角色。|entity set收同类型对象，relationship set表达参与对象之间的关联事实。
+009-2|同一课程不同学生成绩可不同，不能只放course。|成绩依具体student-course enrollment，适合作联系属性。|同一学生不同课成绩可不同，不能只放student。
+009-3|不同实体名不保证二元拆分可保留三元组合限制。|三元事实可建association entity保留完整参与组合；三条二元边一般不足防伪组合。|无约束拆成二元可能丢失哪个三者组合共同成立的信息。
+010-1|circle代表可选0，crow's foot代表多，因此0..many。|one-or-many需最小1记号，circle并非1。|crow's foot允许多，不是恰一。
+010-2|端点读法给每student一个instructor，而每instructor可对应0到多个student。|instructor对应的student端为0..many，不是每教师恰一学生。|student向instructor端恰一，不允许一个student必须多教师。
+010-3|概念符号不强制同一物理索引。|不同记法均可表达实体、关系、基数与参与等相同种类事实约束。|它们是建模语言/记法，不是执行SQL的不同引擎。
+011-1|surrogate为系统引入标识，如稳定生成ID，与业务自然属性分开。|由业务属性导出的标识通常称natural key，不是surrogate必要定义。|频繁改变不符合代理标识追求稳定的目的。
+011-2|按本课程定义，compound是组成属性也为FK的composite key。|单属性不是composite/compound多属性key。|可空属性不因此成为key，更不定义compound。
+011-3|有surrogate也要维护业务唯一，不能删除所有自然约束。|系统ID不替代业务事实，如同一预约组合仍可能需唯一。|在surrogate PK外对自然业务key另声明UNIQUE，兼顾标识与业务完整性。
+012-1|selection筛行、projection选列，不是前者筛列后者排序。|关系代数是集合语义，projection可消除重复。|σ按条件筛tuple，π选属性并按集合去重。
+012-2|SELECT*仍保所有列，只排序不等价πx。|SELECT DISTINCT x对应集合投影，留下x并消重。|普通SELECT x为bag语义，可能保留重复而非集合π。
+012-3|先σsalary>80000保留筛选所需字段，再πname，表达正确。|只投salary既没筛条件也未返回name。|先πname会丢salary，之后条件无法按原属性求值。
+013-1|Cartesian product每个R行配每个S行，不只取较大行数14。|12×14=168种有序行配对。|26是行数相加，更像并集合并上界而非笛卡尔积。
+013-2|NATURAL JOIN对所有同名列加等值条件，意外同名列也会影响结果。|它不自动只识别PK，任何同名字段都可成连接条件。|列名正决定natural equality，不能说忽略。
+013-3|union拼同schema行，不是配对后筛选。|无条件union不产生两表行组合。|theta join=σtheta(R×S)，先逻辑配对再保满足谓词组合。
+014-1|将多个关联塞一主键列不符合普通关系映射。|单侧一个FK只能自然表示多对一，不能保任意M:N。|association table含两端key及联系属性，可表达每个M:N组合。
+014-2|无关实体key不能提供weak entity的识别依赖。|owner key加discriminator标识同一owner下的弱实体。|discriminator只需在owner内唯一，一般非全局唯一。
+014-3|role names/aliases区分同实体集的不同参与角色，如supervisor与subordinate。|两角色都用同一未限定名会歧义，无法区分关系位置。|递归关系允许重复实体类型，不能为省歧义而禁止建模。
+015-1|1:N可有必须参与，最小值取决participation，非恒为0。|每N侧对象至多关联一个1侧；是0还是1由可选/总参与确定。|N表示1侧可对应多个N侧，不表示每N侧有N个1侧。
+015-2|at most once限制上界，是key/cardinality含义，不是total参与下界。|total participation要求每实体至少参加一次联系。|optional允许0，恰与total的至少1不同。
+015-3|0..*不是exactly1，允许零及多。|at least1是1..*，下界不同。|下界0上界多，允许不参与或任意多关联。
+016-1|PRIMARY KEY兼具唯一与NOT NULL，普通UNIQUE不自动禁止所有NULL。|主键每一组成列均不能NULL。|UNIQUE的NULL处理与主键不同，默认可允许NULL，不能一概禁止。
+016-2|NULL>0为UNKNOWN而非FALSE；CHECK只拒FALSE。|CHECK(x>0)对NULL得UNKNOWN，不违反，需NOT NULL另禁。|三值逻辑不因整数类型就改变这个规则。
+016-3|CASCADE只是可选动作之一，不是唯一方式。|无检查地删父留下孤儿违反FK，除非明确动作可使引用合法。|CASCADE删子、SET NULL清可空引用或NO ACTION/RESTRICT拒绝，依声明与约束执行。
+017-1|每字母做FK没有表达姓名组合属性的合理粒度。|每字符一行不能直接得到业务需要的first/last属性。|若应用分别使用姓/名，映成atomic first_name与last_name列。
+017-2|电话子表以(owner_key,phone)区分每owner多个电话，并保owner FK。|只以owner_key作PK至多一行/owner，会阻止多个号码。|固定phone1、phone2上限僵硬并产生空值，不能涵盖任意多个。
+017-3|birth date可直接查询计算，不能说从不可查询。|stored age整数不会因生日自动增1，需维护。|age随时间派生，存birth date可按参考日计算并避免陈旧。
+018-1|disjoint/overlap决定能否多子类，total/partial决定是否每父类有子类。|PK/FK与hash/tree不是specialization两个独立业务维度。|索引dense/sparse、clustered等属于物理存储，非继承约束。
+018-2|只子表无parent会遗漏没有任何子类的partial父对象。|单个强制discriminator无法自然表达可无子类且可多子类。|parent加各subtype PK/FK能保partial父对象及overlap多重成员，额外业务约束另处理。
+018-3|subtype→parent FK只限制子有父，不要求每父一个子。|每subtype行必须有parent，但不自动保证父total覆盖或各子表disjoint。|多个子表可都引用同parent，普通FK不会禁止overlap。
+019-1|单表便于跨类型查询，但不同子类不适用字段会NULL。|单表不必每次做subtype joins，这恰是其便利。|不适用子类列一般需NULL或额外编码，不能保证没有NULL。
+019-2|无子类父行无法在仅subtype表中自然存储，不适partial。|total且disjoint时每父恰落一个subtype，subtype-only更自然。|partial会遗漏父，overlap会重复父事实，均需谨慎。
+019-3|跨表覆盖/互斥可能需trigger或应用逻辑，普通本地PK/FK不完整表达。|FK只保证子有父，不能保证父至少一子且不在其他子表。|一个subtype PK只限制该表重复，不管其他子表或未覆盖父行。
+020-1|相同名字不够，还要相同列数与兼容位置类型。|集合运算按位置对齐，列数相同且对应类型兼容才union-compatible。|union可拼不同记录数，无需行数相同。
+020-2|去重是UNION，UNION ALL保留重复。|UNION ALL保留各输入及跨输入的重复次数。|只共享行是INTERSECT，不是UNION ALL。
+020-3|rename消歧/对齐属性名，difference保留R中有但S中没有的tuple。|sort与Cartesian product不是重命名及差集的定义。|索引/约束是DDL或物理设计，非这些关系代数操作目的。
+021-1|没有连接谓词时FROM A,B逻辑上列出所有A×B配对。|SQL不会凭PK/FK自动补出join条件，除非明确相关语法。|只要两表非空通常非空，不能一概空集。
+021-2|scalar subquery零行返回NULL，一行返回值，多行违反scalar要求并报错。|scalar只允许至多一结果行，不要求至少两行。|零行与数值0语义不同，结果为NULL。
+021-3|同名列不限定会歧义，重复写也不解决。|用表alias限定，如a.id、b.id，明确列来自哪一个输入。|数据库名字改变不区分当前join中的列来源。
+022-1|BETWEEN lo AND hi等价>=lo AND<=hi，包含两端。|上端也包含，并非半开区间。|若要双开需显式>lo AND<hi，不是BETWEEN。
+022-2|TRUE OR任意值都TRUE，FALSE AND任意值都FALSE，该项两者反了。|三值逻辑下TRUE OR UNKNOWN=TRUE，FALSE AND UNKNOWN=FALSE。|UNKNOWN不总传播，已有决定性TRUE/FALSE可确定复合结果。
+022-3|GROUP BY将NULL归同组，不每行各一组。|分组使用“not distinct”式规则，多个NULL作为同一分组键。|GROUP BY不自动过滤NULL，WHERE明确过滤才会排除。
+023-1|COUNT*计行，COUNTx忽略NULL，DISTINCT x再消去重复非NULL值。|三个函数不按此组/行/NULL错误映射计数。|有NULL与重复时三者可不同，不能等同。
+023-2|COUNT*即使空输入也为0，不是NULL。|SUM空输入为NULL而非0，若需0可COALESCE。|无GROUP BY的空输入聚合SUMx=NULL、COUNT*=0。
+023-3|WHERE在分组前，不能一律放SELECT后理解。|HAVING依赖已形成的group，逻辑上不先于WHERE筛行。|WHERE筛原行，GROUP BY形成组，再HAVING筛组，SELECT计算输出。
+024-1|所有left row均保留；无匹配时右字段补NULL，匹配多次可多行。|只保匹配是inner join，非left join。|left join不保证保所有right row，方向不能反。
+024-2|COUNT*会计补NULL行，不忽略无匹配left。|无匹配仍有一条NULL扩展输出行，所以COUNT*=1，COUNT(r.id)=0。|COUNT(expr)忽略NULL，不将NULL计1。
+024-3|ORDER BY只排现有结果，不能恢复被过滤的left row。|WHERE r谓词若拒NULL会删补NULL行，常把outer join变内连接效果。|将限制匹配的right谓词放ON，先确定match再补NULL，保留left覆盖。
+025-1|semijoin只保存在匹配的left tuple和left属性，不按右匹配次数复制。|只保无匹配left是anti-semijoin。|每匹配pair和两侧属性是普通join，会带fanout。
+025-2|nullable NOT IN可能得UNKNOWN，不能无条件作可靠antijoin。|无条件inner join产生配对，不表达不存在匹配。|相关NOT EXISTS直接检查没有符合条件的right row，避免NOT IN的NULL陷阱。
+025-3|NOT IN等价与各项不等的合取，含NULL使未命中项可变UNKNOWN，被WHERE拒。|NULL不会自动被忽略，应显式过滤或改NOT EXISTS。|NOT IN可比较字符串，问题是三值逻辑而非类型禁用。
+026-1|相关描述引用范围，不保证结果恰一行。|相关子查询正可引用外层列，此说法相反。|引用outer alias使每外层候选关联其子查询条件。
+026-2|对非NULL目标用x>ALL，要求每目标均成立；空目标的全称条件真。|空集不存在反例，ALL对空集为TRUE，不是FALSE。|ANY只需至少一个匹配，空集FALSE，不能表示every。
+026-3|division返回满足对S每个Y都在R中有关联的X。|全部X,Y pairs仍为R本身，不是除法的X结果。|寻找缺失Y是反例检查，不是division最终返回域。
+027-1|strong可用自身key；weak需owner FK与discriminator共同标识。|strong不必有weak discriminator，weak的discriminator也不够全局唯一。|weak并非无识别列，而是识别依赖owner。
+027-2|1:N的FK通常放N侧；1:1在适当侧加UNIQUE约束限定至多一。|每侧都放FK常冗余且可能不一致，不是1:N必要映射。|1:1也需表达关联，通常以FK+UNIQUE，不能说不需要FK。
+027-3|三元联系的key由基数/业务决定，不必一列。|FK保联系tuple引用实体存在，不保证每个实体至少参与；组合key也需按约束决定。|普通FK只约束已存在引用，不自动实现所有参与下界。
+028-1|不存在一个target找不到对应match，是“所有target都覆盖”的双重否定。|存在一个match是存在量词，强度弱于对每个target。|COUNT*>0只保证某些行，不能确认全目标覆盖。
+028-2|空target时全称条件通常真，不能排除所有候选。|只计required目标的distinct覆盖，另处理empty target，避免重复与无关行伪满足。|全重复计数可让一个目标重复多次冒充覆盖多个目标。
+028-3|required EXCEPT covered为空表示没有遗漏目标，等价全称覆盖。|差集一行说明仍漏一个目标，不满足every。|union为空要求两集合都空，非一般division条件。
+029-1|window不默认压缩到每分区一行，那是group聚合的行形态。|window不负责全局去重，输入重复行可保留。|每行仍输出，并在partition/order/frame内计算附加值。
+029-2|将三种函数次序对应错了，ROW_NUMBER无并列编号。|ROW_NUMBER=1,2,3；RANK=1,1,3留缺口；DENSE_RANK=1,1,2无缺口。|ROW_NUMBER不让tie同号，RANK也会在tie后跳名次。
+029-3|LAG/LEAD按窗口排序取相邻偏移位置，可用于任意表达式，不只key。|min/max是值大小聚合，不必是相邻行。|LAG取前行、LEAD取后行的值，分区边界外可NULL/默认。
+030-1|有ORDER BY默认RANGE从分区开始到当前peer组，当前同值行通常一起纳入。|默认不是仅当前物理一行。|默认到当前order值/peer，并非总覆盖所有未来行。
+030-2|frame可包含多行，两者不总恰一。|ROWS按行位置偏移，RANGE按排序值及peer语义，重复order值时可不同。|RANGE与磁盘页无关，是逻辑窗口排序范围。
+030-3|window在WHERE之后逻辑计算，不能直接同层WHERE引用其结果。|全局LIMIT2不等于每partition top2 ranks，且tie可能需多于两行。|先CTE/子查询生成rank，再外层WHERE r<=2，控制目标排名。
+031-1|_仅一字符，McCoy在Mc后还有3字符，不能匹配Mc_。|_不是零长通配符，应匹配恰一个字符。|Mc_匹配总长3的McX等，不能完整匹配长度5的McCoy。
+031-2|[10月1日,11月1日)半开区间涵盖整10月所有时刻。|等于10月1日只取一个日期/时间点，漏其余月份。|只给上界会含更早日期，且10月31日午夜上界可能漏当日后续时刻。
+031-3|WITH不是匿名index；EXCEPT ALL差的多重度不是m+n。|WITH定义查询内命名子查询；EXCEPT ALL保留每值max(m−n,0)份。|CTE通常非永久表，EXCEPT也非union。
+032-1|非递归base启动，再用recursive term扩展，UNION或UNION ALL组合。|无base无法从空工作表生成通常所需种子。|trigger/index不是recursive CTE的两个查询项。
+032-2|第一轮后仍可有新可达点，不能固定只迭代一次。|发现某个重复不代表其他分支没有新tuple。|工作表不再产生新行时达到fixed point，UNION去重帮助终止有限关系。
+032-3|UNION ALL不自动记seen-set，一节点可经不同路径重复进入。|循环路径可反复生成重复tuple，若无边界或去重可能不终止。|自动消重是UNION，不是UNION ALL。
+033-1|monotone允许输出随输入增加，不是恒定不变。|输入集合扩大不会删已有输出，体现单调。|添加输入强制减少输出是反方向，不是monotone定义。
+033-2|按课件递归项限制单次recursive引用，且不能位于outer join的NULL补充侧。|无限引用位置不符课程SQL实现限制。|递归项当然需recursive reference，不能只用base表。
+033-3|UNION对整tuple判重，depth不会自动忽略。|循环中(node,depth)每轮depth增加可一直新颖，UNION仍不保证终止。|若tuple包含depth，不能仅按node去重，需另设计seen或深度边界。
+034-1|INSERT需要满足PK、FK、CHECK、NOT NULL等已声明完整性约束。|列名存在不足，还要检查值和跨表引用。|index可用于实现某些约束，但不能说只检查index而不管其他规则。
+034-2|CASE采用第一个TRUE分支，不是总取最后。|对匹配UPDATE行，CASE按顺序选首TRUE；通常各赋值表达式读旧行值而非逐列串改。|CASE不把每个WHEN都执行为连续赋值。
+034-3|无WHERE表示所有候选行，实际仍受约束与触发器等限制。|SQL无默认“仅第一行”删除/更新规则。|无WHERE不是空条件FALSE，它可影响全部行。
+035-1|普通view保存查询定义，查询时计算，不是独立持久结果副本。|view不自动为每行建新index。|物化需MATERIALIZED VIEW等明确机制，非ordinary view默认。
+035-2|可更新view的CHECK OPTION要求经view写入后的行仍满足view过滤条件。|view写入仍受底层完整性约束，不能忽略。|CHECK OPTION不改变是否物化的存储形态。
+035-3|materialized结果可读快但占空间，并可能与基表更新不同步，需刷新。|物化view可按支持方式refresh，不是永远不可刷新。|存结果本来占存储，freshness也非所有实现自动即时保证。
+036-1|procedure通常CALL执行，不是所有都可当SELECT scalar表达式。|函数、过程与trigger不同，不能全视为trigger。|function返回可在表达式/查询使用的值，procedure通过CALL执行操作，按具体语言/DBMS契约。
+036-2|trigger由配置的DML等事件触发，不是一律SELECT时运行。|按event在BEFORE/AFTER、每row或每statement自动运行相应逻辑。|用户手动调用是procedure/function式调用，trigger按事件自动激活。
+036-3|trigger有适用场景，如难以直接声明的跨行业务规则，不能永不使用。|能用PK/FK/CHECK等声明式约束时通常优先，减少隐含副作用与维护复杂性。|跨行规则有时正需trigger或其他机制，不能因此一律避免。
+037-1|驱动/客户端连接DBMS，直接SQL或ORM均经数据库接口执行。|应用通常不直接改裸disk block，这会绕过DBMS管理。|可用CLI、API、driver等，非只GUI。
+037-2|需先连接再execute，未执行不能fetch结果。|连接→参数化执行→取结果→commit/rollback→关闭，按事务边界管理。|断连后无法继续使用该连接execute，顺序错误。
+037-3|关闭连接不保证自动commit，可能回滚，需显式事务策略。|未提交写入不能当已耐久成功，commit建立事务完成边界。|SELECT不自动使先前所有写持久，取决明确事务状态与设置。
+038-1|把不可信输入拼进SQL文本可改变语法树，造成注入。|least privilege限制影响面，本身不是注入原因。|值与语法分离的binding正是防注入关键方法。
+038-2|placeholder绑定数据值；动态标识符需白名单/正确构造而非值参数替代。|参数不能作为任意SQL keyword/table名直接改变语法结构。|方向反了，参数典型绑定值而非只表名。
+038-3|参数化、最小权限及服务端业务验证结合，分别保护语法与授权/值域。|字符串拼接及管理员权限扩大注入机会与影响。|客户端校验可绕过，不能作唯一防线。
+039-1|authentication验证你是谁；authorization决定该身份可做哪些操作。|二者职责不同，不是同义词。|验证身份是authentication，不能把authorization缩成它。
+039-2|WITH GRANT OPTION允许向他人转授此权限；撤销可依CASCADE/RESTRICT处理依赖链。|转授不让权限不可撤销。|能转授某权限不等同superuser，范围仍受授予限制。
+039-3|view/RLS按已有授权收窄可见数据，不自动给任意人权限。|view可限制列/行，RLS实施逐行访问policy，仍需正确权限配置。|行列策略不替代身份验证，需知道当前执行者。
+040-1|方法语义反了，GET读、DELETE删。|REST可用多方法表达不同操作，不要求全部POST。|GET读，POST创建/提交，PUT/PATCH更新，DELETE删除，是常见资源语义映射。
+040-2|browser可被用户控制，其输入不能无条件信任。|服务端必须核验身份、权限、数据及业务规则，避免前端绕过。|SQL约束在DBMS执行，不仅在browser；前端不能取代服务端边界。
+040-3|禁按钮只是UI措施，重复网络请求仍可到达。|没有服务端规则地忽略请求无法可靠判定同一操作或竞态。|幂等键/语义、唯一约束与事务共同控制重复提交及并发效果。
+041-1|POST一般非幂等，反复创建可产生多份效果。|按标准语义GET、PUT、DELETE幂等指重复相同请求后的预期资源效果；响应码可变。|PATCH取决操作，stock=stock−1会重复减，不必幂等。
+041-2|201创建成功、200成功，不能表达缺失与重复冲突。|500为服务器错误，404不是重复创建冲突的对应码。|missing resource用404，重复创建违反唯一等冲突可用409。
+041-3|整数类型不改变每次再减1的效果。|每次成功重试再减1，连续效果不等于一次，非幂等。|PATCH不是天然幂等，需看操作语义或幂等机制。
+042-1|冗余主要引发插入/删除/更新异常，不仅排序显示问题。|同一事实多处存储可导致不能独立插入、删除误丢信息、更新不一致。|网络失败是系统故障，不是冗余模式必然的三异常。
+042-2|任意合法两tuple若X值相同则Y值相同，是FD的约束含义。|样本统计相关不等于所有合法instance满足函数确定性。|X可为少量属性，不要求包含全schema。
+042-3|Y⊆X时同X必同Y，称trivial FD。|X、Y不相交通常正需实质约束，非平凡定义。|RHS为key与是否Y⊆X是不同性质。
+043-1|排序/选择/投影是查询操作，不是FD推理公理。|Armstrong为反身、增广、传递，可推出其他FD规则。|交换、除法、聚合不构成此FD完备推理公理集。
+043-2|A→B可加入B，不能只保A。|加入B后还可由B→C得到C，闭包未完成。|从A出发得B再得C，所以A⁺=ABC。
+043-3|非prime不属于任何candidate key，不能必须在所有key。|永不出现在非平凡FD RHS的属性不能由其他属性推得，故每个key必须初始含它。|只出RHS的属性可由别的属性推得，并非必须出现在key。
+044-1|仅在有效非平凡FD RHS而不在LHS的属性不帮助推出其他属性，可从最小key中去除。|仅出RHS不保证能决定全schema，更不必单列PK。|必须包含的通常是从不在RHS者，不是仅RHS者。
+044-2|canonical cover可多种，但必须与原FD等价，不能忽略此约束。|消除顺序可导致不同等价cover；需双向闭包证明等价。|语法上不唯一，不同顺序不保证同一文字集合。
+044-3|原FD本身就推出Z，用原闭包会自证并误删RHS。|先以X→Y代替X→YZ，再看修改后的X⁺仍含Z，才证明Z不需此FD支持。|删除所有X破坏了不相关结构，不是RHS extraneous测试。
+045-1|cover需等价，改变闭包即可能丢/加约束。|保持等价，去左/右多余属性和冗余FD，是canonical cover目标。|FD数量不需增加，往往压缩；数量多不是判据。
+045-2|若X⁺已含Z，去Y仍能推出Z，XY→Z中Y为左多余。|LHS更短不代表依赖仍成立，必须闭包验证。|X非空也可推出Z，不要求只有空集情况可化简。
+045-3|保留待测FD会由它自己推出Y，无法证明其冗余。|删所有RHS含Y的FD可能过度破坏集合，不是单FD测试。|暂删X→Y后用剩余F计算X⁺，若仍含Y则该FD冗余。
+046-1|至少一个candidate key含该属性即prime，需枚举所有key而非只选PK。|FK身份与是否prime无必然对应。|只看选定primary key会漏掉其他candidate key里的prime属性。
+046-2|某candidate key真子集决定non-prime，构成部分依赖，违反2NF。|superkey决定属性是key性质，不违反2NF。|non-key属性本身合法，问题是是否部分依赖。
+046-3|对每非平凡X→A，要求X为superkey或A为prime；平凡FD自动允许。|3NF反而允许非superkey决定prime，RHS不必全non-prime。|LHS可多列，3NF不要求单列determinant。
+047-1|每非平凡FD的LHS须为该schema的superkey，是BCNF精确定义。|关系可有多个candidate key，BCNF不限制数量。|RHS prime可放宽到3NF，不能替代BCNF的LHS superkey要求。
+047-2|RHS prime是3NF允许分支，故不必违反3NF。|BCNF不接受prime RHS例外，非superkey LHS仍违规。|该FD被3NF允许，却因非superkey determinant违反BCNF。
+047-3|标准按violating FD的BCNF分解可保证无损，不是总有损。|BCNF更强约束一般控制更多FD冗余，不能说3NF总更少。|3NF synthesis可同时无损且依赖保持；BCNF分解可能需join才能检验丢失FD。
+048-1|两独立多值事实会形成多组合，不会自动每owner一行。|每值可仍原子，所以不一定违反1NF。|独立MVD会复制交叉组合，即使所有FD已满足BCNF也可冗余。
+048-2|4NF不像3NF用prime RHS例外，需看MVD determinant。|每非平凡MVD的LHS应为superkey，是4NF测试。|多列candidate key可满足4NF，不要求全单列。
+048-3|5NF处理更一般join dependency的无损分解问题，超出单纯FD/MVD。|不只是PK，key约束不能概括所有join dependency。|SQL outer join是操作，不是5NF讨论的依赖类型。
+049-1|组件各自key不同不构成无损充分条件。|行数相等不保证join不会产生伪tuple。|二元分解R1,R2无损当交集→R1或交集→R2属于F⁺。
+049-2|有损投影后重连可能生成原来不存在的spurious tuples。|若总能恢复同一关系便应称无损，非lossy。|不是仅丢列的显示问题，重连可多出不真实组合。
+049-3|依赖保持目标正是可在组件局部约束中推出原FD，避免必须join。|每组件无需全属性，否则没有有意义分解。|各组件投影FD并集的闭包应包含原F，才可局部保证原约束。
+050-1|原关系加一副本没消除violating FD的冗余。|仅X与Y会丢弃R其他属性，也非无损算法。|按X→Y分R1=X∪Y、R2=R−(Y−X)，交集含X，X决定R1保证此次无损。
+050-2|从等价canonical cover建FD关系，删被包含schema，必要时加含candidate key的关系。|类型分组不根据FD，不保证范式或无损。|key schema可为无损所必需，不应一律删掉。
+050-3|3NF synthesis设计目标包括依赖保持，非必丢依赖。|部分组件仍有non-superkey→prime，所以不保证BCNF。|标准3NF合成可保证无损与依赖保持，但每组件不必BCNF。
+051-1|先证全闭包为R，再逐一去属性看闭包不全；若任一可删则非最小。|属性最多常是非最小superkey，与candidate key反义。|一行/一instance唯一不能证明所有合法关系的key约束。
+051-2|FD可在原R仍有效，只是分解后superkey资格改变，无需数据变假。|如X→Y在XY组件中X可为key，在更大R中未必决定全部，BCNF依schema判断。|superkey定义相对于属性全集，BCNF当然依schema。
+051-3|BCNF算法基于FD/closure，不依是否写SQL。|不同split次序可产生不同组件及投影依赖，虽然每步标准split无损。|不只是关系名，结构与依赖保持结果可实质不同。
+052-1|认证是DBMS功能之一，不是query processor全部职责。|分配物理扇区非解析优化执行的整体含义。|query processor把SQL解析为逻辑计划，优化物理方案并执行算子。
+052-2|SELECT不需要每次重新建立index，可使用已有访问路径。|磁盘结果不会先于解析产生，依赖顺序错误。|SQL→解析/优化→物理算子→buffer/文件/index→storage，各层分工执行。
+052-3|应用不应为普通声明式查询直接指定物理block。|物理布局改变不必改变逻辑schema，是数据独立性目的。|优化器可为相同SQL选不同access path，隐藏底层变化。
+053-1|普通RAM断电丢数据，不保证持久。|RAM volatile，磁盘/SSD persistent；存储I/O常以block/page批量。|SSD使用持久flash，非CPU volatile register。
+053-2|机械盘I/O含寻道、旋转等待与实际传输，随机访问前两项显著。|parse/projection/group是query CPU/算法工作，不是机械动作。|hash/lock/commit不是机械盘访问的三个物理时间组成。
+053-3|flash写page、擦较大block，重映射及GC搬运可使物理写多于逻辑写。|读不需每次擦全盘，擦除主要约束写更新。|SSD无旋转盘片，不能用磁盘旋转解释其write amplification。
+054-1|LBA编号不保证数据在RAM，仍映射持久介质。|应用SQL不需写物理track号，设备隐藏映射。|设备接受逻辑block编号并映射到底层实际存储位置。
+054-2|order4内部至多4child、3separator，不是4separator；叶也至多3key。|本题n4规则max leaf keys=n−1=3，max child=n=4。|把key与child上限反过来，内部nchild需n−1separator。
+054-3|排序插入得15,35,40,45，叶分[15,35]/[40,45]，父复制右叶最小40。|分裂需更新parent导航separator，不能不加。|叶split的separator是复制，40仍保在叶，不能从数据叶移掉。
+055-1|RAID0无冗余，RAID1单镜组也不默认容任意两盘故障。|镜像与double parity不是RAID0/1的对应定义。|RAID0条带无冗余，RAID1镜像副本提高容错但少可用容量。
+055-2|单/双校验容量方向反，RAID5不能任意两盘故障。|RAID5/6都有校验冗余，并非都零容错。|RAID5可容1盘，RAID6可容2盘故障，按基本阵列模型。
+055-3|小写通常需维护parity，不仅一次data写。|read old data+parity，再write new data+parity，典型4I/O read-modify-write。|不总读所有盘；既然更新data需更新对应parity，否则无法保持冗余。
+056-1|RAID5需相当一盘parity容量，不能用满4D存用户数据。|4盘RAID5可用(4−1)D=3D，parity分布不等于免费。|2D常见于4盘mirroring/RAID10容量，非单parity RAID5。
+056-2|RAID10有镜像冗余，非无容错。|单分布式parity是RAID5，不是10。|先镜像成组再条带，通常可用raw容量一半，故障容忍依落在哪镜组。
+056-3|RAID0不容盘故障，不能作为频繁写的容错保证。|镜像付出副本容量与写入，但不需parity读改写，适合评估随机小写成本。|RAID5要维护parity，小写不能忽略读改写开销。
+057-1|page内记录可为压缩/整理移动，不能假设永不移动。|slot间接定位使RID可稳定，不需每次compaction改PK。|RID指page+slot，记录移位只更新slot offset，外部引用可不变。
+057-2|free-space map记录page可用空间，快速选能容纳新tuple的页。|全扫描可做但非每次必需，FSM可避免。|heap本无必须按key排序，插入无需全表排序。
+057-3|聚集只偏好某些共同访问，不能让所有互相冲突路径都同样最优。|物理靠近不替代FK完整性。|将经常一起读取的不同表记录放近，减少目标join/访问的I/O。
+058-1|pin意味着正在使用应保留，不能立即evict。|在unpin前不能替换该buffer frame，防算子持有无效page。|pinned与dirty是不同状态，页可既pin又dirty。
+058-2|没引用时不存在扫描thrashing的典型压力。|循环扫描工作集大于buffer，每次下次引用前已被逐出，LRU可高miss。|LRU不是所有访问序列最优，扫描污染是反例。
+058-3|pin/dirty控制可替换性与是否需回写，不能忽略。|脏页直接丢会丢未写数据，需遵守日志及回写规则。|利用operator顺序访问进行prefetch，按访问模式调整替换，减少无谓I/O。
+059-1|sparse只索引选定key，不能每row都必须覆盖。|dense需要每search-key值等相应entry，不是无条目。|dense覆盖每search-key值/相应record引用；sparse覆盖部分key并依赖数据有序定位范围。
+059-2|clustered往往有利range，非禁止范围条件。|附近匹配record可共page，不一定每行随机读一次。|匹配值物理相近让多个结果共享附近page，降低范围数据读取。
+059-3|建index有维护且可能低selectivity，非每query一定更便宜。|占额外存储，insert/update/delete可能需改index及页结构。|建好后数据变化仍要维护，不能永远不更新。
+060-1|数据约ceil(500/50)=10page，加lookup3，约13I/O，忽略边界。|503相当每匹配行独立I/O，不符合clustered每page50行假设。|3只计树lookup，漏读取10个结果数据page。
+060-2|100是fanout不是高度，指数分支不需100层。|100⁴=10⁸，数量级约4层/相应约定的树高，具体叶占用可变。|10⁸是entry数，树导航不逐entry形成链。
+060-3|匹配率高时index导航加随机heap fetch可能比顺序scan贵，优化器可选Seq Scan。|index并非永不使用，需按query成本选择。|EXPLAIN展示选定plan，不自动禁用index。
+061-1|内部存separator/child指针导航，全部数据entry或RID在有序相连叶中，支持range扫描。|B+树内部通常不把全部record rows作为唯一数据位置。|叶有序并通过链连接，非无序无links。
+061-2|separator不能从所有节点消失，否则导航信息丢失。|叶split复制右叶分隔键到父，仍在叶；内部split把middle separator提升并从子内部移出。|内部middle通常移上去而非两边都保留，不能一概copy。
+061-3|高fanout不妨碍有序叶range scan。|每层分支多使同entry数所需高度小，减少根到叶page I/O。|fanout增通常降低高度数量级，不是必升。
+062-1|hash将相等key映相同bucket，适合等值定位。|hash不保key顺序，任意range通常不能只定位少量连续bucket。|按值有序prefix遍历更适合B+树，不是一般hash索引。
+062-2|positive不代表absent，恰是所有所需bit都1。|不同key可碰撞成相同bit，不能确定present。|基本Bloom正结果仅possibly present，需实际查找确认。
+062-3|普通bit不能辨别哪些key共享，直接删除不保证无副作用。|清一个共享bit可让仍在集合的其他key测试失败，产生false negative。|hash碰撞使bit常由多key共用，非独占。
+063-1|13 mod10=3、39mod10=9，不是1、3。|0不是13对应任一给定hash值。|h1(13)=3，h2(13)=39mod10=9，设3与9。
+063-2|20映0、0；21映1、3，未新增2，所以不能含2。|与13原3、9合并，置位{0,1,3,9}。|漏掉20插入的bit0。
+063-3|近10bit/key与约7hash的例子给约1%误报，减少昂贵后端查找。|有限bit有碰撞，不能保证任何负载零误报。|调bit/hash数不解决共享bit直接删除问题，需计数等另机制。
+064-1|salary非leading列通常不能有效做同样有界seek，不能说所有情况最好；covering scan另论。|与两列无关的条件无此key选择性定位。|dept等值定位leading范围后，salary range可在该前缀内有序扫描。
+064-2|索引包含筛选与输出所需列，可避免部分heap访问；index-only还需可见性条件。|covering指覆盖某query所需列，不是索引全数据库每张表。|PostgreSQL等仍可能需MVCC visibility check，不能保证永不看heap。
+064-3|按常见谓词与order需求选列序，常先等值前缀再range。|字母顺序无工作负载依据，可能浪费leading前缀。|字段字节最大不决定最佳选择性与顺序使用。
+065-1|等价逻辑重写与不同index/scan/join算法可实现同一结果，产生多个计划。|声明式SQL未指定唯一物理算法。|等价计划应结果一致，不能每计划必须不同结果。
+065-2|EXPLAIN一般给估计，ANALYZE版本才实际执行并测量。|EXPLAIN ANALYZE会执行query，含写操作时要考虑实际效果。|运行查询并报告actual rows、loops与时间等，帮助比较估计与现实。
+065-3|输出行数不等于访问block数，可能读大量未返回数据。|该模型明确是I/O transfer，不只CPU指令。|按题计block读/写，最终output或seek是否排除须遵题设。
+066-1|index存在不强制使用，高selectivity/随机访问成本可更高。|零结果通常适合索引快速排除，full scan胜不只这情况。|高命中率且分散heap fetch使索引成本接近/超过扫全表，需成本比较。
+066-2|可选一index生成候选再测其余条件，或交集各RID集合，AND要求两者均真。|有用索引可降低候选，不需一律忽略。|union对应OR式候选，AND直接union会包含只满足一项的行。
+066-3|各OR分支都有路径时可union RID并消重，同一tuple只返回一次。|只有一分支可定位时，另一分支可能需全scan，不能说一律适合index union。|两分支都无命中不说明union优化的一般适用条件。
+067-1|典型h层index定位加1个数据page fetch，约h+1，按题缓存/covering另定。|树高不需乘全表行数，定位只走一条树路径。|未假设全部缓存或无I/O，不能恒0。
+067-2|h只到leaf，漏散布的t个heap访问。|unclustered每匹配可能在不同page，近似h+t，重复page/缓存会修正。|散布访问线性于t的粗估，不是t²。
+067-3|scan1000，index约3+1200=1203，故题定模型scan更便宜。|3仅树查找漏1200匹配数据访问。|两种成本随匹配分布不同，没有永远相等性质。
+068-1|outer先读br，每个outer tuple扫bs，合br+nrbs。|br+bs仅一次读两输入，遗漏每tuple重扫inner。|nr+ns是tuple数和，非按block计的nested-loop transfer。
+068-2|外块可用M−2而非M，需要inner与output缓冲。|遗漏outer首次读br与ceil整块分组，边界可影响结果。|BNLJ=br+ceil(br/(M−2))×bs，按outer块分批重扫inner。
+068-3|390只br+bs，错误假设inner仅扫一次。|M−2=10，ceil(90/10)=9，90+9×300=2790。|2490少扫一次inner或漏取整，9个outer chunk都需要inner扫描。
+069-1|初始可在内存排序M blocks，非每block一个run；merge fan-in也需输出buffer。|须ceil避免丢最后部分run，fan-in可M−1不固定2。|初始ceil(b/M) runs，M−1输入buffer加1输出，最大fan-in M−1。
+069-2|物化pass需读b写b，不能b/2。|物化一轮2b；若最后merge直接stream给下一算子，只读b而省输出写，按题再算后续使用。|读取输入及必要写仍有I/O，不因排序为内存元数据而全免。
+069-3|merge join顺序合并不需输入block数相乘，除额外spill等特殊情况。|brbs像嵌套扫描成本，不是已排序顺序merge。|已排序输入各顺序读一次，基本transfer br+bs，题中忽略重复组额外溢出。
+070-1|普通hash join需相等key把潜在匹配放同bucket，不直接解决任意区间。|equality使两侧相等值hash一致，适合partition与probe。|纯不等谓词不能仅按同hash桶保证所有配对，需其他算法或改造。
+070-2|partition按hash桶可含多tuple，不是一tuple一桶要求。|最多M−1个输出分区，最后每build partition需fit M−2块内存以执行probe。|probe侧可stream，不必全体同时驻留内存。
+070-3|完整额外层读写两表所有block，不只是1transfer。|再分区需要实际read/write，不能零额外I/O。|每完整partition层加2(br+bs)，最后build/probe还读两表一次，局部递归只计受影响部分。
+071-1|部分算子如selection可直接stream，不必全排序才能pipeline。|写中间再读是materialization，方向相反。|直接将上游输出送下游，省中间磁盘写读；blocking算子仍有限制。
+071-2|sort等需积累足够输入才产出有序结果，体现blocking。|无输入依赖不说明阻塞，算子需要先观察多少输入才是关键。|立刻逐行输出是streaming特性，非blocking定义。
+071-3|两种控制调用方式都可pipeline，不要求全落盘。|执行控制方向不应改变逻辑结果。|pull由parent next()请求，push由upstream主动送tuple，控制流方向不同。
+072-1|outer占全部M会无inner/output缓冲，不符合BNLJ模型。|M中留1读inner、1写output，outer最多M−2块。|两块为必要工作buffer而非无用途浪费。
+072-2|ceil chunk数使较大outer可能减少重复扫描较大inner的总成本，需算两方向。|br+ceil(br/(M−2))bs与反方向一般不同。|小outer常好但非恒严格最佳，边界取整可反例。
+072-3|1000块超过11buffer，不能内存一次变一run。|ceil(1000/11)=91非90；merge91→10非9。|初始91run，fan-in10，91→10→1，两轮merge。
+073-1|一instance相同不足证明所有合法数据等价。|相同runtime不是语义等价，成本可不同而结果相同。|所有满足约束的instance均同结果，才可安全重写。
+073-2|p OR q拆成两侧筛选相当要求p AND q，会错删只满足其一的行。|AND可拆；跨表OR通常不能分别当两侧必需条件下推，需保持布尔语义。|条件仅可在所需属性仍可用且语义等价位置求值，非任意推两边。
+073-3|保留join key、filter与output必需列；outer join还需处理NULL扩展语义。|只留最终列可能提前删掉join key使后续无法正确匹配。|无列无法执行一般join/predicate，不是合法推投影。
+074-1|纯selection谓词合取可交换，并非永不。|不要求排序才能交换逻辑过滤。|σp(σqR)=σq(σpR)=σp∧qR，按普通集合代数条件。
+074-2|L1⊆L2时第二次投影最终只保L1，等价直接πL1R。|若L1不含全R属性，不能恢复全部R。|最终已删L2−L1，不能仍等于πL2R。
+074-3|set natural join满足交换与结合，需正确处理同名属性。|subtraction/difference不是natural join的此处代数规律。|这些规律支持重排inner/natural joins，不能一概否定。
+075-1|均匀时每distinct值约1/V；range可按min/max内比例插值，需检查假设。|值域不同不都1/2，只有特定两均匀值才可能。|选择率应为比例，V×行数不是等值选择率。
+075-2|AND非p−q，OR也需扣overlap，NOT应用同一p而非q。|独立AND应pq，OR为并集，不可颠倒。|独立且非NULL时AND=pq，OR=p+q−pq，NOT=1−p；相关/NULL需修正。
+075-3|均匀且小值域包含大值域等假设下，join≈nrns/max(Vr,Vs)。|两表行数相加是union样式量级，不是一般join pair估计。|分母一般max，min会在containment模型中夸大平均匹配。
+076-1|city与state有相关，p(city)p(state)可严重错，需条件/多列统计。|城市常决定州，不能假设所有均独立。|distinct counts是估计输入，不能永远精确给join行数。
+076-2|non-key join可多匹配或不匹配，行数未必等引用侧。|非NULL FK保证每引用行命中未过滤目标PK恰一次，返回引用行数。|表小不保证key、覆盖或匹配，不能作恰一次条件。
+076-3|2%把区间长度20相对100少算10倍。|均匀连续80到100占(100−80)/(100−0)=.20，端点零测度。|.80是A<80的比例，互补方向错。
+077-1|结合律保逻辑结果不保中间规模和物理cost。|不同join顺序可先缩小或先膨胀中间关系，显著改变I/O与内存。|正确inner重写结果应不变，变化是执行成本。
+077-2|只字母序不搜索实际成本空间。|DP正通过复用小subset最佳方案避免全重复枚举。|由小subset构更大join计划，必要时保排序等物理属性的有用候选。
+077-3|bushy本来可在两边都接join结果，当然包含join。|left-deep与bushy形状不同，不保证相同中间布局。|left-deep逐步加base relation；bushy可合并两个已join的中间结果。
+078-1|ACID不以accuracy/indexing/distribution展开。|Atomicity、Consistency、Isolation、Durability分别原子、一致、隔离、持久。|clustering/deletion不是I、D的正确展开。
+078-2|storage只持久数据，不理解全部业务规则。|DBMS无法凭空推断所有业务约束，需声明及正确事务逻辑。|正确事务代码配合constraints与事务支持，才维护业务一致性。
+078-3|normalization减少模式冗余，不直接保证commit崩溃后保存。|isolation控制并发可见性，不等于已提交耐久。|durability保证确认commit的效果在规定故障模型下不丢失。
+079-1|最后语句已执行但commit记录/相关保证未完成，属partially committed。|aborted是已回滚终止，非仅执行完最后语句。|尚未durable commit，不能当所有效果已耐久。
+079-2|不同日志模型不同，题目ordinary old/new update记录不止new。|SQL文本不一定包含恢复所需的确切before/after值。|常见记录含transaction、data item、old与new值，供undo/redo。
+079-3|steal允许未提交脏页写出、no-force允许已提交页未落盘，不是force+no-steal一律。|日志与页可能已持久部分更新，不能说所有变化必丢。|未commit页可能在盘需UNDO，committed页可能未在盘需REDO，依buffer policy决定。
+080-1|serializable不要求同时commit，它是等价执行语义。|serial不交错；serializable可交错但等价某串行事务顺序。|可串行化允许安全交错，不等于必须serial。
+080-2|read/write体现共享项依赖，commit/abort决定恢复约束，是课程schedule分析重点。|不涉及共享冲突的CPU指令不自动成事务间edge。|内部私有计算不必与其他事务冲突，应看同一共享项且含写。
+080-3|两个事务基于同旧值计算，后写覆盖先更新效果，称lost update。|两次读已提交同值可完全合法，没有写覆盖。|一个commit后另一个才开始是串行顺序，本身不造成lost update。
+081-1|不同data item之间不构成此read/write冲突，即使不同事务。|不同事务、同item、至少一写，交换顺序可能影响值，构成conflict。|同事务内部按原顺序执行，不建事务间冲突edge；不同item双read也不冲突。
+081-2|precedence无环表示conflict serializable，任一topological order给一个等价串行顺序。|deadlock看当前wait-for graph，不能从precedence无环推出。|只有满足所有edge的拓扑序等价，不是任意serial排列。
+081-3|两者相关，conflict equivalence是更强条件。|view serializable可借blind writes出现无conflict serial order的情况，反向不总成立。|conflict serializable蕴含view serializable，反之一般不成立。
+082-1|写次数相同不保证读到同source及最终值。|需保每read读initial还是哪个write，以及每item的final writer，才能view-equivalent。|wall-clock开始时间不是view等价定义。
+082-2|blind write未先读该item，某些schedule可视图可串行却冲突图有环。|重复读不包含write，非blind write。|是否对另一项持S锁与有没有先读当前写项不同。
+082-3|2PL可等待甚至deadlock，不能用“禁止等待”证明serializability。|commit不必按start次序，协议按锁点约束conflict order。|各事务锁点可按顺序排序，conflict edge沿锁点增长，因而不可能环。
+083-1|recoverable限制reader commit顺序，不要求reader一开始就等writer commit。|若Ti读Tj写值且Ti提交，则应Tj先成功commit，再Ti commit，避免已提交事务依赖失败者。|可读别事务的已提交值，甚至recoverable本身可容先读未提交但晚commit。
+083-2|cascadeless正禁止dirty reads，非要求它们。|只限制commit是recoverable，强度较弱。|读到他人写值前该writer已commit，可避免读依赖级联回滚。
+083-3|他人未commit写出的item既不能被读也不能被覆盖，strict保护dirty read与dirty write。|已提交数据的并发read通常兼容，不被strict禁止。|read-read本无冲突，不能概括strict的写后保护。
+084-1|X互斥，同item不同事务X与X不兼容。|S读与X写不兼容，防未协调写入。|仅S与S兼容，可多事务同读。
+084-2|growing可加/升锁，shrinking释放/降锁后不能再加/升，定义2PL。|事务不能一般先commit再去获取操作所需锁。|read/write阶段与锁phase不同，2PL允许read/write交错但锁获释受限。
+084-3|rigorous恰持全部锁到结束，不是每操作后释放。|strict 2PL持X到end；rigorous进一步S也持到end。|strict关键是X写锁保持，不是只持S。
+085-1|edge从等待者指向阻挡持锁者，不能反向。|requester→每个conflicting holder；当前wait-for环表示相互等待deadlock。|两个S读兼容，不自动产生等待edge。
+085-2|wait-die老等年轻、年轻遇老则abort；wound-wait老可wound年轻、年轻等老，规则固定年龄方向防环。|wait-die的年龄方向说反。|两者不总abort老事务，恰通常保护老者避免反复饥饿。
+085-3|总牺牲同一事务可能使其永不完成。|不允许restart不能作为完成公平策略，丢掉合法工作。|保留时间戳或计回滚次数调victim选择，可避免同一事务无限吃亏。
+086-1|三者是不同可见性异常，不都等于数据丢失。|dirty read读未commit；nonrepeatable同row重读改变；phantom是相同predicate结果成员改变。|这些由并发访问产生，不是磁盘故障分类。
+086-2|snapshot RR可write skew，不提供所有完整serializability保证。|PostgreSQL将READ UNCOMMITTED当READ COMMITTED，不允许此处dirty read。|PG RU等同RC，snapshot RR防部分读异常但仍可有跨行write skew。
+086-3|snapshot不自动保证所有跨行业务invariant。|两事务读共同条件却写不同row，没同row写冲突也可能共同破坏invariant。|write skew的典型风险正是写不同row，非必须同一row。
+087-1|RC主要禁止dirty read，不是只禁止phantom。|标准RC不读未提交值，但重复读与predicate成员可变。|所有三类都禁止是更强等级，RC不足。
+087-2|RR也防nonrepeatable，不仅dirty。|标准RR仍可phantom，不能说完全无异常。|标准RR禁止dirty与nonrepeatable，但标准层仍允许phantom；具体PG snapshot实现需另区分。
+087-3|snapshot并发同row写通常触发等待/序列化失败等冲突，不能两方都无条件commit覆盖。|自由最后写覆盖不符合此冲突处理假设。|不同row写可允许，恰可能write skew，不能一律禁。
+088-1|历史conflict edge与当前waiting edge来源不同，不必相同。|precedence看已执行操作的先后冲突；wait-for看当前谁被锁阻塞，分别判断serializability与deadlock。|同isolation等级不让两种graph定义变相同。
+088-2|无当前waiting不代表历史precedence无环，空wait图不能作serial证明。|事务数量3不是建立此推论的条件，任意并发需正确分析。|应检查precedence或依赖已证明协议如2PL，而非仅看此刻是否等待。
+088-3|选择先过滤后join的中间规模与具体算法I/O，按总物理work比较。|表名顺序不决定选择性与cost。|先过滤常能减少join输入，不能总先join所有数据。
+089-1|transaction失败、system crash、media failure影响范围与恢复手段不同，是常见三类。|selection/projection/join是算子，不是课程故障分类。|权限与normalization是设计/管理问题，不是此恢复故障划分。
+089-2|WAL方向反：数据不能先于其必要日志持久，commit不能先确认后补durable日志。|先确保update log持久再写对应data page；commit record持久后才确认commit。|日志需在相关数据页写出前，不应等全部evict后才记。
+089-3|steal/no-force同时可出现loser在盘和winner未在盘，不能两者都不要。|steal需UNDO未commit页；no-force需REDO已commit未落盘页。|只redo不能撤销已落盘的未提交更新。
+090-1|no-steal避免loser在盘、force确保winner在盘，基本页模型无需两种恢复动作。|no-steal+force在题设下既不需UNDO也不需REDO，日志仍可有其他管理用途。|只有undo也不对，no-steal正排除未commit页落盘需求。
+090-2|steal可让loser脏页落盘，所以仍需undo。|steal需UNDO；force使winner页已持久，基本模型不需redo。|redo/undo方向反了，force不是no-force。
+090-3|no-force可能丢winner页面，需redo，不能两者都无。|no-steal避免loser数据在盘，不需undo。|no-force需REDO winner，no-steal下不需UNDO，遵给定基本页模型。
+091-1|redo前向重放new/redo-only，不是反向仅loser。|本课basic two-pass先重放flushing checkpoint后的update及redo-only，再对active loser撤销；无checkpoint则从头。|这是本课repeat-history式basic redo步骤，不应偷换成“只winner”另一日志算法。
+091-2|已commit/abort事务应从active/undo-list移除，不是全部历史。|checkpoint active加之后start，再扣commit/abort，剩余尚未完成者需undo。|committed是winner不应留作loser撤销。
+091-3|已有完整abort结束者不应总被再次undo；部分undo要按日志规则恢复。|后向扫loser更新恢复before-image，记补偿redo记录，到START完成并记abort。|前向写new值是redo方向，不是undo。
+092-1|ARIES按analysis恢复事务/脏页信息，再redo历史，再undo loser。|parse/optimize/execute属于query processor，非恢复阶段。|commit不是ARIES三恢复phase之一，此顺序也不对。
+092-2|最后commit位置不能覆盖所有可能未落盘dirty页，可能太晚。|DPT最小recLSN给需考虑redo起点，再用pageLSN等检查是否已应用，减少重复写。|transaction ID顺序不等于日志或dirty页最早更新位置。
+092-3|CLR记录已执行undo的redo操作，并用undoNextLSN跳过已撤销工作，重启可继续。|CLR是redo-only，不应再次当普通update撤销而循环。|崩溃后可能redo CLR以恢复撤销效果，不能说从不重放。
+093-1|OLTP与OLAP访问模式常不同，不能假设同负载最优设计。|历史大聚合典型OLAP，不是OLTP唯一活动。|OLTP多短事务/当前状态，OLAP多历史扫描与分析聚合。
+093-2|lake可保raw，warehouse也可有staging，不能说都禁raw。|warehouse常schema-on-write，lake常读时解释schema，属于一般架构趋势而非绝对产品限制。|lake常先存raw再按用途解析，不必总先固定严格schema。
+093-3|ELT仍transform，只是load之后做。|ETL extract→transform→load，ELT extract→load→transform，差别在转换时机。|ELT也可在数据库/仓库执行transform，不只ETL能用DB。
+094-1|column store可只取需要列，不必每次读全row所有字段。|少列聚合只读相关列，列内相似值有利编码压缩与顺序扫描。|列式正常用于聚合，不禁止聚合。
+094-2|列式点更新也需定位与维护，不保证免费。|完整row重构需组合多个列，频繁小row更新可能更贵，是访问模式取舍。|完整row通常需跨列取值/重构，不能假设永远不用组合。
+094-3|lakehouse增加管理元数据/事务，而非消除schema与事务。|不要求把所有格式改plain text，数据仍可列式文件。|在lake文件上叠加table metadata、版本和事务等，提供更接近warehouse SQL管理。
+095-1|通常fact FK引用dimension key，方向非每dimension必须引用某fact PK。|fact含度量及维度FK，dimension给描述性属性。|没有度量可有factless场景，但不能将一般fact定义成必无measure。
+095-2|grain是业务语义粒度，不是disk sector字节。|明确“一行代表什么”，如一条订单行或某日库存，是正确聚合前提。|索引数是物理设计，不定义事实的业务粒度。
+095-3|star通常维表较去规范化，snowflake才进一步分拆。|snowflake规范化维层级减少重复，但查询可能增加join。|snowflake仍有dimension，只是分成更多关联表。
+096-1|sales等flow通常可跨时间sum，inventory snapshot跨时间相加不是期末库存。|ratio/average应由可加分子分母重算，不能一般直接sum。|库存跨实体可能可加，跨时间通常semi-additive，不是所有方向都可加。
+096-2|同一member跨组重复会被多次计入，直接sum夸总体distinct。|需对union中的重合成员去重，分组distinct一般非可加。|每组DISTINCT只在该组内消重，不自动在外层SUM跨组消重。
+096-3|Type1覆盖旧属性；Type2增加带新surrogate key的历史版本及有效期。|覆盖与新增版本的方向反了。|Type2保历史，不是两者都覆写。
+097-1|CUBE(a,b)有(a,b),(a),(b),()；ROLLUP(a,b)无单独(b)，故多此组。|ROLLUP本身已有grand total()，不能说只CUBE提供。|CUBE确比ROLLUP多(b)，不是无差别。
+097-2|GROUPING(col)=1标识该层该列被汇总省略，区分source NULL。|0表示列参与当前group，值可以是真实source NULL，不是rolled标记。|IS NULL无法区分原数据空值与subtotal占位NULL。
+097-3|drill-down沿层级到更细粒度，不是删所有维度。|slice筛分析视图，不必删除source data。|slice定一维、dice多维条件、roll-up/drill-down跨层级、pivot换展示轴，分别操作分析粒度。
+098-1|CUBE总行=5个(a,b)+2个a+3个b+1总计=11，按非空输入题设。|8对应ROLLUP的5+2+1，遗漏(b)层。|10漏grand total一行。
+098-2|5只明细pair层，遗漏a subtotal与总计。|ROLLUP(a,b)=5pair+2a+1total=8。|11是CUBE，额外含3个b组，不是此ROLLUP顺序。
+098-3|显式两组(a),(b)共2+3=5行，不自动加()；grand total需指定。|6错误自动补总计，GROUPING SETS只执行列出的集合。|不是CUBE，未列明细(a,b)及()就不会自动生成11行。
+099-1|semi-structured可含字符串、对象、array等，不限atomic integer。|flexible schema正放宽固定列限制，也可嵌套。|字段可变、非原子复合值及嵌套，是从严格平表模型放宽的特征。
+099-2|读者需处理类型/版本/缺失字段，部分写时一致性检查较弱，灵活性有代价。|schema-on-read不自动强化全部写时constraints。|schema仍在消费/解释时存在，不能说任何地方都无需结构理解。
+099-3|array可含零、一个或多个元素，不是只一值。|array无需为每个潜在元素预先开固定列。|能表示有序、多值及多维结构，但查询和完整性需相应算子。
+100-1|JSON/XML可嵌套，非只能平面标量表。|它们有树与字段结构，不等同完全无结构文本。|对象/元素与array/list构成树，可表达复合及多值属性。
+100-2|PG json保存输入文本；jsonb解析存储便于索引，重复object key保最后一个，原文字格式不保。|jsonb不原样保whitespace及重复key，不能与json文本存储混淆。|json并非一律indexed binary，jsonb才是解析格式的对应类型。
+100-3|缺key的提取一般得NULL，不必报错。|->>对JSON null转SQL NULL，不是永远字符串'null'。|缺失与显式JSON null的->>结果同为SQL NULL，但key存在性/JSON层类型可区分。
+101-1|这些为取值算子，非Boolean比较。|JSONB输入时->/#>保JSONB，->>/#>>提text，后续比较类型需匹配。|后组不保证integer，只是text，可再cast；前组也非text。
+101-2|两种情况->>都SQL NULL，只这样测无法区分。|空串是另一值，不能辨缺失与JSON null。|?测key存在；->得到JSON层null可与'null'::jsonb比较，结合可辨两类。
+101-3|把x1和y2放同一array object模板，@>要求有该对象同时含两字段。|?a只检查顶层key存在，未检查数组内容。|分别EXISTS可由两个不同element满足，不保证同一object的合取。
+102-1|jsonb_array_elements将每个array element展开成一行，空array零行。|返回长度是jsonb_array_length，不是elements。|展开生成行，不是原doc原样返回。
+102-2|lateral展开每匹配element一行，同parent多element会重复。|不分组的COUNT给整体计数，不能直接保持每parent一行。|相关EXISTS只回答是否存在，或按parent key消重，避免fanout重复父行。
+102-3|build_object构对象、agg聚合JSON值、array_length取长度，分别提供构造/汇总功能。|还有多种JSON构造器，不只CAST。|COUNT只计行，不是唯一或直接JSON对象构造函数。
+103-1|按课件默认jsonb_ops GIN支持containment @>及key existence ?等指定运算。|ORDER BY不是该GIN倒排索引主要支持的排序访问。|text提取后的任意numeric range通常不由默认GIN直接解决，需合适expression index。
+103-2|jsonb_path_ops通常更紧凑并利于@>，但不支持?，需按query选opclass。|大小及支持方向反了，不能拿它替代所有ops用途。|path_ops正为containment等优化，非完全不支持。
+103-3|B-tree expression index on(doc->>'deptname')可服务相同表达式的频繁等值条件。|JSONB可GIN或expression index，并非完全不能索引。|无关列index一般不提供此表达式的选择性定位。
+104-1|小、有界、单owner且共享生命周期的child适合嵌入，读写范围相近。|跨owner共享事实嵌入多处可能冗余，不能不看更新模式。|无界独立历史使doc持续变大且难独立查询/更新，非一般优选。
+104-2|嵌套array可增长，doc尺寸并非不变。|复制共享事实反而可能增加冗余，非消除全部。|共享事实重复与大array会增加更新一致性、写放大及独立查询成本。
+104-3|混合表仍可在typed列声明FK，非禁止。|稳定共享事实需完整性时不宜一律塞JSON。|稳定共享字段用有类型及constraint的列，稀疏异构部分用JSONB，结合灵活性与完整性。

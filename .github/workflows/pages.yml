@@ -56,6 +56,7 @@ jobs:
           npm run test:llm-written-guide
           npm run test:database-final-refresh
           npm run test:practice-access
+          npm run test:option-analysis
           npm run clean
           npm run build
 

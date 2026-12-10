@@ -3,7 +3,7 @@
   const KEY = 'coms-w4111-final-review-v1';
   const $ = (selector) => document.querySelector(selector);
   const escape = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  let data, sourceData, scopeModule, state, route, searchTimer, toastTimer, examModule, checkpointModule, mistakeModule, schemaModule, writtenModule, evidenceModule, evidence, accessModule, refreshModule;
+  let data, sourceData, scopeModule, state, route, searchTimer, toastTimer, examModule, checkpointModule, mistakeModule, schemaModule, writtenModule, evidenceModule, evidence, accessModule, refreshModule, analysisModule, optionBank;
   let wrongFilter = 'all';
   const drafts = {};
   const drillQuestions = new Map();
@@ -96,12 +96,15 @@
     const examWrong=examModule.wrongEntries(state.exams);
     const wrong = mistakes().filter(({q})=>!latest(q.id)?.correct).length+checkpointWrong.filter(x=>!x.entry.history.at(-1)?.correct).length+examWrong.filter(x=>!x.entry.corrected).length;
     const checkpointTotal=checkpointModule.list().reduce((n,c)=>n+c.questions.length,0);
+    const examProgress=examModule.progressTotals(state.exams),papers=examProgress.papers,mocks=examProgress['mock-papers'];
     $('#stats').innerHTML = [
-      [read,'/ '+topicTotal,'已读知识点',read/topicTotal],
-      [answered,'/ '+questionTotal,'知识点随堂题已答',answered/questionTotal],
-      [checkpointAnswered,'/ '+checkpointTotal,'课后测验已答',checkpointAnswered/checkpointTotal],
-      [wrong,'题','待复习错题',null]
-    ].map(([n,unit,label,p])=>`<div class="stat"><strong>${n}</strong><small>${unit}</small><label>${label}</label>${p!==null?`<div class="track" role="progressbar" aria-label="${label}" aria-valuenow="${n}" aria-valuemin="0" aria-valuemax="${label==='已读知识点'?topicTotal:label==='课后测验已答'?checkpointTotal:questionTotal}"><i style="width:${p*100}%"></i></div>`:''}</div>`).join('');
+      [read,topicTotal,'已读知识点'],
+      [answered,questionTotal,'知识点随堂题已答'],
+      [checkpointAnswered,checkpointTotal,'课后测验已答'],
+      [papers.done,papers.total,'试卷已答',papers.papers+' 套 · '+papers.percent+'%'],
+      [mocks.done,mocks.total,'模拟卷已答',mocks.papers+' 套 · '+mocks.percent+'%'],
+      [wrong,null,'待复习错题']
+    ].map(([n,total,label,detail])=>`<div class="stat"><strong>${n}</strong><small>${total===null?'题':'/ '+total}</small><label>${label}${detail?' · '+detail:''}</label>${total!==null?`<div class="track" role="progressbar" aria-label="${label}" aria-valuenow="${n}" aria-valuemin="0" aria-valuemax="${total}"><i style="width:${100*n/total}%"></i></div>`:''}</div>`).join('');
     $('#mistake-count').textContent = mistakes().length+checkpointWrong.length+examWrong.length;
   }
   function topicLink(t) {
@@ -112,6 +115,7 @@
   function gate(keys,fallback=[]){return accessModule.accessState(state.read,accessModule.requiredTopics(evidence,keys,fallback));}
   function examAccess(exam,q){return gate(q?[`exam:${exam.id}:${q.id}`]:exam.questions.map(q=>`exam:${exam.id}:${q.id}`),q?.topicIds??[]);}
   function checkpointAccess(c,q){return gate(q?[`cp:${c.lesson}:${q.id}`]:c.questions.map(q=>`cp:${c.lesson}:${q.id}`),q?.relatedTopics??[]);}
+  function optionExplain(key){return analysisModule.optionAnalysisMarkup(optionBank,key,{submitted:true});}
   function coreAccess(q){return gate(['core:'+q.id],[q.id.split('-')[0]]);}
   function entryAccess(e){return e.type==='core'?coreAccess(e.q):e.type==='cp'?checkpointAccess(e.c,e.q):examAccess(e.exam,e.q);}
   function locked(g,q){return accessModule.lockMarkup(g,data.topics,{title:'本题尚未解锁',preview:q.context??q.prompt??q.text});}
@@ -147,7 +151,7 @@
     const g=coreAccess(q);if(!g.unlocked)return locked(g,q);
     const answer=state.answers[q.id], last=latest(q.id), submitted=last&&!answer.reviewing;
     const selection=submitted?last.choice:(drafts[q.id]||'');
-    return `<form class="question" id="question-${q.id}" data-question="${q.id}"><fieldset><legend><span class="q-number">Q${q.id.split('-')[1]}</span>${escape(q.prompt)}</legend>${Object.entries(q.choices).map(([letter,text])=>`<label class="option ${selection===letter?'chosen':''} ${submitted&&q.answer===letter?'correct':''} ${submitted&&last.choice===letter&&!last.correct?'incorrect':''}"><input type="radio" name="answer-${q.id}" value="${letter}" ${selection===letter?'checked':''} ${submitted?'disabled':''}><span><b>${letter}</b>${escape(text)}</span></label>`).join('')}</fieldset><div class="question-actions">${submitted?`<button type="button" data-retry="${q.id}">重新作答</button><span class="help">已记录 ${answer.history.length} 次作答</span>`:`<button class="primary" type="submit" ${selection?'':'disabled'}>提交答案</button><span class="help">提交后才显示对错与解析</span>`}</div>${submitted?`<div class="answer-feedback ${last.correct?'':'wrong'}" role="status"><strong>${last.correct?'回答正确':'回答错误'} · 正确答案 ${q.answer}</strong><p>${escape(q.rationale)}</p>${explain('core:'+q.id)}<small>解析来自 PDF；${last.correct?'本次结果已保存。':'已加入错题记录，可以稍后重做。'}</small></div>`:''}</form>`;
+    return `<form class="question" id="question-${q.id}" data-question="${q.id}"><fieldset><legend><span class="q-number">Q${q.id.split('-')[1]}</span>${escape(q.prompt)}</legend>${Object.entries(q.choices).map(([letter,text])=>`<label class="option ${selection===letter?'chosen':''} ${submitted&&q.answer===letter?'correct':''} ${submitted&&last.choice===letter&&!last.correct?'incorrect':''}"><input type="radio" name="answer-${q.id}" value="${letter}" ${selection===letter?'checked':''} ${submitted?'disabled':''}><span><b>${letter}</b>${escape(text)}</span></label>`).join('')}</fieldset><div class="question-actions">${submitted?`<button type="button" data-retry="${q.id}">重新作答</button><span class="help">已记录 ${answer.history.length} 次作答</span>`:`<button class="primary" type="submit" ${selection?'':'disabled'}>提交答案</button><span class="help">提交后才显示对错与解析</span>`}</div>${submitted?`<div class="answer-feedback ${last.correct?'':'wrong'}" role="status"><strong>${last.correct?'回答正确':'回答错误'} · 正确答案 ${q.answer}</strong><p>${escape(q.rationale)}</p>${optionExplain(q.id)}${explain('core:'+q.id)}<small>解析来自 PDF；${last.correct?'本次结果已保存。':'已加入错题记录，可以稍后重做。'}</small></div>`:''}</form>`;
   }
   function renderStudy() {
     const t=topicById(route.topic), index=data.topics.indexOf(t), l=data.lessons.find(l=>l.id===t.lesson);
@@ -169,7 +173,7 @@
   });}
   function mistakeRecords(){return mappedMistakes(mistakeModule.entries(data,state,checkpointModule.list(),examModule.all()));}
   function renderMistakes() {
-    if(state.mistakePractice){mistakeModule.mount({root:$('#view'),core:data,state,courses:checkpointModule.list(),exams:examModule.all(),explain,mapEntries:mappedMistakes,access:entryAccess,lock:e=>locked(entryAccess(e),e.q),onSave:()=>{save();renderStats();renderDirectory();},onExit:()=>{state.mistakePractice=null;save();render();},onTopic:topic=>go({mode:'study',topic,q:''})});return;}
+    if(state.mistakePractice){mistakeModule.mount({root:$('#view'),core:data,state,courses:checkpointModule.list(),exams:examModule.all(),explain,mapEntries:mappedMistakes,optionExplain:e=>optionExplain(e.type==='core'?e.q.id:e.id),access:entryAccess,lock:e=>locked(entryAccess(e),e.q),onSave:()=>{save();renderStats();renderDirectory();},onExit:()=>{state.mistakePractice=null;save();render();},onTopic:topic=>go({mode:'study',topic,q:''})});return;}
     const all=mistakes(), pending=all.filter(({q})=>!latest(q.id)?.correct), items=wrongFilter==='pending'?pending:all,cpWrong=checkpointModule.wrongEntries(state.checkpoints),examWrong=examModule.wrongEntries(state.exams),allCount=all.length+cpWrong.length+examWrong.length,pendingCount=pending.length+cpWrong.filter(x=>!x.entry.history.at(-1)?.correct).length+examWrong.filter(x=>!x.entry.corrected).length;
     $('#view').innerHTML=`${mistakeModule.summaryMarkup(mistakeRecords(),data.topics)}<section class="list-card"><h2>错题记录</h2><p class="help">保留每道题的作答历史。重做答对后仍留在这里，标记为「已纠正」。</p><div class="tabs"><button data-wrong-filter="all" aria-pressed="${wrongFilter==='all'}">全部错题 ${allCount}</button><button data-wrong-filter="pending" aria-pressed="${wrongFilter==='pending'}">待复习 ${pendingCount}</button></div>${items.length?items.map(({q,t})=>{
       const h=state.answers[q.id].history, last=h.at(-1);
@@ -208,8 +212,8 @@
     if(route.mode==='study') renderStudy();
     else if(route.mode==='mistakes') renderMistakes();
     else if(route.mode==='bookmarks') renderBookmarks();
-    else if(route.mode==='exam')examModule.mount({root:$('#view'),examId:route.exam,questionId:route.examQuestion,records:state.exams,explain,access:examAccess,lock:(e,q)=>locked(examAccess(e,q),q),onQuestion:id=>go({examQuestion:id},false),onChange:records=>{state.exams=records;save();renderStats();renderDirectory();}});
-    else if(route.mode==='checkpoint')checkpointModule.mount({root:$('#view'),lesson:route.lesson,index:route.cpIndex,records:state.checkpoints,read:state.read,explain,access:checkpointAccess,lock:(c,q)=>locked(checkpointAccess(c,q),q),topicNotes:id=>evidenceModule.notesMarkup(evidence,id,mistakeRecords()),onChange:records=>{state.checkpoints=records;if(route.lesson&&records[route.lesson])route.cpIndex=records[route.lesson].current;state.last={...route};history.replaceState(null,'',`#${new URLSearchParams(route)}`);save();renderStats();renderDirectory();},onCourse:lesson=>go({mode:'study',topic:data.topics.find(t=>t.lesson===lesson).id,q:''}),onNavigate:lesson=>go({mode:'checkpoint',lesson,cpIndex:'',q:''})});
+    else if(route.mode==='exam')examModule.mount({root:$('#view'),examId:route.exam,questionId:route.examQuestion,records:state.exams,explain,optionExplain:(e,q)=>optionExplain(`exam:${e.id}:${q.id}`),access:examAccess,lock:(e,q)=>locked(examAccess(e,q),q),onQuestion:id=>go({examQuestion:id},false),onChange:records=>{state.exams=records;save();renderStats();renderDirectory();}});
+    else if(route.mode==='checkpoint')checkpointModule.mount({root:$('#view'),lesson:route.lesson,index:route.cpIndex,records:state.checkpoints,read:state.read,explain,optionExplain:(c,q)=>optionExplain(`cp:${c.lesson}:${q.id}`),access:checkpointAccess,lock:(c,q)=>locked(checkpointAccess(c,q),q),topicNotes:id=>evidenceModule.notesMarkup(evidence,id,mistakeRecords()),onChange:records=>{state.checkpoints=records;if(route.lesson&&records[route.lesson])route.cpIndex=records[route.lesson].current;state.last={...route};history.replaceState(null,'',`#${new URLSearchParams(route)}`);save();renderStats();renderDirectory();},onCourse:lesson=>go({mode:'study',topic:data.topics.find(t=>t.lesson===lesson).id,q:''}),onNavigate:lesson=>go({mode:'checkpoint',lesson,cpIndex:'',q:''})});
     else renderReader();
     $('#view').setAttribute('aria-busy','false');
   }
@@ -282,15 +286,16 @@
     try {
       const response=await fetch('./content.json');if(!response.ok)throw new Error('复习内容暂时无法载入');sourceData=await response.json();
       scopeModule=await import('./review-scope.mjs?v=required-20261209a');data=scopeModule.requiredContent(sourceData);
-      examModule=await import('./exam.mjs?v=final-practice-20261209');await examModule.initialise();
-      checkpointModule=await import('./checkpoint.mjs?v=final-practice-20261209');await checkpointModule.initialise(data);
-      mistakeModule=await import('./mistake-practice.mjs?v=final-practice-20261209');
-      schemaModule=await import('./schema.mjs?v=final-practice-20261209');
+      examModule=await import('./exam.mjs?v=zh-options-20261209b');await examModule.initialise();
+      checkpointModule=await import('./checkpoint.mjs?v=zh-options-20261209b');await checkpointModule.initialise(data);
+      mistakeModule=await import('./mistake-practice.mjs?v=zh-options-20261209b');
+      schemaModule=await import('./schema.mjs?v=zh-options-20261209b');
       writtenModule=await import('../written-parts.mjs?v=papers-20261208b');
       evidenceModule=await import('../sentence-attention.mjs?v=bilingual-20261208a');
       const er=await fetch('./sentence-evidence.json?v=papers-20261208b');if(!er.ok)throw new Error('复习索引加载失败');evidence=scopeModule.requiredEvidence(await er.json(),data);
       const zr=await fetch('./knowledge-zh.json?v=bilingual-20261208a');if(!zr.ok)throw new Error('中文译文加载失败');evidence=evidenceModule.withTranslations(evidence,await zr.json());
-      accessModule=await import('../access-gates.mjs?v=practice-gates-20261209');refreshModule=await import('./final-refresh.mjs?v=final-practice-20261209');evidence=refreshModule.mergeFinalEvidence(evidence,examModule.refreshBank());
+      accessModule=await import('../access-gates.mjs?v=practice-gates-20261209');refreshModule=await import('./final-refresh.mjs?v=zh-options-20261209b');evidence=refreshModule.mergeFinalEvidence(evidence,examModule.refreshBank());
+      analysisModule=await import('../option-analysis.mjs?v=zh-options-20261209b');const ar=await fetch('./option-analysis.json?v=zh-options-20261209b');if(!ar.ok)throw new Error('中文选项解析加载失败');optionBank=await ar.json();
       state=emptyState();
       try { const stored=localStorage.getItem(KEY);if(stored)state=validState(JSON.parse(stored)); } catch {toast('无法读取已保存进度，可尝试导入之前的备份。');}
       evidenceModule.installSentencePopovers();
