@@ -21,7 +21,8 @@
     "test:bilingual-notes": "node ../tools/test-bilingual-notes.mjs",
     "test:review-scope": "node ../tools/test-review-scope.mjs",
     "test:llm-current-review": "node ../tools/test-llm-current-review.mjs",
-    "test:llm-exam-practice": "node ../tools/test-llm-exam-practice.mjs"
+    "test:llm-exam-practice": "node ../tools/test-llm-exam-practice.mjs",
+    "test:llm-written-guide": "node ../tools/test-llm-written-guide.mjs"
   },
   "hexo": {
     "version": "7.2.0"

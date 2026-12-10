@@ -2,7 +2,7 @@ import {scoreParts} from './course-update.mjs?v=current-20261209';
 import {writtenComplete,writtenArray} from '../written-parts.mjs?v=checkpoint-20261207';
 export const STORAGE_KEY = 'coms-e6998-final-review-v1';
 export function freshState() {
-  return {version:1,view:'study',topic:1,page:1,selected:{},positions:{},read:{},bookmarks:{},notes:{},attempts:{},exams:{},mistakeSession:null,practiceVersion:0};
+  return {version:1,view:'study',topic:1,page:1,selected:{},positions:{},read:{},bookmarks:{},notes:{},attempts:{},exams:{},mistakeSession:null,practiceVersion:0,writtenGuideVersion:0};
 }
 export function normalize(value) {
   return String(value??'').normalize('NFKC').trim().toLowerCase().replace(/[\s_,%]/g,'').replace(/[–−—]/g,'-');
@@ -48,6 +48,7 @@ export function restoreState(raw, data) {
   const s=freshState(), ids=new Set(data.questions.map(q=>q.id));
   if(['study','checkpoint','quiz','drill','exam','mistakes','bookmarks','coverage','pdf','homework','guide','written'].includes(raw.view))s.view=raw.view;
   s.practiceVersion=raw.practiceVersion===1?1:0;
+  s.writtenGuideVersion=raw.writtenGuideVersion===1?1:0;
   s.topic=Number.isInteger(raw.topic)&&raw.topic>=1&&raw.topic<=61?raw.topic:1;
   s.page=Number.isInteger(raw.page)&&raw.page>=1&&raw.page<=309?raw.page:1;
   for(const key of ['selected','positions'])if(raw[key]&&typeof raw[key]==='object'){
