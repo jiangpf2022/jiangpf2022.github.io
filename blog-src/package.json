@@ -28,7 +28,8 @@
     "test:option-analysis": "node ../tools/test-option-analysis.mjs",
     "test:reading-impact": "node ../tools/test-reading-impact.mjs",
     "test:subparts": "node ../tools/test-subparts.mjs",
-    "test:paper-fidelity": "node ../tools/test-paper-fidelity.mjs"
+    "test:paper-fidelity": "node ../tools/test-paper-fidelity.mjs",
+    "test:join-reference": "node ../tools/test-join-reference.mjs"
   },
   "hexo": {
     "version": "7.2.0"

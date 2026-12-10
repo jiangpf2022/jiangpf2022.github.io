@@ -60,6 +60,7 @@ jobs:
           npm run test:reading-impact
           npm run test:subparts
           npm run test:paper-fidelity
+          npm run test:join-reference
           npm run clean
           npm run build
 
