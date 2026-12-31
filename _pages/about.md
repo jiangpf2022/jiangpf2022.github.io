@@ -11,7 +11,7 @@ redirect_from:
 <span class="anchor" id="about-me"></span>
 
 <div class="resume-summary">
-  <p>I am <a href="https://jiangpf2022.github.io/">Panfeng (Gavin) Jiang</a>, currently pursuing an M.S. in Computer Science at <a href="https://www.columbia.edu/">Columbia University</a>. I received my B.Eng. in Computer Science from <a href="https://www.shanghaitech.edu.cn/eng/">ShanghaiTech University</a> and spent an academic year at the <a href="https://www.berkeley.edu/">University of California, Berkeley</a> as an exchange student. My interests broadly span machine learning, sequential decision-making, LLMs, and embodied &amp; multimodal AI. I have been fortunate to gain research experience across both theory and applications, working with <a href="https://zeroweight.github.io/">Dr. Weitong Zhang</a> at the <a href="https://www.unc.edu/">University of North Carolina at Chapel Hill</a> on learning and decision-making under uncertainty, with <a href="https://linsats.github.io/">Dr. Lin Shao</a> at the <a href="https://www.nus.edu.sg/">National University of Singapore</a> on vision-language models and robotic navigation, and with <a href="https://sist.shanghaitech.edu.cn/lkneip/main.htm">Prof. Laurent Kneip</a> at the <a href="https://mpl.sist.shanghaitech.edu.cn/MPL%40shanghaitech.html">Mobile Perception Lab</a> on event-based vision and perception.</p>
+  <p>I am <a href="https://jiangpf2022.github.io/">Panfeng (Gavin) Jiang</a>, currently pursuing an M.S. in Computer Science at <a href="https://www.columbia.edu/">Columbia University</a>. I received my B.Eng. in Computer Science from <a href="https://www.shanghaitech.edu.cn/eng/">ShanghaiTech University</a> and spent an academic year at the <a href="https://www.berkeley.edu/">University of California, Berkeley</a> as an exchange student. My research interests include efficient and trustworthy LLMs, machine learning, sequential decision-making, and embodied &amp; multimodal AI. I have been fortunate to gain research experience across both theory and applications, working with <a href="https://zeroweight.github.io/">Dr. Weitong Zhang</a> at the <a href="https://www.unc.edu/">University of North Carolina at Chapel Hill</a> on learning and decision-making under uncertainty, with <a href="https://linsats.github.io/">Dr. Lin Shao</a> at the <a href="https://www.nus.edu.sg/">National University of Singapore</a> on vision-language models and robotic navigation, and with <a href="https://sist.shanghaitech.edu.cn/lkneip/main.htm">Prof. Laurent Kneip</a> at the <a href="https://mpl.sist.shanghaitech.edu.cn/MPL%40shanghaitech.html">Mobile Perception Lab</a> on event-based vision and perception.</p>
 </div>
 
 # 📝 Publications
@@ -158,6 +158,23 @@ redirect_from:
 </div>
 
 # 🔍 Projects
+
+<div class="project-card">
+  <div class="project-card__media">
+    <span class="badge">Fall 2026</span>
+    <img src="/projects/the-price-of-thought/pipeline_build.gif" alt="Token-level value-of-computation stopping: write, decide, and learn" loading="lazy">
+  </div>
+  <div class="project-card__body">
+    <p class="project-card__eyebrow">Columbia University · LLM-Based Generative AI</p>
+    <h2>The Price of Thought: Learning When LLMs Should Stop Reasoning</h2>
+    <ul>
+      <li>Learned a token-level stopping controller for a frozen reasoning model using estimates of answer quality and the value of additional computation.</li>
+      <li>Evaluated accuracy–compute trade-offs on reasoning benchmarks and compared stopping policies under matched token budgets.</li>
+      <li>Built an interactive, side-by-side replay of the standard and adaptive reasoning paths, with per-token decision visualizations.</li>
+    </ul>
+    <p><a href="/projects/the-price-of-thought/" class="detail-link" target="_self">Project Demo →</a></p>
+  </div>
+</div>
 
 <div class="project-card">
   <div class="project-card__media">
