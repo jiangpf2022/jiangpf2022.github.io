@@ -78,9 +78,9 @@ global:
     site_uv: true # site unique visitor
     post_pv: true # post page view
   # Whether to enable single page experience (using swup). See https://swup.js.org/. similar to pjax
-  single_page: true
-  # Whether to enable Preloader.
-  preloader: true
+  single_page: false
+  # Keep content visible even when optional animation scripts fail.
+  preloader: false
   # Whether to enable open graph
   open_graph: true
   # Google Analytics
@@ -479,8 +479,8 @@ page_templates:
 # CDN >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> start
 # Docs: https://redefine-docs.ohevan.com/cdn
 cdn:
-  # Whether to enable CDN
-  enable: true
+  # Serve bundled theme assets locally so navigation does not rely on a CDN.
+  enable: false
   # CDN Provider
   provider: aliyun #zstatic # zstatic, sustech, staticfile, bootcdn, cdnjs, jsdelivr, unpkg, aliyun, custom
   # Custom CDN URL
