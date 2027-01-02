@@ -9,6 +9,7 @@ tags:
 cover: "/images/coms-w4111-introduction-to-databases.jpg"
 excerpt: "Review all 150 pages of the COMS W4111 final handbook, study 103 required topics, answer 309 multiple-choice questions, and keep your progress and mistake history."
 comments: false
+review_hub_only: true
 ---
 
 ## 数据库期末复习空间

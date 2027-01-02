@@ -129,3 +129,17 @@ author_profile: true
     <p><a href="/projects/hybrid-quality-prediction/" class="detail-link" target="_self">Project details →</a> · <a href="/files/cs182_ppt.pdf">Slides</a> · <a href="/files/cs182_report.pdf">Paper</a> · <a href="https://github.com/jiangpf2022/CS182-Project">Code</a></p>
   </div>
 </div>
+
+
+<section class="education-projects">
+  <h2>Education &amp; Learning Tools</h2>
+  <p>Independent educational resources, separate from the academic research projects above.</p>
+
+  <h3>Course Review Hub</h3>
+  <p>Interactive review spaces for LLM-Based Generative AI and Databases, with structured notes, practice, mistake review and local progress backups.</p>
+  <p><a href="/blog/learning/" class="detail-link" target="_self">Open review hub →</a> · <a href="/blog/review/llm/">LLM Review</a> · <a href="/blog/review/database/">Database Review</a> · <a href="https://github.com/jiangpf2022/course-review-hub">GitHub overview</a></p>
+
+  <h3>Mathematical Modeling Learning</h3>
+  <p>A growing guided course on model formulation, optimization, differential equations, data analysis and competition writing. Draft lessons remain under author review.</p>
+  <p><a href="/blog/categories/Mathematical-Modeling/" class="detail-link" target="_self">Explore the course →</a> · <a href="https://github.com/jiangpf2022/mathematical-modeling-learning">GitHub overview</a></p>
+</section>

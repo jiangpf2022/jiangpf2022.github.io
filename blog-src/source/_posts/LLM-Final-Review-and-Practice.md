@@ -7,6 +7,7 @@ tags:
   - LLM Systems
   - Quiz
 comments: false
+review_hub_only: true
 ---
 
 [进入 COMS E6998 LLM 期末复习系统](/blog/review/llm/)
